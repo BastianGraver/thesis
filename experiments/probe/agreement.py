@@ -153,8 +153,14 @@ def main() -> None:
 
     anc = anchors()
     anchor_ids = set(re.findall(r"`([A-Z-]+/\d+)`", anc["answer"] + anc["trace"]))
+    # Anchor records leak only into the condition that shows the anchors. The
+    # zeroshot prompt carries no worked examples, so excluding them there threw
+    # away 7 of 40 records — and per obligation, where n is already small, that
+    # is the difference between a figure and no figure.
     clean = {k for k in human if k[0] not in anchor_ids}
     leaked = {k for k in human if k[0] in anchor_ids}
+    scored = {cond: (clean if cond == "anchored" else set(human))
+              for cond in ("anchored", "zeroshot")}
     print(f"{human_path}\n{rater_path}\n"
           f"{len(human)} scored · {len(clean)} clean · {len(leaked)} anchor-leaked "
           f"· rater rows {len(rater)}")
@@ -179,18 +185,20 @@ def main() -> None:
     conds = [c for c in ("anchored", "zeroshot")
              if any(r["condition"] == c for r in rater)]
     for cond in conds:
-        print(f"=== {cond.upper()} · {len(clean)} clean records ===")
+        keys = scored[cond]
+        note = "clean" if cond == "anchored" else "all, no anchors shown"
+        print(f"=== {cond.upper()} · {len(keys)} records ({note}) ===")
         for f in fields:
-            a, b = pairs(human, rater, f, cond, clean)
+            a, b = pairs(human, rater, f, cond, keys)
             line(f, a, b)
-        a, b = pairs(human, rater, "primary", cond, clean)
+        a, b = pairs(human, rater, "primary", cond, keys)
         line("primary (binarised)", [x == "pass" for x in a], [y == "pass" for y in b])
         print()
 
         # The v2.1 headline. Ordered by how many records carry the obligation,
         # because a κ over n=1 is a number and not a result.
         print(f"--- per obligation ({cond}) ---")
-        got = [(k, *obligation_pairs(human, rater, k, cond, clean))
+        got = [(k, *obligation_pairs(human, rater, k, cond, keys))
                for k in rubric.OBLIGATIONS]
         for k, a, b in sorted(got, key=lambda t: -len(t[1])):
             obligation_line(k, a, b)
@@ -206,12 +214,13 @@ def main() -> None:
         for r in rater:
             k = (r["prompt_id"], r["turn_index"], r["trajectory"])
             if (r["condition"] == main_cond and r["pass"] == "answer"
-                    and r["state"] == "ok" and k in clean and section.get(k) == sec):
+                    and r["state"] == "ok" and k in scored[main_cond]
+                    and section.get(k) == sec):
                 a.append(human[k]["primary"]); b.append(r["primary"])
         line(sec, a, b)
 
     print(f"\n=== PRIMARY CONFUSION ({main_cond}, clean) — rows human, cols rater ===")
-    a, b = pairs(human, rater, "primary", main_cond, clean)
+    a, b = pairs(human, rater, "primary", main_cond, scored[main_cond])
     m = Counter(zip(a, b))
     print(f"  {'':10}" + "".join(f"{c:>9}" for c in rubric.PRIMARY))
     for h in rubric.PRIMARY:

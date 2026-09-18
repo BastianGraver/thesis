@@ -192,7 +192,12 @@ def call(messages: list[dict], n: int = 1, **overrides) -> Result:
                 content=choice.message.content,
                 stream=stream,
                 trace=trace,
-                trace_ok=method != "none",
+                # A split method is not a trace. With the reasoning stripped
+                # from the stream (deployment change, ~2026-09-10) the content
+                # strategy matches at offset 0 and "succeeds" with nothing
+                # before it, so this reported healthy on traceless runs and
+                # run_probe's summary would have printed trace_ok 885/885.
+                trace_ok=method != "none" and bool((trace or "").strip()),
                 split_method=method,
                 stream_tokens=ntok,
                 finish_reason=choice.finish_reason,

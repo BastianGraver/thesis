@@ -140,13 +140,26 @@ def choose(title: str, options: list[tuple[str, str]], footer: str) -> str:
 
 
 def checklist(title: str, items: list[tuple[str, str]], state: dict,
-              footer: str, cells: dict = CELLS, cycle: dict = CYCLE) -> dict | str:
+              footer: str, cells: dict = CELLS, cycle: dict = CYCLE,
+              must_touch: bool = False) -> dict | str:
+    """must_touch refuses to commit a row the annotator never moved.
+
+    The obligations default to unclear, so ⏎ on an untouched checklist stores
+    "I looked and cannot tell" for every duty — indistinguishable in the data
+    from a real judgement. It happened once in the v2.1 pass, on a record whose
+    duties were plainly met. Cycling a row back round to unclear still commits:
+    the guard is against the keystroke never happening, not against the answer.
+    """
     idx, height = 0, 0
+    touched: set[str] = set()
+    warn = ""
     while True:
         rows = [f"   {'▸' if i == idx else ' '} {cells[state[name]]} {name:<24} {desc}"
                 for i, (name, desc) in enumerate(items)]
-        height = redraw([f"\x1b[1m{title}\x1b[0m", ""] + rows + ["", footer], height)
+        tail = ["", footer] + ([f"\x1b[33m   {warn}\x1b[0m"] if warn else [])
+        height = redraw([f"\x1b[1m{title}\x1b[0m", ""] + rows + tail, height)
         k = getkey()
+        warn = ""
         if k == "up":
             idx = (idx - 1) % len(items)
         elif k == "down":
@@ -154,7 +167,12 @@ def checklist(title: str, items: list[tuple[str, str]], state: dict,
         elif k == "space":
             name = items[idx][0]
             state[name] = cycle[state[name]]
+            touched.add(name)
         elif k == "enter":
+            if must_touch and (missing := [n for n, _ in items if n not in touched]):
+                warn = ("rør hver pligt før commit — mangler: "
+                        + ", ".join(missing))
+                continue
             return state
         elif k == "b":
             return BACK
@@ -269,7 +287,7 @@ def score_record(r: dict, pos: str) -> dict | str:
                             [(o.key, cue(tests[o.key])) for o in obs], state,
                             "   ↑↓ move · space cycles [?] → [✓] → [✗] · "
                             "⏎ commit · b back · q quit",
-                            OB_CELLS, OB_CYCLE)
+                            OB_CELLS, OB_CYCLE, must_touch=True)
             if got in (BACK, QUIT):
                 return got
             state = got
