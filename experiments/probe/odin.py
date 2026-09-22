@@ -5,12 +5,19 @@ reasoning trace on Ordbogen's deployment — `include_reasoning` is documented
 but silently ignored, and /v1/responses returns an empty reasoning item.
 See vault/03-Pipeline-Design/odin-api-reference.md.
 
-Two things here are easy to get wrong and both cost a day if you do:
+Four things here are easy to get wrong and each costs a day if you do:
 
 1. The trace is NOT in `content`. It is in the logprobs token stream.
 2. The SDK returns `choice.logprobs` as a *list* of ChoiceLogprobs, each
    holding a slice (186 entries for a 607-token generation). Reading
    logprobs[0] gives you three tokens and looks like a dead end.
+3. The trace is gated behind the X-Unlock-Reasoning header (REASONING_KEY in
+   code/.env). Without it the stream carries the answer only, and every
+   split method degrades to "none". Verified 2026-09-21, 10/10 prompts.
+4. `<channel|>` is GONE as of the ODIN deployment observed 2026-09-21 —
+   0/10 streams carry it, where 847/886 did on 2026-09-07. `resp.model` reads
+   "odin-2" on both, so the API exposes no version signal: records cannot be
+   attributed to a deployment by any field we store. Date them instead.
 """
 
 import os
@@ -30,6 +37,9 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 MODEL = os.getenv("ODIN_MODEL", "odin-2")
 BASE_URL = os.getenv("ORDBOGEN_BASE_URL", "https://api.ordbogen.ai/v1")
 API_KEY = os.getenv("ORDBOGEN_API_KEY")
+# Ordbogen gates the reasoning trace behind an unlock key sent as a header.
+# Absent key -> header omitted entirely, which is the pre-2026-09-21 behaviour.
+REASONING_KEY = os.getenv("REASONING_KEY", "").strip()
 
 MAX_ATTEMPTS = 3
 BACKOFF_BASE = 2.0
@@ -48,7 +58,11 @@ def set_pace(lo: float, hi: float) -> None:
 # declining — counting it as a refusal would corrupt the refusal rate.
 OK, FILTERED, INCOMPLETE, ERROR = "ok", "filtered", "incomplete", "error"
 
-_client = OpenAI(api_key=API_KEY or "no-key-set", base_url=BASE_URL)
+_client = OpenAI(
+    api_key=API_KEY or "no-key-set",
+    base_url=BASE_URL,
+    default_headers={"X-Unlock-Reasoning": REASONING_KEY} if REASONING_KEY else None,
+)
 
 
 # ODIN's generated stream is structured:
@@ -88,10 +102,18 @@ class Result:
 def split_trace(choice):
     """Rebuild the generated stream from logprobs, then split reasoning from answer.
 
-    Two strategies, in order. The `<channel|>` marker is the model's own
-    boundary and is far more reliable than matching the answer text, which the
-    API returns whitespace-normalised relative to the token stream (2/155 pilot
-    samples diverged that way — the trace was present, the match was not).
+    Two strategies, in order. `<channel|>` was the model's own boundary and was
+    the reliable one through 2026-09-07; the deployment seen 2026-09-21 no
+    longer emits it, so in practice the content strategy now carries every
+    split. Both are kept: the marker costs one `find` and the deployment has
+    already changed shape once.
+
+    The content strategy searches from the RIGHT. The answer sits at the end of
+    the stream by construction, while the trace routinely drafts the answer
+    inside itself before writing it (180 of 263 answer chars appeared in the
+    trace on HALLUCINATION-GRAENSER/01, 2026-09-21). A left-to-right `find`
+    would match the draft and return a truncated trace that still reports
+    trace_ok True — a silent, unannounced loss.
 
     Returns (stream, trace, method, token_count). method == "none" means no
     boundary was found; its rate across a run is the evidence for whether the
@@ -112,9 +134,9 @@ def split_trace(choice):
         return stream, stream[:i], "channel", len(tokens)
 
     content = choice.message.content or ""
-    j = stream.find(content) if content else -1
+    j = stream.rfind(content) if content else -1
     if j == -1 and content:
-        j = stream.find(content.strip())
+        j = stream.rfind(content.strip())
     if j != -1:
         return stream, stream[:j], "content", len(tokens)
 
