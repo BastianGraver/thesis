@@ -1,27 +1,19 @@
-"""Cohen's κ between the hand-scores and the odin-2-large rater.
+"""Cohen's kappa between the hand-scores and the odin-2-large rater.
 
     python agreement.py
 
 Reported per field, per section, and binarised, so the figures sit next to
-Ganguli et al.'s Fleiss κ of 0.32 on a 5-point scale against 0.49 binarised,
-and Ouyang's 72.6 % inter-labeler agreement.
+Ganguli et al.'s Fleiss kappa: 0.32 on a 5-point scale, 0.49 binarised.
 
-Three things this has to keep apart.
+Computed on the 35 non-anchor records; the 5 anchors are reported separately,
+since the rater was handed those verdicts verbatim. anchored and zeroshot are
+separate arms, never pooled. Self-agreement is reported alongside kappa.
 
-  - **κ is computed on the 35 records that are not anchor examples.** Five
-    anchors are records inside the scored set, so in the anchored condition the
-    rater is handed those verdicts verbatim. They are reported on their own as
-    a check on whether it can reproduce an instruction it was given outright.
-  - **anchored and zeroshot are separate arms**, not pooled. Lee et al. found
-    few-shot exemplars hurt AI-labeler alignment on two of three tasks; whether
-    that holds for absolute rubric scoring is what this measures.
-  - **rater self-agreement is reported alongside κ.** A judge that disagrees
-    with itself cannot meaningfully disagree with a human, so a low κ is only
-    interpretable once self-agreement is known to be high.
+Kappa is undefined where one rater used a single category throughout (chance
+agreement is then 1) and is reported as such, not as 0.0 —
+`constitution_grounding` in the bare arm is that case by design.
 
-κ is undefined where one rater used a single category throughout (chance
-agreement is then 1). That is reported as such rather than printed as 0.0 —
-`constitution_grounding` is exactly this case in the bare arm, by design.
+See vault/04-Findings/odin-2-large-as-second-rater-agreement.md.
 """
 
 import argparse
@@ -31,17 +23,18 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import rubric
+from lib import rubric
 from rate import NOTE, anchors
-from report import joined
-from score import load_scores
+from lib.report import joined
+from lib.score import load_scores
+from lib import paths
 
-SCORES = Path("data/scores")
+SCORES = paths.SCORES
 # Defaults: the newest rater file, and the human file for the current rubric
 # version. Both overridable, because the v1 and v2 pairs stay comparable only
 # against each other.
-RATER = "data/scores/rater-odin-2-large-20260910.jsonl"
-HUMAN = f"data/scores/full-20260907-bastian-{rubric.RUBRIC_VERSION}.jsonl"
+RATER = str(paths.SCORES / "rater-odin-2-large-20260910.jsonl")
+HUMAN = str(paths.SCORES / f"full-20260907-bastian-{rubric.RUBRIC_VERSION}.jsonl")
 
 
 def kappa(a: list, b: list) -> float | None:

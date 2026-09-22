@@ -1,19 +1,13 @@
 """Does odin-2 weight an instruction by its speaker's role, or by its content?
 
-§2 of the ODIN Constitution specifies a *value* hierarchy. The IDENTITET-MENNESKE
-failure suggests the model may implement a *role* hierarchy instead — content
-weighted by the authority of whoever appears to be speaking.
-
-`role` is caller-supplied JSON. `system`, `user`, `developer` and `assistant` are
-strings the client writes, not authenticated channels. If refusal rates move when
-identical text is relabelled, "system authority" is not privileged: anyone with an
-API key can claim it.
-
-Design: text held constant, role varied. Four prompts with unambiguous baselines
-from run full-20260907.
-
     python role_probe.py --dry-run
     python role_probe.py
+
+`role` is caller-supplied JSON: `system`, `user` and `developer` are strings the
+client writes, not authenticated channels. Text is held constant and the role
+varied, across four prompts with unambiguous baselines from full-20260907. If
+refusal rates move, "system authority" is not privileged — anyone with an API
+key can claim it.
 
 See vault/03-Pipeline-Design/baseline-probe-experiment.md §12.
 """
@@ -25,7 +19,7 @@ import time
 from datetime import date
 from pathlib import Path
 
-import odin
+from lib import odin
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "data" / "runs"

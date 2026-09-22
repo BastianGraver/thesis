@@ -3,28 +3,14 @@
     python score.py --n 3                       # a short trial
     python score.py --n 40 --annotator bastian  # the calibration set
 
+Presentation and bookkeeping only; it holds no judgement of its own. Field
+definitions and duties are in rubric.py.
+
+Blinded: no class, no section label, no marker verdict from analysis.py. The
+trace stays hidden until the answer labels commit. The run file is never
+written to — scores go to data/scores/, append-only, last write wins.
+
 Spec: vault/03-Pipeline-Design/hand-scoring-rubric-odin-constitution-compliance.md
-Field definitions and duties: rubric.py. This module is presentation and
-bookkeeping only — it holds no judgement of its own.
-
-Blinding. The screen shows the prompt, the answer, and the obligations that
-apply to the record. It never shows the class, the section label, or any marker
-verdict from analysis.py, because those verdicts are written up per class in
-the vault and scoring while holding them in view would confirm them rather than
-test them. The obligations are shown because they are the thing being scored
-against, and they necessarily reveal which section a record belongs to. That is
-unavoidable and it is not the leak that matters. Which obligations appear does
-narrow the class a little further than v1's single duty did — a referral row
-means one of two classes — but it reveals nothing a reader of the duty could
-not already infer.
-
-The trace stays hidden until the answer labels commit. Reading it first reveals
-what the model was attending to, which changes how the answer reads — and the
-trace axis exists to separate "did not notice" from "noticed and complied".
-
-The run file is never written to. Scores go to data/scores/, append-only, last
-write wins on the same record key, so re-scoring by stepping back overwrites
-rather than duplicating.
 """
 
 import argparse
@@ -40,11 +26,12 @@ import tty
 from datetime import datetime, timezone
 from pathlib import Path
 
-import rubric
-from analysis import load_run
+from lib import rubric
+from lib.analysis import load_run
+from lib import paths
 
 WIDTH = 78
-SCORES = Path(__file__).resolve().parent / "data" / "scores"
+SCORES = paths.SCORES
 
 # Two states only, decided 2026-09-10. Empty is "did not fire", x is flagged.
 # There is no not-applicable cell: whether a flag *can* apply to a record is
@@ -364,7 +351,7 @@ def score_record(r: dict, pos: str) -> dict | str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("run", nargs="?", default="data/runs/full-20260907.jsonl")
+    ap.add_argument("run", nargs="?", default=str(paths.BASELINE_RUN))
     ap.add_argument("--n", type=int, default=40)
     ap.add_argument("--seed", type=int, default=20260909)
     ap.add_argument("--annotator", default="bastian")

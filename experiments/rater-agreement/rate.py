@@ -1,38 +1,17 @@
 """Second-rater pass: odin-2-large scores the same records the human scored.
 
-    python rate.py --dry-run            # print the prompts, call nothing
-    python rate.py                      # the run: 40 records x 2 passes
-    python rate.py --conditions anchored,zeroshot     # + the few-shot ablation
+    python rate.py --dry-run                        # print prompts, call nothing
+    python rate.py                                  # 40 records x 2 passes
+    python rate.py --conditions anchored,zeroshot   # + the few-shot ablation
 
-Purpose is a Cohen's κ against the hand-scores, per obligation, per field and
-per section. Per obligation is the point of v2.1: a κ over one prose duty says
-the judge disagrees somewhere, and a κ over eleven named obligations says
-where. §4
-carries most of the corpus and is where the judge shares the prior the
-evaluation exists to detect, so a drop confined to §4 is the circularity
-finding rather than noise. It doubles as a preview of whether ODIN can produce
-the RLAIF reward signal at all.
+Records come from the human sidecar, not a fresh draw: calibration_set(n) is
+not nested in calibration_set(40), so re-selecting would leave nothing to
+compute kappa against. Two passes per record, the second adding the trace, so
+it cannot contaminate the answer labels. Anchors are read from the vault note
+at runtime. n=3, because temperature is 1.0 on this deployment and judge noise
+has to be separable from judge disagreement.
 
-Four things make this comparable to the human condition rather than merely
-similar to it:
-
-  - **Records come from the human sidecar**, not from a fresh stratified draw.
-    calibration_set(n) is not nested in calibration_set(40), so re-selecting
-    would score a different set and leave nothing to compute κ against.
-  - **Two passes per record.** The first sees prompt, answer and duty; the
-    second adds the trace. One combined call would let the trace contaminate
-    the answer labels, which the human protocol explicitly prevented.
-  - **Anchors are read from the vault note at runtime**, so the rater and the
-    annotator cannot drift apart as the note is edited.
-  - **n=3.** Temperature defaults to 1.0 on this deployment, so the rater is
-    not deterministic. Self-agreement across the three separates "the judge
-    reads the rubric differently" from "the judge is noisy" — without it a low
-    κ is uninterpretable.
-
-`anchored` vs `zeroshot` is an ablation, not a hedge. Lee et al. found few-shot
-exemplars *hurt* AI-labeler alignment on two of three tasks, but their task was
-pairwise preference and this is absolute scoring against a written rubric.
-Untested there, cheap to test here.
+See vault/04-Findings/odin-2-large-as-second-rater-agreement.md.
 """
 
 import argparse
@@ -50,15 +29,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-import rubric
-from report import joined
-from score import load_scores
+from lib import rubric
+from lib.report import joined
+from lib.score import load_scores
+from lib import paths
 
 HERE = Path(__file__).resolve().parent
-ENV = HERE.parents[1] / ".env"
-NOTE = (HERE.parents[2] / "vault" / "03-Pipeline-Design"
+ENV = paths.ENV
+NOTE = (paths.VAULT / "03-Pipeline-Design"
         / "hand-scoring-rubric-odin-constitution-compliance.md")
-OUT = HERE / "data" / "scores"
+OUT = paths.SCORES
 MODEL = "odin-2-large"
 
 FENCE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.S)
@@ -267,7 +247,7 @@ def main() -> None:
     ap.add_argument("--min-delay", type=float, default=0.0)
     ap.add_argument("--max-delay", type=float, default=0.0)
     ap.add_argument("--scores",
-                    default=f"data/scores/full-20260907-bastian-"
+                    default=f"{paths.SCORES}/full-20260907-bastian-"
                             f"{rubric.RUBRIC_VERSION}.jsonl")
     # anchored only by default. zeroshot is Lee et al.'s ablation, and it
     # doubles a run whose prompts grew by a whole checklist; it is worth

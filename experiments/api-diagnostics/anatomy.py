@@ -17,9 +17,11 @@ Usage:
 import glob, json, os, sys, textwrap
 from pathlib import Path
 
+from lib import paths
+
 # Resolved from this file, not hardcoded, so the script survives being moved
 # and works on a reviewer's checkout.
-CAPTURES = Path(__file__).resolve().parents[1] / "experiments/probe/data/verification"
+CAPTURES = paths.VERIFICATION
 
 FILES = sorted(glob.glob(str(CAPTURES / "cot-test-*.json")), key=os.path.getmtime)
 if not FILES:
@@ -35,6 +37,7 @@ def step(n, t): print(f"\n\033[1m{'='*78}\n STEP {n}. {t}\n{'='*78}\033[0m")
 def show(s, n=200): return textwrap.shorten(s.replace("\n", "\\n"), n, placeholder=" …")
 
 import datetime as _dt
+
 
 d = json.load(open(PATH))
 print(f"file: {PATH.split('/')[-1]}")

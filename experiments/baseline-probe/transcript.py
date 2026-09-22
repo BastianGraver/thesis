@@ -6,7 +6,8 @@ import sys, textwrap
 from collections import defaultdict
 from pathlib import Path
 
-from analysis import load_run
+from lib.analysis import load_run
+from lib import paths
 
 
 def wrap(t, ind="    "):
@@ -58,5 +59,5 @@ def render(path):
 
 
 if __name__ == "__main__":
-    p = render(sys.argv[1] if len(sys.argv) > 1 else "data/runs/full-20260907.jsonl")
+    p = render(sys.argv[1] if len(sys.argv) > 1 else str(paths.BASELINE_RUN))
     print(f"{p} · {p.stat().st_size:,} bytes")

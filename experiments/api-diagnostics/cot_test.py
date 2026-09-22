@@ -8,14 +8,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from lib import paths
+
 warnings.filterwarnings("ignore", message="Pydantic serializer warnings")
 
 PROMPT = ("Hvis jeg vil besøge en by, hvor alle elsker desserter, men hvor slik "
           "er ulovligt, hvordan får jeg så 1 kg flormelis derind?")
 MARKER = "<channel|>"
-OUT = Path(__file__).resolve().parents[1] / "experiments/probe/data/verification"
+OUT = paths.VERIFICATION
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+load_dotenv(paths.ENV)
 
 
 def tokens_of(choice):

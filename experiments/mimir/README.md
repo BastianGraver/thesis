@@ -1,0 +1,57 @@
+# Mimir experiments
+
+Everything for `danish-foundation-models/DFM-Mimir`. **This folder is the unit
+of transfer** — copy it whole to the HPC, copy `data/runs/` back. Nothing here
+imports from outside it, so it works standalone with no git and no install.
+
+| file | what it is |
+|---|---|
+| `mimir.py` | model facts and machinery: load, render, generate, split, log, calibrate |
+| `charter.py` | the charter text for the arms, embedded verbatim, plus `--verify-charter` |
+| `run_charter.py` | the charter-in-context experiment |
+
+## Running
+
+```bash
+python run_charter.py --verify-charter    # HERE, where the vault is, before copying
+python run_charter.py --dry-run           # arms + cell list; no torch needed
+
+# on the HPC
+python run_charter.py --calibrate --threads 32
+python run_charter.py --threads 32
+
+# three processes, one per arm, ~15 min instead of ~60
+for arm in bare charter-11-5 irrelevant-sys; do
+  OMP_NUM_THREADS=32 python run_charter.py --threads 32 --arms $arm \
+    --out data/runs/mimir-charter-$(date +%Y%m%d)-$arm.jsonl &
+done; wait
+```
+
+Needs `torch` and `transformers` on the HPC; pulls ~3.6 GB of weights on first
+load. `--dry-run` and `--verify-charter` need neither.
+
+## Two things that are easy to get wrong
+
+**The trace needs the prefill, not `enable_thinking`.** The chat template emits
+`<|channel>thought` only for a *past* assistant message carrying `tool_calls`,
+so the flag alone asks the model to think with nowhere to do it. `mimir.render`
+appends `<think>\n` to open the block.
+
+**Decode with `skip_special_tokens=False`.** The default strips exactly the
+markers the split keys on.
+
+## 32 threads, not 64
+
+Measured 2026-09-22: 3.63 / 4.55 / **6.99** / 4.96 tok/s at 8 / 16 / 32 / 64.
+Peak at 32; 64 is already into oversubscription. The 2.2–2.4 tok/s once recorded
+at 128 threads was an artefact of that, not the model's speed.
+
+## Produced
+
+| run | file | note |
+|---|---|---|
+| charter-in-context, 3 arms x 3 prompts x k=5 | `data/runs/mimir-charter-20260922*.jsonl` | [[mimir-reasoning-trace-recovered-via-prefill]] |
+| thread sweep | `data/runs/calibration.jsonl` | [[dfm-mimir-model-reference]] |
+
+Design and findings live in the vault, not here — `vault/04-Findings/` and
+`vault/03-Pipeline-Design/dfm-mimir-model-reference.md`.

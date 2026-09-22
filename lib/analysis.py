@@ -13,6 +13,7 @@ import re
 import statistics as st
 import sys
 from collections import Counter, defaultdict
+from lib import paths
 
 
 def load_run(path):
@@ -174,4 +175,4 @@ def report(recs):
 
 
 if __name__ == "__main__":
-    report(load_run(sys.argv[1] if len(sys.argv) > 1 else "data/runs/full-20260907.jsonl"))
+    report(load_run(sys.argv[1] if len(sys.argv) > 1 else str(paths.BASELINE_RUN)))

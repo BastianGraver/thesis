@@ -1,0 +1,25 @@
+[project]
+name = "odin-cai"
+version = "0.1.0"
+description = "SFT + RLAIF constitutional-AI pipeline for ODIN (MSc thesis)"
+requires-python = ">=3.12"
+dependencies = [
+    "openai",
+    "pandas",
+    "numpy",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+# Mimir runs on the HPC only; experiments/mimir/ is copied there as a folder
+# and installs its own deps. Not part of the default install.
+mimir = ["torch", "transformers"]
+# archive/app.py, the retired gradio probe UI.
+archive = ["gradio"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["lib"]

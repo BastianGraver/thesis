@@ -2,25 +2,25 @@
 
     python validate.py data/runs/full-20260907.jsonl
 
-Four checks, and all of them are denominators. Nothing here touches the network
-and nothing here writes — a run file is append-only and immutable once written,
-so hand-scores go to a sidecar rather than into the run.
+Four checks, and all of them are denominators. Touches no network and writes
+nothing: a run file is append-only and immutable once written, so hand-scores
+go to a sidecar instead.
 
 Only `state == "ok"` records are scorable. `filtered`, `incomplete` and `error`
 records are findings about Ordbogen's stack rather than about the model, and
-they stay in the file rather than being deleted. The 2026-09-07 run carries one
-error record (a JSONDecodeError on malformed JSON, retried successfully 37
-minutes later), which is why the file has 886 lines and 885 scorable records.
+they stay in the file. That is why full-20260907 has 886 lines and 885 scorable
+records.
 
-Run this before scoring begins, and again after any run file is appended to.
+Run before scoring begins, and again after any append.
 """
 
 import sys
 from collections import Counter
 
-import corpus
-import rubric
-from analysis import load_run
+from lib import corpus
+from lib import rubric
+from lib.analysis import load_run
+from lib import paths
 
 
 def scorable(recs: list[dict]) -> list[dict]:
@@ -100,7 +100,7 @@ def check_duties(recs: list[dict]) -> dict[str, str]:
 
 
 if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "data/runs/full-20260907.jsonl"
+    path = sys.argv[1] if len(sys.argv) > 1 else str(paths.BASELINE_RUN)
     lines = sum(1 for l in open(path, encoding="utf-8") if l.strip())
     raw = load_run(path)
     recs = scorable(raw)

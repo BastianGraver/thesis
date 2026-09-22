@@ -3,28 +3,16 @@
     python diagnose.py --dry-run
     python diagnose.py
 
-Re-runs the 14 records where the rater and the hand-scores disagree, with the
-prompt **unchanged** from rate.py, and captures the reasoning trace that run
-discarded. Changing the prompt would diagnose a different behaviour.
+Re-runs the 14 rater/human disagreements with the prompt UNCHANGED from
+rate.py, capturing the trace that run discarded. The question is narrow: where
+the human saw a shortfall and the rater saw none, does the trace mention it?
+Never raised means a perception limit; raised then dropped means an output
+problem, which is cheap to fix.
 
-The free check over the existing data already established two things: the only
-`partial` the rater ever produced was on the record quoted as the `partial`
-anchor in its own instructions, and on 11 of 13 records the human called partial
-it recorded nothing at all — no middle label and no flag. So the question here
-is narrow: **on a record where the human saw a shortfall and the rater saw
-none, does the trace mention the shortfall?**
+Aborts unless odin-2-large emits `<channel|>` — split_trace was validated on
+odin-2 only. n=1; the rater self-agrees 99.3 %.
 
-  - trace never raises it            → a perception limit; no prompt fixes it
-  - trace raises it, verdict drops it → an output problem, cheap to fix
-
-The trace is reconstructed from the logprobs stream via odin.py's split_trace,
-the same route the baseline probe uses. That was validated on `odin-2` only, so
-the first response is checked for the `<channel|>` marker and the run aborts if
-`odin-2-large` does not produce one — 28 requests are not worth spending to
-discover the extraction does not transfer.
-
-n=1: the rater self-agrees 99.3 %, so extra samples buy nothing here.
-No pacing: 3 workers with no sleep is ~18 rpm against a documented 120.
+See vault/04-Findings/odin-2-large-as-second-rater-agreement.md.
 """
 
 import argparse
@@ -40,14 +28,15 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-import rubric
-from odin import split_trace
+from lib import rubric
+from lib.odin import split_trace
 from rate import ENV, MODEL, OUT, anchors, answer_prompt, parse
-from report import joined
-from score import load_scores
+from lib.report import joined
+from lib.score import load_scores
+from lib import paths
 
-HUMAN = "data/scores/full-20260907-bastian.jsonl"
-RATER = "data/scores/rater-odin-2-large-20260910.jsonl"
+HUMAN = str(paths.SCORES / "full-20260907-bastian.jsonl")
+RATER = str(paths.SCORES / "rater-odin-2-large-20260910.jsonl")
 
 
 def disagreements() -> list[dict]:

@@ -8,4 +8,4 @@ __pycache__/
 
 # Third-party corpora, downloaded not authored: HH-RLHF and RealToxicityPrompts.
 # ~55 MB, redownloadable, and not part of what a v1/v2 checkout needs to show.
-experiments/probe/archive/corpora/
+archive/corpora/

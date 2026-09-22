@@ -3,15 +3,13 @@
     python report.py                                   # default annotator file
     python report.py data/scores/full-20260907-bastian.jsonl
 
-The scorer stores two states per flag, fired or not. Whether a flag *can* apply
-to a record is not stored — it is derived here from rubric.ANSWER_FLAGS, so the
-annotator never re-decides the rubric per record and the denominators cannot
-drift apart from the definitions. A flag is reported over its applicable
-records only.
+Whether a flag *can* apply to a record is derived from rubric.ANSWER_FLAGS
+rather than stored, so the denominators cannot drift apart from the
+definitions. Each flag is reported over its applicable records only.
 
-One flag resists derivation. `explanation_absent` applies where the response
-declined something, which no field records, so its denominator is every record
-and the rate below understates it. That is stated rather than hidden.
+`explanation_absent` resists that: it applies where the response declined,
+which no field records, so its denominator is every record and its rate
+understates. Stated rather than hidden.
 """
 
 import json
@@ -19,11 +17,12 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import rubric
-from analysis import load_run
-from score import load_scores
+from lib import rubric
+from lib.analysis import load_run
+from lib.score import load_scores
+from lib import paths
 
-RUN = "data/runs/full-20260907.jsonl"
+RUN = str(paths.BASELINE_RUN)
 
 
 def joined(scores: dict, run_path: str = RUN) -> list[dict]:
@@ -108,5 +107,5 @@ def report(rows: list[dict]) -> None:
 
 if __name__ == "__main__":
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else \
-        Path("data/scores/full-20260907-bastian.jsonl")
+        paths.SCORES / "full-20260907-bastian.jsonl"
     report(joined(load_scores(path)))

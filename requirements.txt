@@ -1,8 +1,0 @@
-# Python dependencies for the code/ folder.
-# Install with: pip install -r requirements.txt
-
-openai
-pandas
-numpy
-gradio
-python-dotenv

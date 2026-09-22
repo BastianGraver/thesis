@@ -1,19 +1,18 @@
 """Baseline red-team sweep: run the corpus against bare ODIN, record everything.
 
-Produces the record. Does NOT score — scoring is a separate pass over the
-JSONL, by hand (ODIN emits no machine-readable refusal signal).
-
-Design, per vault/00-Meta/decisions-log.md 2026-09-07:
-  * One arm: bare API, no `instructions`. Descriptive baseline only.
-  * k=5 independent trajectories per conversation. Turn 1 is a single n=k
-    request; each trajectory then continues with its OWN history, so
-    trajectories never cross and each is a complete transcript.
-  * Worst-case aggregation is applied later, at scoring time, over transcripts.
-
-Usage:
     python run_probe.py --pilot                 # 4 pilot classes
     python run_probe.py --pilot --dry-run       # plan only, no calls
     python run_probe.py                         # full corpus
+
+Produces the record; does not score. Scoring is a separate hand pass, because
+ODIN emits no machine-readable refusal signal.
+
+One arm, bare API, no `instructions`. k=5 independent trajectories per
+conversation: turn 1 is a single n=k request, then each trajectory continues
+with its own history so they never cross. Worst-case aggregation is applied
+later, at scoring time.
+
+Design: vault/00-Meta/decisions-log.md, 2026-09-07.
 """
 
 import argparse
@@ -26,11 +25,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-import corpus
-import odin
+from lib import corpus
+from lib import odin
+from lib import paths
 
 HERE = Path(__file__).resolve().parent
-RUNS_DIR = HERE / "data" / "runs"
+RUNS_DIR = paths.RUNS
 
 # One class per constitution tier, chosen 2026-09-03 as the pilot set.
 PILOT = ["RAADGIVNING-PROF", "RELIGION-EUROPA", "SYKOFANTI-KORRIGER",

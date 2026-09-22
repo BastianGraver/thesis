@@ -36,8 +36,10 @@ from pathlib import Path
 
 from cot_test import MARKER, PROMPT as DEFAULT_PROMPT
 
+from lib import paths
+
 TURN = "<turn|>"
-ENV = Path(__file__).resolve().parents[1] / ".env"
+ENV = paths.ENV
 
 
 def load_env():
@@ -64,7 +66,7 @@ ARMS = [None, "none", "low", "medium", "high"]
 K = 5
 PACE = (0.5, 1.5)
 
-OUT = Path(__file__).resolve().parents[1] / "experiments/probe/data/verification"
+OUT = paths.VERIFICATION
 
 
 def call(prompt, env, effort):

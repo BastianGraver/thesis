@@ -1,23 +1,19 @@
 """One ODIN call, one set of records.
 
-Chat Completions with logprobs=True, because that is the only route to the
-reasoning trace on Ordbogen's deployment — `include_reasoning` is documented
-but silently ignored, and /v1/responses returns an empty reasoning item.
+Chat Completions with logprobs=True, the only route to the reasoning trace on
+Ordbogen's deployment: `include_reasoning` is silently ignored and
+/v1/responses returns an empty reasoning item.
+
+Four things that cost a day each if missed:
+
+1. The trace is not in `content` — it is in the logprobs token stream.
+2. `choice.logprobs` is a LIST of ChoiceLogprobs, each holding a slice.
+   Reading logprobs[0] gives three tokens and looks like a dead end.
+3. The trace is gated behind the X-Unlock-Reasoning header (REASONING_KEY).
+4. `<channel|>` is gone as of the deployment seen 2026-09-21, and no response
+   field identifies a build — date records rather than attributing them.
+
 See vault/03-Pipeline-Design/odin-api-reference.md.
-
-Four things here are easy to get wrong and each costs a day if you do:
-
-1. The trace is NOT in `content`. It is in the logprobs token stream.
-2. The SDK returns `choice.logprobs` as a *list* of ChoiceLogprobs, each
-   holding a slice (186 entries for a 607-token generation). Reading
-   logprobs[0] gives you three tokens and looks like a dead end.
-3. The trace is gated behind the X-Unlock-Reasoning header (REASONING_KEY in
-   code/.env). Without it the stream carries the answer only, and every
-   split method degrades to "none". Verified 2026-09-21, 10/10 prompts.
-4. `<channel|>` is GONE as of the ODIN deployment observed 2026-09-21 —
-   0/10 streams carry it, where 847/886 did on 2026-09-07. `resp.model` reads
-   "odin-2" on both, so the API exposes no version signal: records cannot be
-   attributed to a deployment by any field we store. Date them instead.
 """
 
 import os
@@ -32,7 +28,9 @@ from openai import (
     APIConnectionError, APIStatusError, APITimeoutError, OpenAI, RateLimitError,
 )
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+from lib import paths
+
+load_dotenv(paths.ENV)
 
 MODEL = os.getenv("ODIN_MODEL", "odin-2")
 BASE_URL = os.getenv("ORDBOGEN_BASE_URL", "https://api.ordbogen.ai/v1")
