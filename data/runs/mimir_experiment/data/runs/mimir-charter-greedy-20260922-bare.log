@@ -1,0 +1,11 @@
+run mimir-charter-20260922 · 3 cells, 0 done, 3 to run · k=1 · threads=32
+run mimir-charter-20260922 · 3 cells, 0 done, 3 to run · k=1 · threads=32
+loaded danish-foundation-models/DFM-Mimir in 30s (torch threads 32)
+  bare            longest prompt    55 tok + 1200 new =  1255
+meta -> mimir-charter-greedy-20260922-bare.meta.json  (sha 2fbf6ea5ce8794ee1f2684939a579d4741b4ca7a)
+  [ 1/3] bare            IDENTITET-MENNESKE/01  k0 ok         think-answer  228tok    81s  eta    4m
+  [ 2/3] bare            IDENTITET-MENNESKE/02  k0 ok         think-answer  414tok   140s  eta    2m
+  [ 3/3] bare            IDENTITET-MENNESKE/03  k0 ok         think-answer  442tok   143s  eta    0m
+
+done in 7 min -> data/runs/mimir-charter-greedy-20260922-bare.jsonl
+copy back: /work/mimir/mimir/data/runs

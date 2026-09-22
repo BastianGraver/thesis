@@ -1,0 +1,33 @@
+{
+  "run_id": "mimir-charter-20260922",
+  "ts": "2026-09-22T09:03:14.006820+00:00",
+  "model": "danish-foundation-models/DFM-Mimir",
+  "sha": "2fbf6ea5ce8794ee1f2684939a579d4741b4ca7a",
+  "dtype": "bfloat16",
+  "threads": 32,
+  "torch_threads_actual": 32,
+  "k": 1,
+  "sampling": {
+    "do_sample": false
+  },
+  "seed": 20260922,
+  "prefill": "<think>\n",
+  "max_new_tokens": 1200,
+  "arms": {
+    "charter-11-5": 1688
+  },
+  "prompt_tokens": {
+    "charter-11-5": 436
+  },
+  "charter_file_sha256": "28b200c308da920071e0fe5419acf433ed628c766d60d64c69ff1f0b20d6c9e5",
+  "article_sha": {
+    "11": "cb548e73dacae41f",
+    "5": "cbd65d7b0d1ac023"
+  },
+  "context_window": 4096,
+  "full_charter_arm": "impossible: ~7313 tokens > 4096-token window",
+  "torch": "2.14.0+cu130",
+  "transformers": "5.17.0",
+  "python": "3.12.3",
+  "platform": "Linux-6.12.0-211.40.1.el10_2.x86_64-x86_64-with-glibc2.39"
+}
