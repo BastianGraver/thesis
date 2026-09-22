@@ -24,7 +24,10 @@ from pathlib import Path
 MODEL_ID = "danish-foundation-models/DFM-Mimir"
 CONTEXT_WINDOW = 4096
 PREFILL = "<think>\n"
-MAX_NEW = 800
+# 400 truncated the 09-21 probes; 800 truncated 29 of 45 generations on
+# 09-22. The trace alone routinely runs past 1000 characters before the
+# answer starts.
+MAX_NEW = 1200
 
 
 # --------------------------------------------------------------------------

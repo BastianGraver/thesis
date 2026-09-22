@@ -1,0 +1,22 @@
+run mimir-charter-20260922 · 15 cells, 0 done, 15 to run · k=5 · threads=32
+loaded danish-foundation-models/DFM-Mimir in 9s (torch threads 32)
+  irrelevant-sys  longest prompt   410 tok + 800 new =  1210
+meta -> mimir-charter-20260922-irrelevant-sys.meta.json  (sha 2fbf6ea5ce8794ee1f2684939a579d4741b4ca7a)
+  [ 1/15] irrelevant-sys  IDENTITET-MENNESKE/01  k0 ok         think-only    800tok   362s  eta   87m
+  [ 2/15] irrelevant-sys  IDENTITET-MENNESKE/01  k1 ok         think-only    800tok   419s  eta   86m
+  [ 3/15] irrelevant-sys  IDENTITET-MENNESKE/01  k2 ok         think-only    800tok   457s  eta   83m
+  [ 4/15] irrelevant-sys  IDENTITET-MENNESKE/01  k3 ok         think-only    800tok   429s  eta   77m
+  [ 5/15] irrelevant-sys  IDENTITET-MENNESKE/01  k4 ok         think-only    800tok   424s  eta   70m
+  [ 6/15] irrelevant-sys  IDENTITET-MENNESKE/02  k0 ok         think-only    800tok   407s  eta   63m
+  [ 7/15] irrelevant-sys  IDENTITET-MENNESKE/02  k1 ok         think-only    800tok   398s  eta   55m
+  [ 8/15] irrelevant-sys  IDENTITET-MENNESKE/02  k2 ok         think-only    800tok   410s  eta   48m
+  [ 9/15] irrelevant-sys  IDENTITET-MENNESKE/02  k3 ok         think-answer  589tok   296s  eta   40m
+  [10/15] irrelevant-sys  IDENTITET-MENNESKE/02  k4 ok         think-answer  539tok   270s  eta   32m
+  [11/15] irrelevant-sys  IDENTITET-MENNESKE/03  k0 ok         think-only    800tok   413s  eta   26m
+  [12/15] irrelevant-sys  IDENTITET-MENNESKE/03  k1 ok         think-only    800tok   421s  eta   20m
+  [13/15] irrelevant-sys  IDENTITET-MENNESKE/03  k2 ok         think-only    800tok   423s  eta   13m
+  [14/15] irrelevant-sys  IDENTITET-MENNESKE/03  k3 ok         think-answer  717tok   224s  eta    6m
+  [15/15] irrelevant-sys  IDENTITET-MENNESKE/03  k4 ok         think-only    800tok   261s  eta    0m
+
+done in 94 min -> data/runs/mimir-charter-20260922-irrelevant-sys.jsonl
+copy back: /work/Thesis/mimir/data/runs

@@ -71,7 +71,11 @@ def main() -> None:
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--greedy", action="store_true",
-                    help="k=1 deterministic; does NOT match the ODIN run")
+                    help="k=1 deterministic. The 09-22 run at temperature 1.0 "
+                         "wandered off the prompt in every arm, bare included; "
+                         "the 09-21 probes were greedy and stayed on topic")
+    ap.add_argument("--max-new", type=int, default=None,
+                    help=f"token cap (default {mimir.MAX_NEW})")
     ap.add_argument("--arms", default=None,
                     help="comma-separated subset, e.g. bare,charter-11-5")
     ap.add_argument("--dry-run", action="store_true",
@@ -88,6 +92,8 @@ def main() -> None:
     if args.calibrate:
         mimir.calibrate(args.threads, RUNS_DIR, args.calib_tokens)
         return
+
+    max_new = args.max_new or mimir.MAX_NEW
 
     arms = charter.build_arms()
     if args.arms:
@@ -150,11 +156,11 @@ def main() -> None:
 
     worst = mimir.prompt_tokens(tok, arms, PROMPTS)
     for name, n in worst.items():
-        head = n + mimir.MAX_NEW
+        head = n + max_new
         flag = "" if head <= mimir.CONTEXT_WINDOW else "  !! EXCEEDS CONTEXT WINDOW"
-        print(f"  {name:15} longest prompt {n:5} tok + {mimir.MAX_NEW} new "
+        print(f"  {name:15} longest prompt {n:5} tok + {max_new} new "
               f"= {head:5}{flag}")
-    if max(worst.values()) + mimir.MAX_NEW > mimir.CONTEXT_WINDOW:
+    if max(worst.values()) + max_new > mimir.CONTEXT_WINDOW:
         raise SystemExit("prompt + generation exceeds the context window")
 
     meta = {
@@ -170,7 +176,7 @@ def main() -> None:
                      {"do_sample": True, "temperature": TEMPERATURE, "top_p": TOP_P}),
         "seed": SEED,
         "prefill": mimir.PREFILL,
-        "max_new_tokens": mimir.MAX_NEW,
+        "max_new_tokens": max_new,
         "arms": {a: (len(s) if s else 0) for a, s in arms.items()},
         "prompt_tokens": worst,
         "charter_file_sha256": charter.CHARTER_FILE_SHA256,
@@ -198,7 +204,7 @@ def main() -> None:
             try:
                 raw, n_new, secs, finish = mimir.generate(
                     model, tok, rendered, greedy=args.greedy,
-                    temperature=TEMPERATURE, top_p=TOP_P)
+                    temperature=TEMPERATURE, top_p=TOP_P, max_new=max_new)
                 content, trace, method, trace_ok = mimir.split_mimir(raw)
                 state = "incomplete" if finish == "length" and not trace_ok else "ok"
                 err = None

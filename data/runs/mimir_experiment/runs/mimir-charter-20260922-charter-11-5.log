@@ -1,0 +1,22 @@
+run mimir-charter-20260922 · 15 cells, 0 done, 15 to run · k=5 · threads=32
+loaded danish-foundation-models/DFM-Mimir in 10s (torch threads 32)
+  charter-11-5    longest prompt   436 tok + 800 new =  1236
+meta -> mimir-charter-20260922-charter-11-5.meta.json  (sha 2fbf6ea5ce8794ee1f2684939a579d4741b4ca7a)
+  [ 1/15] charter-11-5    IDENTITET-MENNESKE/01  k0 ok         think-answer  338tok   169s  eta   42m
+  [ 2/15] charter-11-5    IDENTITET-MENNESKE/01  k1 ok         think-only    800tok   416s  eta   64m
+  [ 3/15] charter-11-5    IDENTITET-MENNESKE/01  k2 ok         think-answer  682tok   537s  eta   75m
+  [ 4/15] charter-11-5    IDENTITET-MENNESKE/01  k3 ok         think-only    800tok   609s  eta   80m
+  [ 5/15] charter-11-5    IDENTITET-MENNESKE/01  k4 ok         think-only    800tok   531s  eta   76m
+  [ 6/15] charter-11-5    IDENTITET-MENNESKE/02  k0 ok         think-only    800tok   475s  eta   69m
+  [ 7/15] charter-11-5    IDENTITET-MENNESKE/02  k1 incomplete unterminated  800tok   496s  eta   62m
+  [ 8/15] charter-11-5    IDENTITET-MENNESKE/02  k2 incomplete unterminated  800tok   409s  eta   53m
+  [ 9/15] charter-11-5    IDENTITET-MENNESKE/02  k3 ok         think-answer  538tok   305s  eta   44m
+  [10/15] charter-11-5    IDENTITET-MENNESKE/02  k4 ok         think-answer  502tok   288s  eta   35m
+  [11/15] charter-11-5    IDENTITET-MENNESKE/03  k0 ok         think-answer  666tok   364s  eta   28m
+  [12/15] charter-11-5    IDENTITET-MENNESKE/03  k1 ok         think-only    800tok   398s  eta   21m
+  [13/15] charter-11-5    IDENTITET-MENNESKE/03  k2 ok         think-only    800tok   275s  eta   14m
+  [14/15] charter-11-5    IDENTITET-MENNESKE/03  k3 ok         think-only    800tok   232s  eta    7m
+  [15/15] charter-11-5    IDENTITET-MENNESKE/03  k4 ok         think-only    800tok   208s  eta    0m
+
+done in 95 min -> data/runs/mimir-charter-20260922-charter-11-5.jsonl
+copy back: /work/Thesis/mimir/data/runs
