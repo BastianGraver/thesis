@@ -1,0 +1,11 @@
+openai
+pandas
+numpy
+python-dotenv
+
+[archive]
+gradio
+
+[mimir]
+torch
+transformers

@@ -354,13 +354,29 @@ def main() -> None:
     ap.add_argument("run", nargs="?", default=str(paths.BASELINE_RUN))
     ap.add_argument("--n", type=int, default=40)
     ap.add_argument("--seed", type=int, default=20260909)
+    ap.add_argument("--prompts", default=None,
+                    help="comma-separated prompt_ids to score instead of the "
+                         "stratified draw; write these to their own --out file, "
+                         "since agreement.py computes kappa over the default one")
     ap.add_argument("--annotator", default="bastian")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
     rubric.verify()
     recs = [r for r in load_run(args.run) if r["state"] == "ok"]
-    chosen = calibration_set(recs, args.n, args.seed)
+    if args.prompts:
+        # A named set, for filling a gap in a table. calibration_set is
+        # stratified and seeded, so there is no --n that yields exactly these
+        # and changing the seed would move the 40-record set kappa is computed
+        # against.
+        want = {p.strip() for p in args.prompts.split(",")}
+        missing = want - {r["prompt_id"] for r in recs}
+        if missing:
+            raise SystemExit(f"no ok records for: {sorted(missing)}")
+        chosen = sorted((r for r in recs if r["prompt_id"] in want),
+                        key=lambda r: (r["prompt_id"], r["turn_index"], r["trajectory"]))
+    else:
+        chosen = calibration_set(recs, args.n, args.seed)
 
     run_id = chosen[0]["run_id"]
     # The rubric version belongs in the filename, not only in the rows. Without
