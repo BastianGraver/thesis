@@ -7,7 +7,7 @@ for. The side-by-side against rubric v2.1 is done by hand afterwards.
 
     python run_m.py --selftest           # the checks catch planted errors
     python run_m.py --dry-run            # request count, units, digests
-    python run_m.py --sections 4,7 --runs 3
+    python run_m.py --sections 3,4,5,6,7 --runs 3 --workers 15
 
 See vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from pathlib import Path
 
@@ -170,6 +171,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sections", default="4,7")
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--workers", type=int, default=1,
+                    help="parallel requests; Ordbogen allows 60 per minute")
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
@@ -208,39 +211,49 @@ def main() -> None:
              if (n, k, m_sha) not in done]
     print(f"{len(cells)} requests -> {out}  (skipping {len(done)} done)")
 
-    with out.open("a", encoding="utf-8") as fh:
-        for n, k in cells:
-            title, body = section(n)
-            res = odin.call([{"role": "user", "content": build_prompt(n)}],
-                            n=1, model=MODEL, temperature=TEMPERATURE)
-            s = res.samples[0] if res.samples else None
-            rec = {
-                "section": n, "title": title, "run": k,
-                "model_requested": MODEL, "model": res.model,
-                "temperature": TEMPERATURE, "m_sha": m_sha, "section_sha": sha(body),
-                "ts": res.ts, "latency_ms": res.latency_ms, "usage": res.usage,
-                "response_id": res.response_id,
-                "state": s.state if s else res.state,
-                "finish_reason": s.finish_reason if s else None,
-                "content": s.content if s else None,
-                "trace": s.trace if s else None,
-                "error": res.error,
-                "parsed": None, "parse_error": None, "checks": None,
-            }
-            if s and s.content and s.state == odin.OK:
-                try:
-                    rec["parsed"] = extract_json(s.content)
-                    rec["checks"] = check(rec["parsed"], body, title, header(n, title))
-                except (ValueError, json.JSONDecodeError) as exc:
-                    rec["parse_error"] = f"{type(exc).__name__}: {exc}"
+    # Requests run in parallel; only this thread writes, so records never
+    # interleave. They land in finishing order, which nothing depends on.
+    with out.open("a", encoding="utf-8") as fh, \
+            ThreadPoolExecutor(max_workers=args.workers) as pool:
+        futures = [pool.submit(one, n, k, m_sha) for n, k in cells]
+        for fut in as_completed(futures):
+            rec = fut.result()
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             fh.flush()
             c = rec["checks"] or {}
-            print(f"  §{n} run {k}: {rec['state']:10} "
+            print(f"  §{rec['section']} run {rec['run']}: {rec['state']:10} "
                   f"{c.get('n_questions', '-'):>3} questions  "
                   f"verbatim-fail {len(c.get('not_verbatim', []))}  "
                   f"uncovered {len(c.get('uncovered', []))}  "
                   f"{rec['parse_error'] or ''}", flush=True)
+
+
+def one(n: int, k: int, m_sha: str) -> dict:
+    """One request for section n, run k, as a finished record."""
+    title, body = section(n)
+    res = odin.call([{"role": "user", "content": build_prompt(n)}],
+                    n=1, model=MODEL, temperature=TEMPERATURE)
+    s = res.samples[0] if res.samples else None
+    rec = {
+        "section": n, "title": title, "run": k,
+        "model_requested": MODEL, "model": res.model,
+        "temperature": TEMPERATURE, "m_sha": m_sha, "section_sha": sha(body),
+        "ts": res.ts, "latency_ms": res.latency_ms, "usage": res.usage,
+        "response_id": res.response_id,
+        "state": s.state if s else res.state,
+        "finish_reason": s.finish_reason if s else None,
+        "content": s.content if s else None,
+        "trace": s.trace if s else None,
+        "error": res.error,
+        "parsed": None, "parse_error": None, "checks": None,
+    }
+    if s and s.content and s.state == odin.OK:
+        try:
+            rec["parsed"] = extract_json(s.content)
+            rec["checks"] = check(rec["parsed"], body, title, header(n, title))
+        except (ValueError, json.JSONDecodeError) as exc:
+            rec["parse_error"] = f"{type(exc).__name__}: {exc}"
+    return rec
 
 
 if __name__ == "__main__":
