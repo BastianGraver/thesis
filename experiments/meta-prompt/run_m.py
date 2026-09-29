@@ -97,9 +97,10 @@ def extract_json(text: str) -> dict:
     return json.loads(raw)
 
 
-def check(parsed: dict, body: str) -> dict:
+def check(parsed: dict, body: str, title: str = "") -> dict:
     """Verbatim sources, sentence coverage, and the schema M promised."""
-    full = norm(body)
+    # The title is in the prompt too, so M may quote it as a heading.
+    full = norm(f"{title}\n{body}")
     reqs = parsed.get("requirements") or []
     qs = parsed.get("questions") or []
     nots = parsed.get("not_questions") or []
@@ -218,7 +219,7 @@ def main() -> None:
             if s and s.content and s.state == odin.OK:
                 try:
                     rec["parsed"] = extract_json(s.content)
-                    rec["checks"] = check(rec["parsed"], body)
+                    rec["checks"] = check(rec["parsed"], body, title)
                 except (ValueError, json.JSONDecodeError) as exc:
                     rec["parse_error"] = f"{type(exc).__name__}: {exc}"
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
