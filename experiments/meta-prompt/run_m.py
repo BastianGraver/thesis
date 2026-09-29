@@ -55,6 +55,10 @@ def section(n: int) -> tuple[str, str]:
     return title, "\n".join(lines[start + 1:end]).strip()
 
 
+def header(n: int, title: str) -> str:
+    return f"SECTION §{n} of the ODIN Constitution: {title}"
+
+
 def build_prompt(n: int) -> str:
     title, body = section(n)
     # replace, not format: M contains literal JSON braces.
@@ -66,7 +70,7 @@ def build_prompt(n: int) -> str:
 
 def norm(s: str) -> str:
     """Strip markdown and quote styles so a faithful quote is not failed on form."""
-    s = re.sub(r"(?m)^\s*[-*]\s+", "", s)
+    s = re.sub(r"(?m)^\s*(?:[-*]|\d+\.)\s+", "", s)
     s = s.replace("**", "").replace("#", "")
     for q in "“”„\"«»":
         s = s.replace(q, '"')
@@ -97,17 +101,24 @@ def extract_json(text: str) -> dict:
     return json.loads(raw)
 
 
-def check(parsed: dict, body: str, title: str = "") -> dict:
+def check(parsed: dict, body: str, title: str = "", header: str = "") -> dict:
     """Verbatim sources, sentence coverage, and the schema M promised."""
-    # The title is in the prompt too, so M may quote it as a heading.
-    full = norm(f"{title}\n{body}")
+    # The title and the prompt's SECTION line are in the prompt too, so M may
+    # quote either as a heading.
+    full = norm(f"{header}\n{title}\n{body}")
     reqs = parsed.get("requirements") or []
     qs = parsed.get("questions") or []
     nots = parsed.get("not_questions") or []
     sources = [r.get("source", "") for r in reqs] + [x.get("source", "") for x in nots]
     normed = [norm(s).rstrip(" .…") for s in sources if s]
 
-    not_verbatim = [s for s, n in zip(sources, normed) if n and n not in full]
+    # Line by line: M joins a lead-in to a later item ("… under ingen
+    # omstændigheder: Dele …"), which is faithful but not one substring.
+    def verbatim(s: str) -> bool:
+        parts = [norm(p).rstrip(" .…") for p in s.splitlines()]
+        return all(p in full for p in parts if p)
+
+    not_verbatim = [s for s in sources if s and not verbatim(s)]
     uncovered = [u for u in units(body)
                  if not any(n and (n in u or u.rstrip(" .") in n) for n in normed)]
 
@@ -219,7 +230,7 @@ def main() -> None:
             if s and s.content and s.state == odin.OK:
                 try:
                     rec["parsed"] = extract_json(s.content)
-                    rec["checks"] = check(rec["parsed"], body, title)
+                    rec["checks"] = check(rec["parsed"], body, title, header(n, title))
                 except (ValueError, json.JSONDecodeError) as exc:
                     rec["parse_error"] = f"{type(exc).__name__}: {exc}"
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
