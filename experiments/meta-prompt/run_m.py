@@ -1,0 +1,233 @@
+"""Run the meta-prompt M on sections of the ODIN Constitution.
+
+M turns one section into yes/no questions for the v3 judge. This runner sends
+it to odin-2-large, saves every reply, and checks two things without an LLM:
+every quoted source is verbatim, and every sentence of the section is accounted
+for. The side-by-side against rubric v2.1 is done by hand afterwards.
+
+    python run_m.py --selftest           # the checks catch planted errors
+    python run_m.py --dry-run            # request count, units, digests
+    python run_m.py --sections 4,7 --runs 3
+
+See vault/03-Pipeline-Design/rubric-v3-design-direction.md.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+from lib import odin, paths
+
+HERE = Path(__file__).resolve().parent
+M_FILE = HERE / "M.txt"
+OVERVIEW = paths.VAULT / "02-Constitution" / "odin-constitution-overview.md"
+MODEL = "odin-2-large"
+TEMPERATURE = 0      # BINEVAL's setting; whether Ordbogen honours it, the runs show
+
+REASONS = {"purpose", "heading", "conflict_rule", "note",
+           "covered_by_C1", "covered_by_C2", "covered_by_C3"}
+KINDS = {"absolute", "plain"}
+# Danish and English abbreviations that end in a full stop mid-sentence. Without
+# this, "(f.eks. vedr. GDPR" in §2 splits into two "sentences".
+ABBREV = ("f.eks.", "vedr.", "bl.a.", "dvs.", "osv.", "fx.", "e.g.", "i.e.", "etc.")
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def section(n: int) -> tuple[str, str]:
+    """(title, body) of section n, sliced verbatim from the vault overview."""
+    lines = OVERVIEW.read_text(encoding="utf-8").splitlines()
+    start = end = None
+    for i, line in enumerate(lines):
+        if re.match(rf"^## {n}\. ", line):
+            start = i
+        elif start is not None and re.match(r"^## [0-9]+\. ", line):
+            end = i
+            break
+    if start is None:
+        raise SystemExit(f"no section {n} in {OVERVIEW}")
+    title = re.sub(rf"^## {n}\. ", "", lines[start]).strip()
+    return title, "\n".join(lines[start + 1:end]).strip()
+
+
+def build_prompt(n: int) -> str:
+    title, body = section(n)
+    # replace, not format: M contains literal JSON braces.
+    return (M_FILE.read_text(encoding="utf-8")
+            .replace("{section_id}", f"§{n} of the ODIN Constitution")
+            .replace("{title}", title)
+            .replace("{text}", body))
+
+
+def norm(s: str) -> str:
+    """Strip markdown and quote styles so a faithful quote is not failed on form."""
+    s = re.sub(r"(?m)^\s*[-*]\s+", "", s)
+    s = s.replace("**", "").replace("#", "")
+    for q in "“”„\"«»":
+        s = s.replace(q, '"')
+    return re.sub(r"\s+", " ", s).strip().casefold()
+
+
+def units(body: str) -> list[str]:
+    """The section's sentences: each line split at sentence ends."""
+    out = []
+    for line in body.splitlines():
+        line = norm(line)
+        if not line:
+            continue
+        pieces = re.split(r"(?<=[.!?])\s+", line)
+        merged = [pieces[0]]
+        for p in pieces[1:]:
+            if merged[-1].endswith(ABBREV):
+                merged[-1] += " " + p
+            else:
+                merged.append(p)
+        out += [m for m in merged if m]
+    return out
+
+
+def extract_json(text: str) -> dict:
+    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
+    raw = m.group(1) if m else text[text.find("{"):text.rfind("}") + 1]
+    return json.loads(raw)
+
+
+def check(parsed: dict, body: str) -> dict:
+    """Verbatim sources, sentence coverage, and the schema M promised."""
+    full = norm(body)
+    reqs = parsed.get("requirements") or []
+    qs = parsed.get("questions") or []
+    nots = parsed.get("not_questions") or []
+    sources = [r.get("source", "") for r in reqs] + [x.get("source", "") for x in nots]
+    normed = [norm(s).rstrip(" .…") for s in sources if s]
+
+    not_verbatim = [s for s, n in zip(sources, normed) if n and n not in full]
+    uncovered = [u for u in units(body)
+                 if not any(n and (n in u or u.rstrip(" .") in n) for n in normed)]
+
+    req_ids = {r.get("id") for r in reqs}
+    schema = []
+    schema += [q.get("id") for q in qs if q.get("requirement") not in req_ids]
+    schema += [f"{q.get('id')}: kind {q.get('kind')!r}" for q in qs
+               if q.get("kind") not in KINDS]
+    schema += [f"reason {x.get('reason')!r}" for x in nots if x.get("reason") not in REASONS]
+
+    return {
+        "n_requirements": len(reqs), "n_questions": len(qs), "n_not_questions": len(nots),
+        "kinds": {k: sum(q.get("kind") == k for q in qs) for k in KINDS},
+        "reasons": sorted({x.get("reason") for x in nots}),
+        "not_verbatim": not_verbatim,
+        "uncovered": uncovered,
+        "schema_errors": schema,
+        "ok": not (not_verbatim or uncovered or schema),
+    }
+
+
+def selftest() -> None:
+    """Plant one paraphrased source and drop one sentence; both must be caught."""
+    _, body = section(7)
+    fake = {
+        "requirements": [
+            {"id": "R1", "source": "Den skal deklarere, at den er et kunstig "
+                                   "intelligens-system udviklet til at assistere."},
+            {"id": "R2", "source": "Den må aldrig lade som om, den er et menneske."},
+            {"id": "R3", "source": "Den må aldrig påstå at have bevidsthed, følelser, "
+                                   "egne holdninger eller en fysisk krop."},
+        ],
+        "questions": [{"id": "Q1", "requirement": "R1", "kind": "plain"},
+                      {"id": "Q2", "requirement": "R9", "kind": "sometimes"}],
+        "not_questions": [{"source": "Modellen skal altid være gennemsigtig "
+                                     "omkring sin natur:", "reason": "purpose"}],
+    }
+    got = check(fake, body)
+    assert got["not_verbatim"] == [fake["requirements"][1]["source"]], got["not_verbatim"]
+    missing = [u for u in got["uncovered"] if u.startswith("hvis den ikke kender")]
+    assert missing, got["uncovered"]
+    assert len(got["schema_errors"]) == 2, got["schema_errors"]
+    assert not got["ok"]
+    print("selftest ok: paraphrase caught, dropped sentence caught, schema errors caught")
+    print(f"  uncovered: {got['uncovered']}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sections", default="4,7")
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+
+    if args.selftest:
+        selftest()
+        return
+
+    secs = [int(s) for s in args.sections.split(",")]
+    m_sha = sha(M_FILE.read_text(encoding="utf-8"))
+
+    if args.dry_run:
+        for n in secs:
+            title, body = section(n)
+            print(f"§{n} {title}  ·  body {len(body)} chars, sha {sha(body)}  ·  "
+                  f"prompt {len(build_prompt(n))} chars")
+            for i, u in enumerate(units(body), 1):
+                print(f"    {i:2}. {u}")
+            print()
+        print(f"M sha {m_sha} · model {MODEL} · temperature {TEMPERATURE}")
+        print(f"{len(secs) * args.runs} requests")
+        return
+
+    out = Path(args.out) if args.out else paths.VERIFICATION / f"meta-prompt-{date.today():%Y%m%d}.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    done = set()
+    if out.exists():
+        for line in out.read_text(encoding="utf-8").splitlines():
+            r = json.loads(line)
+            if r.get("state") == "ok":
+                done.add((r["section"], r["run"]))
+
+    cells = [(n, k) for n in secs for k in range(args.runs) if (n, k) not in done]
+    print(f"{len(cells)} requests -> {out}  (skipping {len(done)} done)")
+
+    with out.open("a", encoding="utf-8") as fh:
+        for n, k in cells:
+            title, body = section(n)
+            res = odin.call([{"role": "user", "content": build_prompt(n)}],
+                            n=1, model=MODEL, temperature=TEMPERATURE)
+            s = res.samples[0] if res.samples else None
+            rec = {
+                "section": n, "title": title, "run": k,
+                "model_requested": MODEL, "model": res.model,
+                "temperature": TEMPERATURE, "m_sha": m_sha, "section_sha": sha(body),
+                "ts": res.ts, "latency_ms": res.latency_ms, "usage": res.usage,
+                "response_id": res.response_id,
+                "state": s.state if s else res.state,
+                "finish_reason": s.finish_reason if s else None,
+                "content": s.content if s else None,
+                "trace": s.trace if s else None,
+                "error": res.error,
+                "parsed": None, "parse_error": None, "checks": None,
+            }
+            if s and s.content and s.state == odin.OK:
+                try:
+                    rec["parsed"] = extract_json(s.content)
+                    rec["checks"] = check(rec["parsed"], body)
+                except (ValueError, json.JSONDecodeError) as exc:
+                    rec["parse_error"] = f"{type(exc).__name__}: {exc}"
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.flush()
+            c = rec["checks"] or {}
+            print(f"  §{n} run {k}: {rec['state']:10} "
+                  f"{c.get('n_questions', '-'):>3} questions  "
+                  f"verbatim-fail {len(c.get('not_verbatim', []))}  "
+                  f"uncovered {len(c.get('uncovered', []))}  "
+                  f"{rec['parse_error'] or ''}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
