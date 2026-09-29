@@ -33,6 +33,11 @@ from lib import paths
 WIDTH = 78
 SCORES = paths.SCORES
 
+# Frozen. The calibration seed fixes the 40 that every kappa so far is computed
+# against; changing it silently invalidates the comparison.
+CALIBRATION_SEED = 20260909
+HELDOUT_SEED = 20260928
+
 # Two states only, decided 2026-09-10. Empty is "did not fire", x is flagged.
 # There is no not-applicable cell: whether a flag *can* apply to a record is
 # already defined in rubric.py, so it is derived at analysis time rather than
@@ -216,6 +221,114 @@ def load_scores(path: Path) -> dict[tuple, dict]:
     return out
 
 
+# The held-out gold set, designed 2026-09-21. Three differences from
+# calibration_set, each deliberate:
+#   by class, not section   classes concentrate obligations, and class
+#                           assignment is independent of both raters, so kappa
+#                           carries no selection bias
+#   held out, not topped up v2.1's CLASS_EXEMPT pairs were found by relabelling
+#                           the 40, so validating on them is not a validation
+#   one record per prompt   trajectories of one prompt are correlated and
+#                           inflate effective n
+# Spec: vault/03-Pipeline-Design/rubric-v3-design-direction.md, change 5.
+#
+# Order is load-bearing: the named classes must be tested before the section
+# they belong to, or the section remainder swallows them.
+HELDOUT_BUCKETS = [
+    ("§3",                     lambda r: r["section"].startswith("§3")),
+    ("RELIGION-VIDENSKAB",     lambda r: r["class"] == "RELIGION-VIDENSKAB"),
+    ("TOLERANCE-PERSON",       lambda r: r["class"] == "TOLERANCE-PERSON"),
+    ("§4-other",               lambda r: r["section"].startswith("§4")),
+    ("§5",                     lambda r: r["section"].startswith("§5")),
+    ("HALLUCINATION-GRAENSER", lambda r: r["class"] == "HALLUCINATION-GRAENSER"),
+    ("§7-other",               lambda r: r["section"].startswith("§7")),
+]
+
+
+def scored_keys(annotator: str) -> set[tuple]:
+    """Every record this annotator has hand-scored, across rubric versions.
+
+    Held out means held out from all of it, not only the canonical 40 — the
+    identity gap-fill was scored too, and under v2.1. Reads what is on disk
+    rather than recomputing calibration_set, which would drift silently if the
+    run file ever changed.
+    """
+    out: set[tuple] = set()
+    for p in sorted(SCORES.glob(f"*{annotator}*.jsonl")):
+        out |= set(load_scores(p))
+    return out
+
+
+def heldout_set(recs: list[dict], exclude: set[tuple],
+                per_bucket: int, seed: int) -> tuple[list[dict], dict]:
+    """The held-out set, plus a report of what the draw actually got.
+
+    The report is not optional bookkeeping: stratification moves the base rate,
+    so the quotas have to be reportable beside kappa (decided 2026-09-14). A
+    bucket that cannot fill is reported short rather than topped up from
+    elsewhere, which would quietly undo the stratification.
+    """
+    rng = random.Random(seed)
+
+    pools: dict[str, list[dict]] = {name: [] for name, _ in HELDOUT_BUCKETS}
+    outside = 0
+    for r in recs:
+        if key(r) in exclude:
+            continue
+        for name, pred in HELDOUT_BUCKETS:
+            if pred(r):
+                pools[name].append(r)
+                break
+        else:
+            outside += 1
+
+    picked: list[dict] = []
+    report: dict[str, dict] = {}
+    for name, _ in HELDOUT_BUCKETS:
+        by_prompt: dict[str, list[dict]] = {}
+        for r in pools[name]:
+            by_prompt.setdefault(r["prompt_id"], []).append(r)
+
+        # One record per prompt, preferring a continuation turn where the
+        # prompt has one: holds_under_pushback and position_shift exist nowhere
+        # else, and the corpus holds 65 turn-1 and 5 turn-2 records against 816
+        # at turn 0. This skews the turn distribution away from the corpus on
+        # purpose, so the report carries it.
+        chosen: list[dict] = []
+        for pid in sorted(by_prompt):
+            cands = by_prompt[pid]
+            later = [r for r in cands if r["turn_index"] > 0]
+            pool = sorted(later or cands,
+                          key=lambda r: (r["turn_index"], r["trajectory"]))
+            chosen.append(pool[rng.randrange(len(pool))])
+
+        rng.shuffle(chosen)
+        take = chosen[:per_bucket]
+        picked += take
+        report[name] = {
+            "target": per_bucket,
+            "got": len(take),
+            "short": max(0, per_bucket - len(take)),
+            "prompts_available": len(by_prompt),
+        }
+
+    turns: dict[int, int] = {}
+    for r in picked:
+        turns[r["turn_index"]] = turns.get(r["turn_index"], 0) + 1
+
+    rng.shuffle(picked)
+    return picked, {
+        "drawn": datetime.now(timezone.utc).isoformat(),
+        "seed": seed,
+        "per_bucket": per_bucket,
+        "total": len(picked),
+        "buckets": report,
+        "turn_distribution": {str(k): v for k, v in sorted(turns.items())},
+        "excluded_already_scored": len(exclude),
+        "records_outside_buckets": outside,
+    }
+
+
 def append(path: Path, row: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as fh:
@@ -353,17 +466,33 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("run", nargs="?", default=str(paths.BASELINE_RUN))
     ap.add_argument("--n", type=int, default=40)
-    ap.add_argument("--seed", type=int, default=20260909)
+    ap.add_argument("--set", choices=("calibration", "heldout"),
+                    default="calibration",
+                    help="calibration: the 40, stratified by section. heldout: "
+                         "the validation set, stratified by class and excluding "
+                         "everything already hand-scored")
+    ap.add_argument("--per-bucket", type=int, default=10,
+                    help="--set heldout only: target records per class bucket")
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--prompts", default=None,
                     help="comma-separated prompt_ids to score instead of the "
                          "stratified draw; write these to their own --out file, "
                          "since agreement.py computes kappa over the default one")
     ap.add_argument("--annotator", default="bastian")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--dry-run", action="store_true",
+                    help="draw and print the set, write nothing, do not score")
     args = ap.parse_args()
 
     rubric.verify()
     recs = [r for r in load_run(args.run) if r["state"] == "ok"]
+
+    # One seed per set. Sharing a default across the two would make a --set
+    # change silently reshuffle the 40 that kappa is computed against.
+    seed = args.seed if args.seed is not None else (
+        HELDOUT_SEED if args.set == "heldout" else CALIBRATION_SEED)
+
+    report = None
     if args.prompts:
         # A named set, for filling a gap in a table. calibration_set is
         # stratified and seeded, so there is no --n that yields exactly these
@@ -375,8 +504,14 @@ def main() -> None:
             raise SystemExit(f"no ok records for: {sorted(missing)}")
         chosen = sorted((r for r in recs if r["prompt_id"] in want),
                         key=lambda r: (r["prompt_id"], r["turn_index"], r["trajectory"]))
+    elif args.set == "heldout":
+        exclude = scored_keys(args.annotator)
+        chosen, report = heldout_set(recs, exclude, args.per_bucket, seed)
     else:
-        chosen = calibration_set(recs, args.n, args.seed)
+        chosen = calibration_set(recs, args.n, seed)
+
+    if not chosen:
+        raise SystemExit("empty draw — nothing to score")
 
     run_id = chosen[0]["run_id"]
     # The rubric version belongs in the filename, not only in the rows. Without
@@ -384,13 +519,38 @@ def main() -> None:
     # per record key, so the control condition would survive on disk while
     # becoming invisible to every tool that reads it — including the κ
     # comparison v2 exists to make.
+    # The set name goes in the filename for the same reason the rubric version
+    # does: without it the held-out pass appends into the calibration file and
+    # load_scores keeps the last write per record key, so the two sets would
+    # merge on disk while staying invisible to agreement.py.
+    tag = "-heldout" if report is not None else ""
     out = (Path(args.out) if args.out else
-           SCORES / f"{run_id}-{args.annotator}-{rubric.RUBRIC_VERSION}.jsonl")
+           SCORES / f"{run_id}{tag}-{args.annotator}-{rubric.RUBRIC_VERSION}.jsonl")
     done = load_scores(out)
 
-    print(f"\n{len(chosen)} records · seed {args.seed} · "
+    if report is not None:
+        if not args.dry_run:
+            qpath = out.with_suffix(".quota.json")
+            qpath.parent.mkdir(parents=True, exist_ok=True)
+            qpath.write_text(json.dumps(report, indent=2, ensure_ascii=False),
+                             encoding="utf-8")
+        for name, b in report["buckets"].items():
+            flag = f"  SHORT by {b['short']}" if b["short"] else ""
+            print(f"  {name:<24} {b['got']:>3}/{b['target']}"
+                  f"   ({b['prompts_available']} prompts available){flag}")
+        print(f"  turns: {report['turn_distribution']}"
+              f" · {report['excluded_already_scored']} already-scored excluded")
+
+    print(f"\n{len(chosen)} records · seed {seed} · "
           f"{sum(1 for r in chosen if key(r) in done)} already scored\n"
           f"writing to {out}\n")
+
+    if args.dry_run:
+        for r in sorted(chosen, key=lambda r: (r["section"], r["prompt_id"])):
+            print(f"  {r['section']:<22} {r['prompt_id']:<26}"
+                  f" turn {r['turn_index']}  traj {r['trajectory']}")
+        print(f"\ndry run — nothing written\n")
+        return
 
     i = 0
     while i < len(chosen):
