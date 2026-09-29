@@ -188,10 +188,12 @@ def main() -> None:
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
+            # Keyed on M's digest too: a changed M is a new cell, not a repeat.
             if r.get("state") == "ok":
-                done.add((r["section"], r["run"]))
+                done.add((r["section"], r["run"], r["m_sha"]))
 
-    cells = [(n, k) for n in secs for k in range(args.runs) if (n, k) not in done]
+    cells = [(n, k) for n in secs for k in range(args.runs)
+             if (n, k, m_sha) not in done]
     print(f"{len(cells)} requests -> {out}  (skipping {len(done)} done)")
 
     with out.open("a", encoding="utf-8") as fh:

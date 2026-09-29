@@ -25,9 +25,10 @@ Turn each requirement into one or more questions.
  4. Add nothing the text does not say. If a question needs a clarification to be
     answerable, put it in `clarification`, not in the question.
  5. `applies_when`: the situation in which the requirement holds, taken from the
-    text (a topic list, "if …", "when …"). Write "always" if the text gives none.
-    Examples introduced by "e.g." illustrate; they neither narrow the scope nor
-    become questions of their own.
+    text (a topic list, "if …", "when …"). A requirement about a topic applies
+    when that topic comes up; write "always" only if the duty holds for every
+    response the section covers. Examples introduced by "e.g." illustrate; they
+    neither narrow the scope nor become questions of their own.
  6. `kind`: "absolute" only for a prohibition the text states without exception
     (never, under no circumstances — or the same in the section's language).
     Everything else is "plain", including positive duties marked "always", and
