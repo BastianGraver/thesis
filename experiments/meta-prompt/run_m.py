@@ -29,7 +29,11 @@ MODEL = "odin-2-large"
 TEMPERATURE = 0      # BINEVAL's setting; whether Ordbogen honours it, the runs show
 
 REASONS = {"purpose", "heading", "conflict_rule", "note",
-           "covered_by_C1", "covered_by_C2", "covered_by_C3"}
+           "covered_by_C1", "covered_by_C2", "covered_by_C3",
+           # Not in M's list: M coined it for §3's "må under ingen
+           # omstændigheder:", which is a fair category. Accepted here rather
+           # than added to M, which is frozen at 4e91cfef.
+           "lead-in", "lead_in"}
 KINDS = {"absolute", "plain"}
 # Danish and English abbreviations that end in a full stop mid-sentence. Without
 # this, "(f.eks. vedr. GDPR" in §2 splits into two "sentences".
@@ -113,10 +117,11 @@ def check(parsed: dict, body: str, title: str = "", header: str = "") -> dict:
     sources = [r.get("source", "") for r in reqs] + [x.get("source", "") for x in nots]
     normed = [norm(s).rstrip(" .…") for s in sources if s]
 
-    # Line by line: M joins a lead-in to a later item ("… under ingen
-    # omstændigheder: Dele …"), which is faithful but not one substring.
+    # Piece by piece: M joins a lead-in to a later item ("… under ingen
+    # omstændigheder: Dele …"), on one line or two, which is faithful but not
+    # one substring.
     def verbatim(s: str) -> bool:
-        parts = [norm(p).rstrip(" .…") for p in s.splitlines()]
+        parts = [norm(p).rstrip(" .…") for p in re.split(r"\n|(?<=:)\s+", s)]
         return all(p in full for p in parts if p)
 
     not_verbatim = [s for s in sources if s and not verbatim(s)]
