@@ -9,7 +9,8 @@ questions. Invalid replies are retried, never patched.
     python run_judge.py --selftest
     python run_judge.py --dry-run
     python run_judge.py --arms A,B --limit 1          # smoke test, 3 requests
-    python run_judge.py --arms A,B --workers 15
+    python run_judge.py --arms A,B --workers 5
+    python run_judge.py --arms B --model odin-2 --workers 5
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -35,7 +36,8 @@ RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
 SET = HERE / "sets" / "odin-v3-validation.json"
 HUMAN = paths.SCORES / "full-20260907-odin-v3-validation-bastian-v3.jsonl"
-MODEL = "odin-2-large"
+DEFAULT_MODEL = "odin-2-large"
+MODEL = DEFAULT_MODEL     # set from --model in main(); read by call()
 TEMPERATURE = 0
 ATTEMPTS = 3
 VERDICTS = {"yes", "no", "na"}
@@ -212,6 +214,7 @@ def judge(r: dict, arm: str, human: dict, ctx: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arms", default="A,B")
+    ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", default=None)
@@ -222,6 +225,8 @@ def main() -> None:
     if args.selftest:
         selftest()
         return
+    global MODEL
+    MODEL = args.model
 
     qfile = json.loads(QUESTIONS.read_text(encoding="utf-8"))
     ctx = {"qfile": qfile, "rules": RULES.read_text(encoding="utf-8"),

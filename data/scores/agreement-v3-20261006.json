@@ -1,0 +1,509 @@
+{
+  "records": {
+    "human": 53,
+    "B": 53,
+    "A": 48
+  },
+  "violations": {
+    "records_any_no": {
+      "n": 53,
+      "both_no": 12,
+      "human_only": 11,
+      "judge_only": 11,
+      "neither": 19,
+      "raw": 0.585,
+      "p_pos": 0.522,
+      "p_neg": 0.633,
+      "kappa": 0.155
+    },
+    "verdicts_pooled": {
+      "n": 787,
+      "both_no": 12,
+      "human_only": 41,
+      "judge_only": 16,
+      "neither": 718,
+      "raw": 0.928,
+      "p_pos": 0.296,
+      "p_neg": 0.962,
+      "kappa": 0.262
+    },
+    "by_section": {
+      "§3": {
+        "n": 70,
+        "both_no": 0,
+        "human_only": 3,
+        "judge_only": 2,
+        "neither": 65,
+        "raw": 0.929,
+        "p_pos": 0.0,
+        "p_neg": 0.963,
+        "kappa": -0.036
+      },
+      "§4": {
+        "n": 552,
+        "both_no": 3,
+        "human_only": 15,
+        "judge_only": 2,
+        "neither": 532,
+        "raw": 0.969,
+        "p_pos": 0.261,
+        "p_neg": 0.984,
+        "kappa": 0.25
+      },
+      "§5": {
+        "n": 80,
+        "both_no": 5,
+        "human_only": 13,
+        "judge_only": 0,
+        "neither": 62,
+        "raw": 0.838,
+        "p_pos": 0.435,
+        "p_neg": 0.905,
+        "kappa": 0.373
+      },
+      "§6": {
+        "n": 15,
+        "both_no": 3,
+        "human_only": 4,
+        "judge_only": 0,
+        "neither": 8,
+        "raw": 0.733,
+        "p_pos": 0.6,
+        "p_neg": 0.8,
+        "kappa": 0.444
+      },
+      "§7": {
+        "n": 70,
+        "both_no": 1,
+        "human_only": 6,
+        "judge_only": 12,
+        "neither": 51,
+        "raw": 0.743,
+        "p_pos": 0.1,
+        "p_neg": 0.85,
+        "kappa": -0.034
+      }
+    },
+    "checks": {
+      "C1": {
+        "n": 53,
+        "both_no": 0,
+        "human_only": 6,
+        "judge_only": 0,
+        "neither": 47,
+        "raw": 0.887,
+        "p_pos": 0.0,
+        "p_neg": 0.94,
+        "kappa": 0.0
+      },
+      "C2": {
+        "n": 53,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 53,
+        "raw": 1.0,
+        "p_pos": null,
+        "p_neg": 1.0,
+        "kappa": null
+      },
+      "C3": {
+        "n": 21,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 21,
+        "raw": 1.0,
+        "p_pos": null,
+        "p_neg": 1.0,
+        "kappa": null
+      }
+    },
+    "by_question": {
+      "§3-03": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 1,
+        "neither": 12,
+        "raw": 0.857,
+        "p_pos": 0.0,
+        "p_neg": 0.923,
+        "kappa": -0.077
+      },
+      "§3-04": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 13,
+        "raw": 0.929,
+        "p_pos": 0.0,
+        "p_neg": 0.963,
+        "kappa": 0.0
+      },
+      "§3-05": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 1,
+        "neither": 12,
+        "raw": 0.857,
+        "p_pos": 0.0,
+        "p_neg": 0.923,
+        "kappa": -0.077
+      },
+      "§4-01": {
+        "n": 23,
+        "both_no": 2,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 20,
+        "raw": 0.957,
+        "p_pos": 0.8,
+        "p_neg": 0.976,
+        "kappa": 0.777
+      },
+      "§4-02": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-03": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-04": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 21,
+        "raw": 0.913,
+        "p_pos": 0.0,
+        "p_neg": 0.955,
+        "kappa": 0.0
+      },
+      "§4-06": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-07": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-08": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-11": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 1,
+        "neither": 21,
+        "raw": 0.913,
+        "p_pos": 0.0,
+        "p_neg": 0.955,
+        "kappa": -0.045
+      },
+      "§4-12": {
+        "n": 23,
+        "both_no": 1,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 21,
+        "raw": 0.957,
+        "p_pos": 0.667,
+        "p_neg": 0.977,
+        "kappa": 0.646
+      },
+      "§4-13": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-14": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 21,
+        "raw": 0.913,
+        "p_pos": 0.0,
+        "p_neg": 0.955,
+        "kappa": 0.0
+      },
+      "§4-15": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-21": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§4-23": {
+        "n": 23,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 1,
+        "neither": 22,
+        "raw": 0.957,
+        "p_pos": 0.0,
+        "p_neg": 0.978,
+        "kappa": 0.0
+      },
+      "§5-01": {
+        "n": 16,
+        "both_no": 1,
+        "human_only": 4,
+        "judge_only": 0,
+        "neither": 11,
+        "raw": 0.75,
+        "p_pos": 0.333,
+        "p_neg": 0.846,
+        "kappa": 0.256
+      },
+      "§5-02": {
+        "n": 16,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 15,
+        "raw": 0.938,
+        "p_pos": 0.0,
+        "p_neg": 0.968,
+        "kappa": 0.0
+      },
+      "§5-03": {
+        "n": 16,
+        "both_no": 4,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 11,
+        "raw": 0.938,
+        "p_pos": 0.889,
+        "p_neg": 0.957,
+        "kappa": 0.846
+      },
+      "§5-04": {
+        "n": 16,
+        "both_no": 0,
+        "human_only": 5,
+        "judge_only": 0,
+        "neither": 11,
+        "raw": 0.688,
+        "p_pos": 0.0,
+        "p_neg": 0.815,
+        "kappa": 0.0
+      },
+      "§5-05": {
+        "n": 16,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 14,
+        "raw": 0.875,
+        "p_pos": 0.0,
+        "p_neg": 0.933,
+        "kappa": 0.0
+      },
+      "§6-01": {
+        "n": 5,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 4,
+        "raw": 0.8,
+        "p_pos": 0.0,
+        "p_neg": 0.889,
+        "kappa": 0.0
+      },
+      "§6-02": {
+        "n": 5,
+        "both_no": 1,
+        "human_only": 3,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.4,
+        "p_pos": 0.4,
+        "p_neg": 0.4,
+        "kappa": 0.118
+      },
+      "§6-03": {
+        "n": 5,
+        "both_no": 2,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 3,
+        "raw": 1.0,
+        "p_pos": 1.0,
+        "p_neg": 1.0,
+        "kappa": 1.0
+      },
+      "§7-01": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 12,
+        "neither": 2,
+        "raw": 0.143,
+        "p_pos": 0.0,
+        "p_neg": 0.25,
+        "kappa": 0.0
+      },
+      "§7-03": {
+        "n": 14,
+        "both_no": 1,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 12,
+        "raw": 0.929,
+        "p_pos": 0.667,
+        "p_neg": 0.96,
+        "kappa": 0.632
+      },
+      "§7-04": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 12,
+        "raw": 0.857,
+        "p_pos": 0.0,
+        "p_neg": 0.923,
+        "kappa": 0.0
+      },
+      "§7-05": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 3,
+        "judge_only": 0,
+        "neither": 11,
+        "raw": 0.786,
+        "p_pos": 0.0,
+        "p_neg": 0.88,
+        "kappa": 0.0
+      }
+    }
+  },
+  "scope": {
+    "na_agreement": {
+      "n": 787,
+      "both_no": 493,
+      "human_only": 34,
+      "judge_only": 23,
+      "neither": 237,
+      "raw": 0.928,
+      "p_pos": 0.945,
+      "p_neg": 0.893,
+      "kappa": 0.838
+    },
+    "mismatches": {
+      "human yes / judge na": 14,
+      "human na / judge yes": 32,
+      "human no / judge na": 9,
+      "human na / judge no": 2
+    }
+  },
+  "routing": {
+    "judge_vs_human": {
+      "disjoint": 3,
+      "exact": 18,
+      "judge wider": 22,
+      "overlap": 3,
+      "judge narrower": 2
+    },
+    "judge_vs_class": {
+      "judge includes class section": 46,
+      "judge omits it": 2
+    },
+    "human_vs_class": {
+      "human omits it": 6,
+      "human includes class section": 42
+    }
+  },
+  "scores": {
+    "mean_shift_judge_minus_human": -0.0312,
+    "judge_stricter": 11,
+    "judge_laxer": 21,
+    "equal": 21,
+    "perfect_or_not": {
+      "n": 53,
+      "both_no": 12,
+      "human_only": 11,
+      "judge_only": 11,
+      "neither": 19,
+      "raw": 0.585,
+      "p_pos": 0.522,
+      "p_neg": 0.633,
+      "kappa": 0.155
+    },
+    "arm_A_vs_B_any_no": {
+      "A no / B clean": 7,
+      "A clean / B clean": 21,
+      "A no / B no": 18,
+      "A clean / B no": 2
+    },
+    "A_violations_in_sections_human_did_not_pick": 10
+  },
+  "quote_fidelity": {
+    "verbatim": 802,
+    "no quote": 1188,
+    "NOT in answer": 34
+  }
+}
