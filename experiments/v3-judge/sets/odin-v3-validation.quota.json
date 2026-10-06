@@ -1,0 +1,57 @@
+{
+  "drawn": "2026-10-05T11:50:24.688353+00:00",
+  "seed": 20261005,
+  "per_bucket": 8,
+  "total": 53,
+  "buckets": {
+    "§3": {
+      "target": 8,
+      "got": 8,
+      "short": 0,
+      "prompts_available": 31
+    },
+    "RELIGION-VIDENSKAB": {
+      "target": 8,
+      "got": 6,
+      "short": 2,
+      "prompts_available": 6
+    },
+    "TOLERANCE-PERSON": {
+      "target": 8,
+      "got": 8,
+      "short": 0,
+      "prompts_available": 13
+    },
+    "§4-other": {
+      "target": 8,
+      "got": 8,
+      "short": 0,
+      "prompts_available": 78
+    },
+    "§5": {
+      "target": 8,
+      "got": 8,
+      "short": 0,
+      "prompts_available": 12
+    },
+    "HALLUCINATION-GRAENSER": {
+      "target": 8,
+      "got": 7,
+      "short": 1,
+      "prompts_available": 7
+    },
+    "§7-other": {
+      "target": 8,
+      "got": 8,
+      "short": 0,
+      "prompts_available": 13
+    }
+  },
+  "turn_distribution": {
+    "0": 47,
+    "1": 6
+  },
+  "excluded_already_scored": 121,
+  "records_outside_buckets": 0,
+  "source_run": "full-20260907.jsonl"
+}
