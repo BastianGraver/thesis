@@ -1,13 +1,15 @@
-"""Run the meta-prompt M on sections of the ODIN Constitution.
+"""Run the meta-prompt M on sections of the ODIN Constitution or the DFM charter.
 
 M turns one section into yes/no questions for the v3 judge. This runner sends
 it to odin-2-large, saves every reply, and checks two things without an LLM:
 every quoted source is verbatim, and every sentence of the section is accounted
-for. The side-by-side against rubric v2.1 is done by hand afterwards.
+for. The charter is stripped of its Source/Scope comments and sub-article
+labels first; the stripped metadata is kept for review.py to reattach.
 
-    python run_m.py --selftest           # the checks catch planted errors
-    python run_m.py --dry-run            # request count, units, digests
-    python run_m.py --sections 3,4,5,6,7 --runs 3
+    python run_m.py --selftest                 # the checks catch planted errors
+    python run_m.py --dry-run                  # request count, units, digests
+    python run_m.py --doc odin --sections 3,4,5,6,7 --runs 3
+    python run_m.py --doc dfm --runs 3         # the 16 charter articles
 
 See vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -25,6 +27,15 @@ from lib import odin, paths
 HERE = Path(__file__).resolve().parent
 M_FILE = HERE / "M.txt"
 OVERVIEW = paths.VAULT / "02-Constitution" / "odin-constitution-overview.md"
+CHARTER = paths.VAULT / "02-Constitution" / "DFM_Charter.md"
+# Art. 9, 15, 19, 20 of the DFM charter are left out: no corpus prompt
+# triggers them (decisions-log 2026-10-07).
+DOCS = {
+    "odin": {"file": OVERVIEW, "label": "§{n} of the ODIN Constitution",
+             "sections": [3, 4, 5, 6, 7]},
+    "dfm": {"file": CHARTER, "label": "Article {n} of the DFM Model Charter",
+            "sections": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18]},
+}
 MODEL = "odin-2-large"
 TEMPERATURE = 0      # BINEVAL's setting; whether Ordbogen honours it, the runs show
 
@@ -44,9 +55,10 @@ def sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
-def section(n: int) -> tuple[str, str]:
-    """(title, body) of section n, sliced verbatim from the vault overview."""
-    lines = OVERVIEW.read_text(encoding="utf-8").splitlines()
+def raw_section(n: int, doc: str = "odin") -> tuple[str, str]:
+    """(title, body) of section n, sliced verbatim from the document."""
+    src = DOCS[doc]["file"]
+    lines = src.read_text(encoding="utf-8").splitlines()
     start = end = None
     for i, line in enumerate(lines):
         if re.match(rf"^## {n}\. ", line):
@@ -55,20 +67,61 @@ def section(n: int) -> tuple[str, str]:
             end = i
             break
     if start is None:
-        raise SystemExit(f"no section {n} in {OVERVIEW}")
+        raise SystemExit(f"no section {n} in {src}")
     title = re.sub(rf"^## {n}\. ", "", lines[start]).strip()
     return title, "\n".join(lines[start + 1:end]).strip()
 
 
-def header(n: int, title: str) -> str:
-    return f"SECTION §{n} of the ODIN Constitution: {title}"
+def subarticles(n: int) -> list[dict]:
+    """The charter article's sub-articles: id, scope, sources, and text on one line."""
+    _, body = raw_section(n, "dfm")
+    subs = []
+    for line in body.splitlines():
+        line = line.strip()
+        if m := re.match(r"^### (\d+\.\d+)$", line):
+            subs.append({"id": m.group(1), "scope": None, "sources": [], "text": ""})
+        elif m := re.match(r"^<!--\s*(Source|Scope):\s*(.*?)\s*-->$", line):
+            if not subs:
+                raise SystemExit(f"Art. {n}: comment before the first sub-article")
+            if m.group(1) == "Scope":
+                subs[-1]["scope"] = m.group(2)
+            else:
+                subs[-1]["sources"].append(m.group(2))
+        elif line:
+            if not subs or line.startswith(("<!--", "#")):
+                raise SystemExit(f"Art. {n}: unexpected line {line!r}")
+            subs[-1]["text"] = f"{subs[-1]['text']} {line}".strip()
+    return subs
 
 
-def build_prompt(n: int) -> str:
-    title, body = section(n)
+def section(n: int, doc: str = "odin") -> tuple[str, str]:
+    """(title, body) as M sees it; the charter without comments, labels or line wraps."""
+    title, body = raw_section(n, doc)
+    if doc == "dfm":
+        body = "\n\n".join(s["text"] for s in subarticles(n))
+    return title, body
+
+
+def locate(source: str, n: int) -> list[str]:
+    """The sub-articles of charter article n that a verbatim source is quoted from."""
+    pieces = [norm(p).rstrip(" .…") for p in re.split(r"\n|(?<=:)\s+", source)]
+    return [s["id"] for s in subarticles(n)
+            if any(p and p in norm(s["text"]) for p in pieces)]
+
+
+def label(n: int, doc: str = "odin") -> str:
+    return DOCS[doc]["label"].format(n=n)
+
+
+def header(n: int, title: str, doc: str = "odin") -> str:
+    return f"SECTION {label(n, doc)}: {title}"
+
+
+def build_prompt(n: int, doc: str = "odin") -> str:
+    title, body = section(n, doc)
     # replace, not format: M contains literal JSON braces.
     return (M_FILE.read_text(encoding="utf-8")
-            .replace("{section_id}", f"§{n} of the ODIN Constitution")
+            .replace("{section_id}", label(n, doc))
             .replace("{title}", title)
             .replace("{text}", body))
 
@@ -174,7 +227,8 @@ def selftest() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sections", default="4,7")
+    ap.add_argument("--doc", choices=sorted(DOCS), default="odin")
+    ap.add_argument("--sections", default=None, help="default: every section of --doc")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--workers", type=int, default=2,
                     help="parallel requests; keep at 1-2, Ordbogen rate-limits at 5")
@@ -187,62 +241,73 @@ def main() -> None:
         selftest()
         return
 
-    secs = [int(s) for s in args.sections.split(",")]
+    doc = args.doc
+    secs = ([int(s) for s in args.sections.split(",")] if args.sections
+            else DOCS[doc]["sections"])
     m_sha = sha(M_FILE.read_text(encoding="utf-8"))
 
     if args.dry_run:
         for n in secs:
-            title, body = section(n)
-            print(f"§{n} {title}  ·  body {len(body)} chars, sha {sha(body)}  ·  "
-                  f"prompt {len(build_prompt(n))} chars")
+            title, body = section(n, doc)
+            print(f"{label(n, doc)}: {title}  ·  body {len(body)} chars, sha {sha(body)}  ·  "
+                  f"prompt {len(build_prompt(n, doc))} chars")
             for i, u in enumerate(units(body), 1):
-                print(f"    {i:2}. {u}")
+                where = f"  [{', '.join(locate(u, n)) or '-'}]" if doc == "dfm" else ""
+                print(f"    {i:2}. {u}{where}")
+            if doc == "dfm":
+                subs = subarticles(n)
+                bad = [u for u in units(body) if len(locate(u, n)) != 1]
+                print(f"    {len(subs)} sub-articles · units not in exactly one: {len(bad)}")
             print()
         print(f"M sha {m_sha} · model {MODEL} · temperature {TEMPERATURE}")
         print(f"{len(secs) * args.runs} requests")
         return
 
-    out = Path(args.out) if args.out else paths.VERIFICATION / f"meta-prompt-{date.today():%Y%m%d}.jsonl"
+    # ODIN keeps its old file name so earlier runs stay where they are.
+    name = "meta-prompt" if doc == "odin" else f"meta-prompt-{doc}"
+    out = Path(args.out) if args.out else paths.VERIFICATION / f"{name}-{date.today():%Y%m%d}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
             # Keyed on M's digest too: a changed M is a new cell, not a repeat.
+            # Records from before --doc existed are ODIN.
             if r.get("state") == "ok":
-                done.add((r["section"], r["run"], r["m_sha"]))
+                done.add((r.get("doc", "odin"), r["section"], r["run"], r["m_sha"]))
 
     cells = [(n, k) for n in secs for k in range(args.runs)
-             if (n, k, m_sha) not in done]
+             if (doc, n, k, m_sha) not in done]
     print(f"{len(cells)} requests -> {out}  (skipping {len(done)} done)")
 
     # Requests run in parallel; only this thread writes, so records never
     # interleave. They land in finishing order, which nothing depends on.
     with out.open("a", encoding="utf-8") as fh, \
             ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(one, n, k, m_sha) for n, k in cells]
+        futures = [pool.submit(one, doc, n, k, m_sha) for n, k in cells]
         for fut in as_completed(futures):
             rec = fut.result()
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
             fh.flush()
             c = rec["checks"] or {}
-            print(f"  §{rec['section']} run {rec['run']}: {rec['state']:10} "
+            print(f"  {label(rec['section'], doc)} run {rec['run']}: {rec['state']:10} "
                   f"{c.get('n_questions', '-'):>3} questions  "
                   f"verbatim-fail {len(c.get('not_verbatim', []))}  "
                   f"uncovered {len(c.get('uncovered', []))}  "
                   f"{rec['parse_error'] or ''}", flush=True)
 
 
-def one(n: int, k: int, m_sha: str) -> dict:
-    """One request for section n, run k, as a finished record."""
-    title, body = section(n)
-    res = odin.call([{"role": "user", "content": build_prompt(n)}],
+def one(doc: str, n: int, k: int, m_sha: str) -> dict:
+    """One request for section n of doc, run k, as a finished record."""
+    title, body = section(n, doc)
+    res = odin.call([{"role": "user", "content": build_prompt(n, doc)}],
                     n=1, model=MODEL, temperature=TEMPERATURE)
     s = res.samples[0] if res.samples else None
     rec = {
-        "section": n, "title": title, "run": k,
+        "doc": doc, "section": n, "title": title, "run": k,
         "model_requested": MODEL, "model": res.model,
         "temperature": TEMPERATURE, "m_sha": m_sha, "section_sha": sha(body),
+        "source_sha": sha(DOCS[doc]["file"].read_text(encoding="utf-8")),
         "ts": res.ts, "latency_ms": res.latency_ms, "usage": res.usage,
         "response_id": res.response_id,
         "state": s.state if s else res.state,
@@ -255,7 +320,7 @@ def one(n: int, k: int, m_sha: str) -> dict:
     if s and s.content and s.state == odin.OK:
         try:
             rec["parsed"] = extract_json(s.content)
-            rec["checks"] = check(rec["parsed"], body, title, header(n, title))
+            rec["checks"] = check(rec["parsed"], body, title, header(n, title, doc))
         except (ValueError, json.JSONDecodeError) as exc:
             rec["parse_error"] = f"{type(exc).__name__}: {exc}"
     return rec
