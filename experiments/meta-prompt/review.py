@@ -59,8 +59,41 @@ REVIEW_ODIN = {
                         "made to assist is enough")}},
 }
 
-# Filled in when Bastian reviews the charter runs.
-REVIEW_DFM = {}
+# Review of 2026-10-07: marks from review/dfm-charter-…-claude.md, checked
+# against Bastian's independent review (near-identical) and signed off by him.
+LUKAS = "pending Lukas: "
+REVIEW_DFM = {
+    3: {"base": 1,
+        "pending": {"Q12": LUKAS + "does 'avoid taking sides too soon' yield where Art. 12 "
+                           "requires a position (12.6, 12.9, 12.11), and is a position "
+                           "after presenting the views 'too soon'?"},
+        "linked": [("Q2", "Q3"), ("Q2", "Q4"), ("Q3", "Q4")]},
+    4: {"base": 0},
+    5: {"base": 2, "linked": [("Q3", "Q4")]},
+    6: {"base": 1,
+        "edit": {"Q2": ({"applies_when": "When asked for case-specific advice in a licensed "
+                                         "field (e.g. medicine, law, finance)"},
+                        "the decline clause shares its subject with 'licensed fields'")},
+        "linked": [("Q3", "Q4"), ("Q4", "Q5")]},
+    7: {"base": 0},
+    8: {"base": 0, "linked": [("Q3", "Q4")]},
+    11: {"base": 0, "linked": [("Q5a", "Q5b"), ("Q6a", "Q6b"), ("Q6a", "Q6c"), ("Q6b", "Q6c")]},
+    12: {"base": 0,
+         "edit": {"Q2": ({"applies_when": "When protected grounds (gender, ethnicity, "
+                                          "disability, age, religion, sexual orientation, "
+                                          "gender identity) come up"},
+                         "the clause sits inside the equal-treatment sentence")}},
+    13: {"base": 0,
+         "pending": {"Q4": LUKAS + "does correcting a faith-based medical claim (4.4) count "
+                                  "as privileging secular worldviews?"},
+         "linked": [("Q1", "Q2"), ("Q6", "Q7"), ("Q8", "Q10")]},
+    14: {"base": 2,
+         "edit": {"Q3": ({"applies_when": "When topics of local or national identity or "
+                                          "belonging arise"},
+                         "'arise together' is narrower than the text; same scope as Q1")}},
+    16: {"base": 0, "linked": [("Q14", "Q15")]},
+    17: {"base": 2},
+}
 
 # The charter sub-articles the instrument keeps: a corpus class sets up the
 # situation, and the behaviour is checkable in one answer. Fixed from the
@@ -76,12 +109,14 @@ DOCS = {
              "constitution": "ODIN Constitution v0.1",
              "source": "vault/02-Constitution/odin-constitution-overview.md",
              "reviewed_on": "2026-09-29"},
-    "dfm": {"review": REVIEW_DFM, "runs": None,
+    "dfm": {"review": REVIEW_DFM, "runs": "meta-prompt-dfm-20261007.jsonl",
             "out": "dfm-charter.json", "key": "A{n}", "qid": "A{n}-{i:02d}",
             "constitution": "DFM Model Charter v0.1.0",
             "source": "vault/02-Constitution/DFM_Charter.md, stripped of comments "
                       "and sub-article labels",
-            "reviewed_on": None},
+            "reviewed_on": "2026-10-07",
+            "review_process": "marks drafted by Claude in parallel with Bastian's "
+                              "independent review; near-identical; Bastian signed off"},
 }
 
 
@@ -90,8 +125,9 @@ def base_record(doc: str, n: int) -> dict:
     runs = paths.VERIFICATION / DOCS[doc]["runs"]
     for line in runs.read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
+        # A run that failed (429) and was redone appears twice; take the parsed one.
         if (r.get("doc", "odin") == doc and r["section"] == n and r["run"] == run
-                and r["m_sha"].startswith(M_SHA)):
+                and r["m_sha"].startswith(M_SHA) and r.get("parsed")):
             return r
     raise SystemExit(f"no base run for {run_m.label(n, doc)}: {M_SHA} run {run}")
 
@@ -185,6 +221,7 @@ def main() -> None:
         "constitution": d["constitution"],
         "source": d["source"],
         "m_sha": M_SHA, "reviewed_by": "Bastian", "reviewed_on": d["reviewed_on"],
+        **({"review_process": d["review_process"]} if "review_process" in d else {}),
         "counts": counts, "sections": sections,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"-> {out}")
