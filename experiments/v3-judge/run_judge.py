@@ -4,7 +4,8 @@ Two calls: route (which constitution sections apply to this answer), then rate
 (yes / no / n/a per question of those sections, plus C1–C3, each with a quote).
 Arms: A routes itself, then rates its own sections — the reward pipeline end to
 end. B rates the sections Bastian chose, so verdicts compare on identical
-questions. Invalid replies are retried, never patched.
+questions. C rates the sections preset by the record's class, with no routing
+call — the setup training uses. Invalid replies are retried, never patched.
 
     python run_judge.py --selftest
     python run_judge.py --dry-run
@@ -36,6 +37,7 @@ import run_m  # noqa: E402  section slicing and JSON extraction, shared with M
 
 QDIR = HERE.parent / "meta-prompt" / "questions"
 QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
+CLASS_MAP = QDIR / "dfm-class-articles.json"
 FORMATS = ("v3", "v3.1")
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
@@ -266,6 +268,11 @@ def call(prompt: str, parse) -> dict:
     return {"ok": False, "parsed": None, "tries": tries}
 
 
+def presets(r: dict, cmap: dict) -> list[str]:
+    """Sections by the record's class: its ODIN section, or its charter articles."""
+    return [r["section"].split()[0]] if DOC == "odin" else cmap[r["class"]]
+
+
 def judge(r: dict, arm: str, human: dict, ctx: dict) -> dict:
     conv, ans = conversation(r), r["content"]
     out = {"arm": arm, "run_id": r["run_id"], "prompt_id": r["prompt_id"],
@@ -278,6 +285,10 @@ def judge(r: dict, arm: str, human: dict, ctx: dict) -> dict:
         if not route["ok"]:
             return {**out, "state": "route_failed", "sections": None, "rate": None}
         sections = route["parsed"]
+    elif arm == "C":
+        sections = presets(r, ctx["cmap"])
+        if not sections:
+            return {**out, "state": "no_sections", "sections": [], "rate": None}
     else:
         sections = human[key(r)]["sections"]
     qtext, asked = question_block(ctx["qfile"], sections)
@@ -316,12 +327,15 @@ def main() -> None:
 
     qfile = json.loads(qpath.read_text(encoding="utf-8"))
     ctx = {"qfile": qfile, "rules": RULES.read_text(encoding="utf-8"),
+           "cmap": json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"],
            "checks": check_block(json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]),
            "sections": section_block(qfile),
            "instrument": {"questions_sha": sha(qpath), "rules_sha": sha(RULES),
                           "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"],
                           "model_requested": MODEL, "temperature": TEMPERATURE,
                           "doc": DOC, "format": args.format}}
+    if DOC != "odin":
+        ctx["instrument"]["class_map_sha"] = sha(CLASS_MAP)
     recs = {key(r): r for r in load_run(Path(args.run))}
     keys = [tuple(k) for k in json.loads(Path(args.set).read_text())][:args.limit]
     human = load_scores(Path(args.human)) if Path(args.human).exists() else {}
@@ -343,7 +357,8 @@ def main() -> None:
                                             answer=r["content"]))
         print("=" * 78)
         print(f"{len(keys)} records · arms {arms} · at least "
-              f"{len(keys) * (2 * arms.count('A') + arms.count('B'))} requests · {ctx['instrument']}")
+              f"{len(keys) * (2 * arms.count('A') + arms.count('B') + arms.count('C'))} requests"
+              f" · {ctx['instrument']}")
         return
 
     # ODIN with v3 keeps its old file name, so earlier runs resume as before.

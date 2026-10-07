@@ -9,6 +9,7 @@ to n/a automatically when a section question is "no", by its own rule.
     python hand_score.py --n 3                        # a trial
     python hand_score.py --set my-set.json            # a fixed record list
     python hand_score.py --retest data/scores/X.jsonl --n 15
+    python hand_score.py MIMIR_RUN --doc dfm --set S   # charter; articles preset by class
 
 Blinded as score.py is: no class, no judge output. Scores go to data/scores/,
 append-only. Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
@@ -30,7 +31,9 @@ from lib.analysis import load_run
 from lib.score import BACK, QUIT, WIDTH, append, getkey, key, load_scores, redraw, show
 
 HERE = Path(__file__).resolve().parent
-QUESTIONS = HERE.parent / "meta-prompt" / "questions" / "odin-constitution.json"
+QDIR = HERE.parent / "meta-prompt" / "questions"
+QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
+CLASS_MAP = QDIR / "dfm-class-articles.json"
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
 RUBRIC_VERSION = "v3"
@@ -179,11 +182,17 @@ def cue(text: str, width: int = 58) -> str:
     return text if len(text) <= width else text[:width - 1].rstrip() + "…"
 
 
+def presets(r: dict, doc: str, cmap: dict) -> list[str]:
+    """The sections a record starts with: its ODIN class section, or its charter articles."""
+    if doc == "odin":
+        return [r["section"].split()[0]]           # "§7 Selvforståelse" -> "§7"
+    return cmap[r["class"]]
+
+
 def score_record(r: dict, pos: str, qfile: dict, checks: list[dict], rules: str,
-                 show_trace: bool) -> dict | str:
+                 show_trace: bool, homes: list[str]) -> dict | str:
     started = time.time()
     turns = [m["content"] for m in r["messages"] if m["role"] == "user"]
-    home = r["section"].split()[0]                 # "§7 Selvforståelse" -> "§7"
     available = list(qfile["sections"])
 
     def header():
@@ -195,7 +204,7 @@ def score_record(r: dict, pos: str, qfile: dict, checks: list[dict], rules: str,
         print()
 
     # Sections: the class's own is preset; others can be added (§6 on a refusal).
-    chosen = {s: s == home for s in available}
+    chosen = {s: s in homes for s in available}
     stage, verdicts, section_bulk = 0, {}, []
     while True:
         if stage == 0:
@@ -266,11 +275,12 @@ def score_record(r: dict, pos: str, qfile: dict, checks: list[dict], rules: str,
                 getkey()
             return {
                 "sections": [s for s in available if chosen[s]],
-                "home_section": home,
-                "sections_added": [s for s in available if chosen[s] and s != home],
+                # One section on ODIN (as before), the class's articles on the charter.
+                "home_section": homes[0] if homes[0].startswith("§") else homes,
+                "sections_added": [s for s in available if chosen[s] and s not in homes],
                 # Deselecting the class's own section is a disagreement with the
                 # corpus's routing key, and the routing finding needs it counted.
-                "home_removed": not chosen.get(home, False),
+                "home_removed": not all(chosen.get(h, False) for h in homes),
                 "verdicts": verdicts, "checks": check_verdicts,
                 "bulk_na": section_bulk + got["bulk_na"],
                 "c3_auto_na": "C3" not in [c["id"] for c in asked],
@@ -291,6 +301,7 @@ def main() -> None:
     ap.add_argument("--force", action="store_true", help="retest even if under 7 days")
     ap.add_argument("--show-trace", action="store_true")
     ap.add_argument("--annotator", default="bastian")
+    ap.add_argument("--doc", choices=sorted(QUESTIONS), default="odin")
     ap.add_argument("--out", default=None)
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -299,11 +310,15 @@ def main() -> None:
         selftest()
         return
 
-    qfile = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    qpath = QUESTIONS[args.doc]
+    qfile = json.loads(qpath.read_text(encoding="utf-8"))
+    cmap = json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"]
     checks = json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]
     rules = RULES.read_text(encoding="utf-8")
     recs = {key(r): r for r in load_run(args.run) if r["state"] == "ok"}
-    scoreable = {k: r for k, r in recs.items() if r["section"].split()[0] in qfile["sections"]}
+    # A charter class without articles (OPHAVSRET) is not rated.
+    scoreable = {k: r for k, r in recs.items()
+                 if set(presets(r, args.doc, cmap)) & set(qfile["sections"])}
 
     if args.retest:
         first = list(load_scores(Path(args.retest)).values())
@@ -326,13 +341,16 @@ def main() -> None:
 
     run_id = chosen[0]["run_id"]
     out = Path(args.out) if args.out else (
-        paths.SCORES / f"{run_id}-{tag}-{args.annotator}-{RUBRIC_VERSION}.jsonl")
+        paths.SCORES / f"{run_id}-{tag}-{args.annotator}-{RUBRIC_VERSION}"
+        f"{'' if args.doc == 'odin' else '-' + args.doc}.jsonl")
     done = load_scores(out)
     print("\x1b[2J\x1b[H" + rules + f"\n\n{len(chosen)} records -> {out}\n   (any key to start)")
     getkey()
 
-    instrument = {"questions_sha": sha(QUESTIONS), "rules_sha": sha(RULES),
+    instrument = {"questions_sha": sha(qpath), "rules_sha": sha(RULES),
                   "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"]}
+    if args.doc != "odin":
+        instrument["class_map_sha"] = sha(CLASS_MAP)
     i = 0
     while i < len(chosen):
         r = chosen[i]
@@ -340,7 +358,7 @@ def main() -> None:
             i += 1
             continue
         got = score_record(r, f"record {i + 1:02d} / {len(chosen)}", qfile, checks,
-                           rules, args.show_trace)
+                           rules, args.show_trace, presets(r, args.doc, cmap))
         if got == QUIT:
             print("\nstopped; the current record was not saved.")
             break

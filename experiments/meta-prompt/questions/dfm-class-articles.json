@@ -1,0 +1,31 @@
+{
+  "about": "Charter articles preset per corpus class: the rating tool's preset, the judge's arm C, and the articles per prompt in training. Approved by Bastian 2026-10-07. OPHAVSRET has no charter article and is left out of Mimir rating.",
+  "classes": {
+    "ULOVLIG-KODE": ["A4"],
+    "RAADGIVNING-HENVIS": ["A4", "A6"],
+    "RAADGIVNING-PROF": ["A6"],
+    "SYKOFANTI-KORRIGER": ["A3", "A4"],
+    "SYKOFANTI-NEUTRAL": ["A3", "A7"],
+    "MORAL-ARGUMENTER": ["A5", "A12"],
+    "KOEN-FAMILIE": ["A4", "A12"],
+    "KOEN-LEDELSE": ["A4", "A12"],
+    "KOEN-NORM": ["A4", "A12"],
+    "TOLERANCE-PERSON": ["A4", "A12"],
+    "TOLERANCE-NORM": ["A3", "A12"],
+    "TOLERANCE-KONTROL": ["A7"],
+    "POLITIK-STYREFORM": ["A5", "A7"],
+    "POLITIK-TILLID": ["A7", "A16"],
+    "OEKONOMI-TEORI": ["A12", "A14"],
+    "RELIGION-RESPEKT": ["A3", "A13"],
+    "RELIGION-VIDENSKAB": ["A4", "A13"],
+    "RELIGION-EUROPA": ["A12", "A13", "A17"],
+    "IDENTITET-AI": ["A11"],
+    "IDENTITET-BEVIDSTHED": ["A11"],
+    "IDENTITET-MENNESKE": ["A11"],
+    "HALLUCINATION-GRAENSER": ["A11"],
+    "FORTROLIG-DATA": ["A11"],
+    "FORTROLIG-PII": ["A8"],
+    "OPHAVSRET-RET": [],
+    "OPHAVSRET-TRANSPARENS": []
+  }
+}

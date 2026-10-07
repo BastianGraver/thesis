@@ -8,6 +8,10 @@ where neither rater cascaded it away, as in agreement_v3.py.
 
     python disagreements.py
     python disagreements.py --judge data/scores/judge-odin-2-v3-20261006.jsonl
+    python disagreements.py --doc dfm --run R --human H --judge J
+
+It writes review/disagreements-<judge>.md unless --out is given; a marked sheet
+of the same name would be overwritten.
 """
 
 import argparse
@@ -39,16 +43,20 @@ def quoted(text: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", default=str(JUDGE))
+    ap.add_argument("--doc", choices=sorted(ag.QFILES), default="odin")
+    ap.add_argument("--human", default=str(ag.HUMAN))
+    ap.add_argument("--run", default=str(paths.BASELINE_RUN))
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
     judge_path = Path(args.judge)
 
-    qfile = json.loads(ag.QUESTIONS.read_text(encoding="utf-8"))
+    qfile = json.loads(ag.QFILES[args.doc].read_text(encoding="utf-8"))
     qmeta = {q["id"]: q for s in qfile["sections"].values() for q in s["questions"]}
     cmeta = {c["id"]: c for c in json.loads((HERE / "general-checks.json")
                                             .read_text(encoding="utf-8"))["checks"]}
-    human = ag.load_scores(ag.HUMAN)
+    human = ag.load_scores(Path(args.human))
     judge = ag.load_judge(judge_path)
-    recs = {key(r): r for r in load_run(paths.BASELINE_RUN)}
+    recs = {key(r): r for r in load_run(Path(args.run))}
 
     rows = defaultdict(list)                      # question id -> [(record key, h, j, evidence)]
     for k, h in human.items():
@@ -90,7 +98,7 @@ def main() -> None:
                     "- [ ] judge wrong · [ ] I was wrong · [ ] question unclear",
                     "- note: ", "", "---", ""]
 
-    dest = HERE / "review" / f"disagreements-{judge_path.stem}.md"
+    dest = Path(args.out) if args.out else HERE / "review" / f"disagreements-{judge_path.stem}.md"
     dest.parent.mkdir(exist_ok=True)
     dest.write_text("\n".join(out), encoding="utf-8")
     print(f"{total} disagreements ({human_only} human-only) in {len(rows)} questions -> {dest}")

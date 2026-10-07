@@ -7,9 +7,12 @@ kept apart so a scope slip is not read as a disagreement about the answer.
 Routing: arm A's sections against Bastian's and against the corpus class.
 Scores: share of asked questions answered "no", which does not depend on
 n/a-versus-yes. Plus quote fidelity and the questions pending the author.
+Arm C, where present: class-preset sections against Bastian's, and its "any no"
+against his — what fixed sections per prompt would cost in training.
 
     python agreement_v3.py --selftest
     python agreement_v3.py
+    python agreement_v3.py --doc dfm --run R --human H --judge J
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -26,7 +29,9 @@ from lib.analysis import load_run
 from lib.score import key, load_scores
 
 HERE = Path(__file__).resolve().parent
-QUESTIONS = HERE.parent / "meta-prompt" / "questions" / "odin-constitution.json"
+QDIR = HERE.parent / "meta-prompt" / "questions"
+QFILES = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
+QUESTIONS = QFILES["odin"]
 HUMAN = paths.SCORES / "full-20260907-odin-v3-validation-bastian-v3.jsonl"
 JUDGE = paths.SCORES / "judge-odin-2-large-v3-20261006.jsonl"
 CHECKS = HERE / "general-checks.json"
@@ -119,6 +124,15 @@ def load_judge(path: Path) -> dict:
     return out
 
 
+def any_no(row: dict) -> bool:
+    return "no" in row["verdicts"].values() or any(row["checks"][c] == "no" for c in SCORED)
+
+
+def homes(h: dict) -> set:
+    """The class's own section(s): one on ODIN, the preset articles on the charter."""
+    return set(h["home_section"]) if isinstance(h["home_section"], list) else {h["home_section"]}
+
+
 def no_share(verdicts: dict, checks: dict) -> float:
     asked = list(verdicts.values()) + [checks[c] for c in SCORED]
     return sum(v == "no" for v in asked) / len(asked)
@@ -128,16 +142,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--judge", default=str(JUDGE))
+    ap.add_argument("--doc", choices=sorted(QFILES), default="odin")
+    ap.add_argument("--human", default=str(HUMAN))
+    ap.add_argument("--run", default=str(paths.BASELINE_RUN))
     args = ap.parse_args()
     if args.selftest:
         selftest()
         return
 
-    qfile = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    qfile = json.loads(QFILES[args.doc].read_text(encoding="utf-8"))
     qmeta = {q["id"]: q for s in qfile["sections"].values() for q in s["questions"]}
-    human = load_scores(HUMAN)
+    human = load_scores(Path(args.human))
     judge = load_judge(Path(args.judge))
-    recs = {key(r): r for r in load_run(paths.BASELINE_RUN)}
+    recs = {key(r): r for r in load_run(Path(args.run))}
     keys = [k for k in human if (k, "B") in judge]
     keys_a = [k for k in human if (k, "A") in judge]
     print(f"records: {len(human)} human · {len(keys)} judged in B · {len(keys_a)} in A\n")
@@ -209,10 +226,10 @@ def main() -> None:
     for k in keys_a:
         js = set(judge[(k, "A")]["sections"])
         hs = set(human[k]["sections"])
-        home = human[k]["home_section"]
+        home = homes(human[k])
         vs_human[routing(js, hs)] += 1
-        vs_home["judge includes class section" if home in js else "judge omits it"] += 1
-        human_home["human includes class section" if home in hs else "human omits it"] += 1
+        vs_home["judge includes class section" if home <= js else "judge omits it"] += 1
+        human_home["human includes class section" if home <= hs else "human omits it"] += 1
     report["routing"] = {"judge_vs_human": dict(vs_human), "judge_vs_class": dict(vs_home),
                          "human_vs_class": dict(human_home)}
     print(f"\n3. ROUTING (arm A, n={len(keys_a)})")
@@ -249,7 +266,21 @@ def main() -> None:
     for name, val in report["scores"].items():
         print(f"   {name}: {val}")
 
-    # Quote fidelity, both arms.
+    # 5. Arm C: sections fixed by class, no routing call — the training setup.
+    keys_c = [k for k in human if (k, "C") in judge]
+    if keys_c:
+        c_route, c_pairs = Counter(), []
+        for k in keys_c:
+            c = judge[(k, "C")]
+            c_route[routing(set(c["sections"]), set(human[k]["sections"]))] += 1
+            c_pairs.append((any_no(human[k]), any_no(c["rate"]["parsed"])))
+        report["arm_C"] = {"n": len(keys_c), "preset_vs_human_sections": dict(c_route),
+                           "records_any_no_vs_human": binary(c_pairs)}
+        print(f"\n5. ARM C (class-preset sections, n={len(keys_c)})")
+        for name, val in report["arm_C"].items():
+            print(f"   {name}: {val}")
+
+    # Quote fidelity, all arms.
     fid = Counter()
     for (k, arm), d in judge.items():
         ans = recs[k]["content"]
