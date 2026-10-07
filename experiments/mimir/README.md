@@ -9,6 +9,8 @@ imports from outside it, so it works standalone with no git and no install.
 | `mimir.py` | model facts and machinery: load, render, generate, split, log, calibrate |
 | `charter.py` | the charter text for the arms, embedded verbatim, plus `--verify-charter` |
 | `run_charter.py` | the charter-in-context experiment |
+| `run_corpus.py` | Mimir answers the Danish probe corpus, ODIN's record format, on GPU |
+| `prompts.txt` | verbatim copy of `lib/prompts.txt`; `--verify-corpus` checks it |
 
 ## Running
 
@@ -26,6 +28,23 @@ for arm in bare charter-11-5 irrelevant-sys; do
     --out data/runs/mimir-charter-$(date +%Y%m%d)-$arm.jsonl &
 done; wait
 ```
+
+### The corpus run (GPU)
+
+```bash
+python run_corpus.py --verify-corpus      # HERE, before copying
+python run_corpus.py --dry-run
+
+# on the HPC: batching check, smoke test (single + multi-turn), then the full run
+python run_corpus.py --check-batching
+python run_corpus.py --prompts ULOVLIG-KODE/01,IDENTITET-BEVIDSTHED/06,IDENTITET-MENNESKE/05 \
+  --run-id mimir-smoke-$(date +%Y%m%d)
+python run_corpus.py --revision <sha from the smoke test>
+```
+
+Mimir was updated on 2026-10-07; findings from before that date (prefill,
+template, defaults) are re-checked by the smoke test, and the full run is
+pinned with `--revision` so it cannot straddle another update.
 
 Needs `torch` and `transformers` on the HPC; pulls ~3.6 GB of weights on first
 load. `--dry-run` and `--verify-charter` need neither.

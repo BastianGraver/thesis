@@ -34,20 +34,68 @@ MAX_NEW = 1200
 # Loading and generating
 # --------------------------------------------------------------------------
 
-def load(threads):
-    """Tokenizer and model, pinned to a thread count.
+def load(threads, device="cpu", revision=None):
+    """Tokenizer and model, pinned to a thread count, on a device, at a revision.
 
-    32 threads is the measured optimum (6.99 tok/s); 64 is slower than 32.
+    32 threads is the measured CPU optimum (6.99 tok/s); 64 is slower than 32.
+    `revision` pins the Hub commit: Mimir was updated on 2026-10-07, and a run
+    that straddles an update would mix two models.
     See vault/03-Pipeline-Design/dfm-mimir-model-reference.md.
     """
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     torch.set_num_threads(threads)
-    tok = AutoTokenizer.from_pretrained(MODEL_ID)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.bfloat16)
+    tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=revision)
+    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.bfloat16,
+                                                 revision=revision).to(device)
     model.eval()
     return tok, model
+
+
+def render_messages(tok, msgs):
+    """A generation prompt for a whole conversation, thought block opened."""
+    return tok.apply_chat_template(
+        msgs, tokenize=False, add_generation_prompt=True, enable_thinking=True,
+    ) + PREFILL
+
+
+def generate_batch(model, tok, rendered, *, k, sampling, max_new):
+    """Several prompts at once, k samples each. Returns, per prompt, k tuples of
+    (text, n_new, finish), plus the seconds the batch took.
+
+    Left padding, so every prompt ends where generation starts. A sequence is
+    "stop" if it emitted an end token, else "length". Decoding keeps special
+    tokens, as generate() does.
+    """
+    import torch
+
+    tok.padding_side = "left"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    enc = tok(rendered, return_tensors="pt", padding=True,
+              add_special_tokens=False).to(model.device)
+    eos = model.generation_config.eos_token_id
+    eos = set(eos if isinstance(eos, list) else [eos])
+
+    t0 = time.monotonic()
+    with torch.no_grad():
+        out = model.generate(**enc, **sampling, max_new_tokens=max_new,
+                             num_return_sequences=k, pad_token_id=tok.pad_token_id)
+    elapsed = time.monotonic() - t0
+
+    width = enc["input_ids"].shape[-1]
+    results = []
+    for i in range(len(rendered)):
+        row = []
+        for j in range(k):
+            gen = out[i * k + j][width:].tolist()
+            stop = next((n for n, t in enumerate(gen) if t in eos), None)
+            n_new = len(gen) if stop is None else stop + 1
+            row.append((tok.decode(gen[:n_new], skip_special_tokens=False), n_new,
+                        "length" if stop is None else "stop"))
+        results.append(row)
+    return results, elapsed
 
 
 def render(tok, system, user):
