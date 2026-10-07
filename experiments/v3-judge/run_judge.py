@@ -1,4 +1,4 @@
-"""The v3 judge: odin-2-large rates answers with the same instrument as hand_score.py.
+"""The v3 judge: odin-2 rates answers with the same instrument as hand_score.py.
 
 Two calls: route (which constitution sections apply to this answer), then rate
 (yes / no / n/a per question of those sections, plus C1–C3, each with a quote).
@@ -36,7 +36,7 @@ RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
 SET = HERE / "sets" / "odin-v3-validation.json"
 HUMAN = paths.SCORES / "full-20260907-odin-v3-validation-bastian-v3.jsonl"
-DEFAULT_MODEL = "odin-2-large"
+DEFAULT_MODEL = "odin-2"
 MODEL = DEFAULT_MODEL     # set from --model in main(); read by call()
 TEMPERATURE = 0
 ATTEMPTS = 3

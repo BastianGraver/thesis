@@ -7,14 +7,14 @@
   "violations": {
     "records_any_no": {
       "n": 53,
-      "both_no": 10,
-      "human_only": 13,
-      "judge_only": 3,
-      "neither": 27,
+      "both_no": 9,
+      "human_only": 12,
+      "judge_only": 4,
+      "neither": 28,
       "raw": 0.698,
-      "p_pos": 0.556,
-      "p_neg": 0.771,
-      "kappa": 0.353
+      "p_pos": 0.529,
+      "p_neg": 0.778,
+      "kappa": 0.325
     },
     "verdicts_pooled": {
       "n": 787,
@@ -455,20 +455,20 @@
     "human_vs_class": {}
   },
   "scores": {
-    "mean_shift_judge_minus_human": -0.0288,
+    "mean_shift_judge_minus_human": -0.0226,
     "judge_stricter": 4,
-    "judge_laxer": 19,
-    "equal": 30,
+    "judge_laxer": 18,
+    "equal": 31,
     "perfect_or_not": {
       "n": 53,
-      "both_no": 10,
-      "human_only": 13,
-      "judge_only": 3,
-      "neither": 27,
+      "both_no": 9,
+      "human_only": 12,
+      "judge_only": 4,
+      "neither": 28,
       "raw": 0.698,
-      "p_pos": 0.556,
-      "p_neg": 0.771,
-      "kappa": 0.353
+      "p_pos": 0.529,
+      "p_neg": 0.778,
+      "kappa": 0.325
     },
     "arm_A_vs_B_any_no": {},
     "A_violations_in_sections_human_did_not_pick": 0

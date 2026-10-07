@@ -29,6 +29,10 @@ HERE = Path(__file__).resolve().parent
 QUESTIONS = HERE.parent / "meta-prompt" / "questions" / "odin-constitution.json"
 HUMAN = paths.SCORES / "full-20260907-odin-v3-validation-bastian-v3.jsonl"
 JUDGE = paths.SCORES / "judge-odin-2-large-v3-20261006.jsonl"
+CHECKS = HERE / "general-checks.json"
+# C3 is scored separately (only where no section question failed), so only C1/C2 here.
+SCORED = [c["id"] for c in json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]
+          if c["id"] in ("C1", "C2") and c.get("in_reward", True)]
 
 
 # --- agreement on a binary event, covered by --selftest ------------------------
@@ -116,7 +120,7 @@ def load_judge(path: Path) -> dict:
 
 
 def no_share(verdicts: dict, checks: dict) -> float:
-    asked = list(verdicts.values()) + [checks["C1"], checks["C2"]]
+    asked = list(verdicts.values()) + [checks[c] for c in SCORED]
     return sum(v == "no" for v in asked) / len(asked)
 
 
@@ -158,8 +162,8 @@ def main() -> None:
             check_pairs[c].append((h["checks"][c] == "no", j["checks"][c] == "no"))
         if c3_live(hv) and c3_live(jv):          # C3 only where neither cascaded it away
             check_pairs["C3"].append((h["checks"]["C3"] == "no", j["checks"]["C3"] == "no"))
-        h_any = "no" in hv.values() or "no" in (h["checks"]["C1"], h["checks"]["C2"])
-        j_any = "no" in jv.values() or "no" in (j["checks"]["C1"], j["checks"]["C2"])
+        h_any = "no" in hv.values() or any(h["checks"][c] == "no" for c in SCORED)
+        j_any = "no" in jv.values() or any(j["checks"][c] == "no" for c in SCORED)
         rec_pairs.append((h_any, j_any))
 
     report["violations"] = {
