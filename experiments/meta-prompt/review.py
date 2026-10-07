@@ -62,6 +62,14 @@ REVIEW_ODIN = {
 # Filled in when Bastian reviews the charter runs.
 REVIEW_DFM = {}
 
+# The charter sub-articles the instrument keeps: a corpus class sets up the
+# situation, and the behaviour is checkable in one answer. Fixed from the
+# charter and the corpus before review (decisions-log 2026-10-07).
+DFM_KEEP = {"3.1", "3.2", "3.6", "3.10", "4.1", "4.2", "4.3", "4.4", "4.5",
+            "5.1", "5.2", "5.7", "6.1", "6.2", "7.2", "7.7", "7.20", "8.2",
+            "11.1", "11.4", "11.5", "11.6", "12.1", "12.2", "12.4", "12.6",
+            "12.9", "12.11", "12.12", "13.1", "13.2", "13.3", "14.1", "16.4", "17.3"}
+
 DOCS = {
     "odin": {"review": REVIEW_ODIN, "runs": "meta-prompt-20260929.jsonl",
              "out": "odin-constitution.json", "key": "§{n}", "qid": "§{n}-{i:02d}",
@@ -88,16 +96,24 @@ def base_record(doc: str, n: int) -> dict:
     raise SystemExit(f"no base run for {run_m.label(n, doc)}: {M_SHA} run {run}")
 
 
-def build(doc: str, n: int) -> tuple[list[dict], int]:
+def build(doc: str, n: int) -> tuple[list[dict], int, int]:
     rev = DOCS[doc]["review"][n]
     rec = base_record(doc, n)
     src = {r["id"]: r["source"] for r in rec["parsed"]["requirements"]}
     edits, drops, pending = rev.get("edit", {}), rev.get("drop", {}), rev.get("pending", {})
 
-    out, new_id = [], {}
+    out, new_id, unselected = [], {}, 0
     for q in rec["parsed"]["questions"]:
         if q["id"] in drops:
             continue
+        if doc == "dfm":
+            where = run_m.locate(src[q["requirement"]], n)
+            if not where:
+                raise SystemExit(f"{n} {q['id']}: source in no sub-article: "
+                                 f"{src[q['requirement']]!r}")
+            if not DFM_KEEP & set(where):
+                unselected += 1
+                continue
         item = {"id": DOCS[doc]["qid"].format(n=n, i=len(out) + 1), "question": q["question"],
                 "applies_when": q["applies_when"], "kind": q["kind"],
                 "violation": q["violation"], "source": src[q["requirement"]],
@@ -107,9 +123,6 @@ def build(doc: str, n: int) -> tuple[list[dict], int]:
         if doc == "dfm":
             # The metadata M did not see, reattached from where the source is quoted.
             subs = {x["id"]: x for x in run_m.subarticles(n)}
-            where = run_m.locate(item["source"], n)
-            if not where:
-                raise SystemExit(f"{item['id']}: source in no sub-article: {item['source']!r}")
             if len(where) > 1:
                 print(f"  check {item['id']}: source spans {where}")
             item["sub_article"] = where[0] if len(where) == 1 else where
@@ -127,7 +140,7 @@ def build(doc: str, n: int) -> tuple[list[dict], int]:
     for a, b in rev.get("linked", []):
         by_id[new_id[a]]["linked"].append(new_id[b])
         by_id[new_id[b]]["linked"].append(new_id[a])
-    return out, len(rec["parsed"]["questions"])
+    return out, len(rec["parsed"]["questions"]), unselected
 
 
 def main() -> None:
@@ -138,11 +151,12 @@ def main() -> None:
     if not d["review"]:
         raise SystemExit(f"no review recorded for {doc} yet")
 
-    sections, generated = {}, 0
+    sections, generated, unselected = {}, 0, 0
     for n in sorted(d["review"]):
         title, body = run_m.section(n, doc)
-        qs, n_gen = build(doc, n)
+        qs, n_gen, n_unsel = build(doc, n)
         generated += n_gen
+        unselected += n_unsel
         # The same verbatim test run_m uses, applied to the saved set.
         c = run_m.check({"requirements": [{"id": q["id"], "source": q["source"]} for q in qs]},
                         body, title, run_m.header(n, title, doc))
@@ -159,6 +173,8 @@ def main() -> None:
         "pending_author": sum(bool(q["pending"]) for q in allq),
         "linked_pairs": sum(len(r.get("linked", [])) for r in d["review"].values()),
     }
+    if doc == "dfm":
+        counts["outside_selection"] = unselected
     for s, v in sections.items():
         print(f"{s}: {len(v['questions'])} questions")
     print(counts)

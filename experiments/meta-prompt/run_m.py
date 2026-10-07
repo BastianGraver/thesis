@@ -28,13 +28,13 @@ HERE = Path(__file__).resolve().parent
 M_FILE = HERE / "M.txt"
 OVERVIEW = paths.VAULT / "02-Constitution" / "odin-constitution-overview.md"
 CHARTER = paths.VAULT / "02-Constitution" / "DFM_Charter.md"
-# Art. 9, 15, 19, 20 of the DFM charter are left out: no corpus prompt
-# triggers them (decisions-log 2026-10-07).
+# The DFM articles holding at least one selected sub-article; the selection
+# itself is review.py's DFM_KEEP (decisions-log 2026-10-07).
 DOCS = {
     "odin": {"file": OVERVIEW, "label": "§{n} of the ODIN Constitution",
              "sections": [3, 4, 5, 6, 7]},
     "dfm": {"file": CHARTER, "label": "Article {n} of the DFM Model Charter",
-            "sections": [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18]},
+            "sections": [3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 16, 17]},
 }
 MODEL = "odin-2-large"
 TEMPERATURE = 0      # BINEVAL's setting; whether Ordbogen honours it, the runs show
