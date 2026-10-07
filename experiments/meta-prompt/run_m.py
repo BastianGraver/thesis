@@ -7,7 +7,7 @@ for. The side-by-side against rubric v2.1 is done by hand afterwards.
 
     python run_m.py --selftest           # the checks catch planted errors
     python run_m.py --dry-run            # request count, units, digests
-    python run_m.py --sections 3,4,5,6,7 --runs 3 --workers 15
+    python run_m.py --sections 3,4,5,6,7 --runs 3
 
 See vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -176,8 +176,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sections", default="4,7")
     ap.add_argument("--runs", type=int, default=3)
-    ap.add_argument("--workers", type=int, default=1,
-                    help="parallel requests; Ordbogen allows 60 per minute")
+    ap.add_argument("--workers", type=int, default=2,
+                    help="parallel requests; keep at 1-2, Ordbogen rate-limits at 5")
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")

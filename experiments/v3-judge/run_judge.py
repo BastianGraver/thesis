@@ -9,8 +9,8 @@ questions. Invalid replies are retried, never patched.
     python run_judge.py --selftest
     python run_judge.py --dry-run
     python run_judge.py --arms A,B --limit 1          # smoke test, 3 requests
-    python run_judge.py --arms A,B --workers 5
-    python run_judge.py --arms B --model odin-2 --workers 5
+    python run_judge.py --arms A,B --workers 2
+    python run_judge.py --arms B --model odin-2 --workers 2
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -216,7 +216,7 @@ def main() -> None:
     ap.add_argument("--arms", default="A,B")
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--limit", type=int, default=None)
-    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
