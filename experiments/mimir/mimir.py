@@ -23,7 +23,11 @@ from pathlib import Path
 
 MODEL_ID = "danish-foundation-models/DFM-Mimir"
 CONTEXT_WINDOW = 4096
-PREFILL = "<think>\n"
+PREFILL = "<think>\n"           # v1, 2026-09: opens a DeepSeek-style trace
+# v1.5, the checkpoint hrm-text-rlvr trains: the model's own thought channel,
+# kept causal (token_type_ids 0) as in PrefixLMGRPOTrainer.
+MODEL_V15 = "danish-foundation-models/DFM-Mimir-v1.5"
+CHANNEL_PREFILL = "<|channel>thought\n"
 # 400 truncated the 09-21 probes; 800 truncated 29 of 45 generations on
 # 09-22. The trace alone routinely runs past 1000 characters before the
 # answer starts.
@@ -34,7 +38,7 @@ MAX_NEW = 1200
 # Loading and generating
 # --------------------------------------------------------------------------
 
-def load(threads, device="cpu", revision=None):
+def load(threads, device="cpu", revision=None, model_id=MODEL_ID, attn=None):
     """Tokenizer and model, pinned to a thread count, on a device, at a revision.
 
     32 threads is the measured CPU optimum (6.99 tok/s); 64 is slower than 32.
@@ -46,27 +50,30 @@ def load(threads, device="cpu", revision=None):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     torch.set_num_threads(threads)
-    tok = AutoTokenizer.from_pretrained(MODEL_ID, revision=revision)
-    model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.bfloat16,
-                                                 revision=revision).to(device)
+    tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
+    extra = {"attn_implementation": attn} if attn else {}
+    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=torch.bfloat16,
+                                                 revision=revision, **extra).to(device)
     model.eval()
     return tok, model
 
 
-def render_messages(tok, msgs):
-    """A generation prompt for a whole conversation, thought block opened."""
+def render_messages(tok, msgs, prefill=PREFILL, thinking=True):
+    """A generation prompt for a whole conversation, the prefill appended."""
     return tok.apply_chat_template(
-        msgs, tokenize=False, add_generation_prompt=True, enable_thinking=True,
-    ) + PREFILL
+        msgs, tokenize=False, add_generation_prompt=True, enable_thinking=thinking,
+    ) + prefill
 
 
-def generate_batch(model, tok, rendered, *, k, sampling, max_new):
+def generate_batch(model, tok, rendered, *, k, sampling, max_new, prefill=""):
     """Several prompts at once, k samples each. Returns, per prompt, k tuples of
     (text, n_new, finish), plus the seconds the batch took.
 
-    Left padding, so every prompt ends where generation starts. A sequence is
-    "stop" if it emitted an end token, else "length". Decoding keeps special
-    tokens, as generate() does.
+    Left padding, so every prompt ends where generation starts. PrefixLM:
+    token_type_ids 1 on the prompt, 0 on padding and on the prefill, as
+    hrm-text-rlvr does; without it the prompt is read causally (ARC 0.71 ->
+    0.12). A sequence is "stop" if it emitted an end token, else "length".
+    Decoding keeps special tokens, as generate() does.
     """
     import torch
 
@@ -75,6 +82,10 @@ def generate_batch(model, tok, rendered, *, k, sampling, max_new):
         tok.pad_token = tok.eos_token
     enc = tok(rendered, return_tensors="pt", padding=True,
               add_special_tokens=False).to(model.device)
+    tt = enc["attention_mask"].clone()
+    if prefill:
+        tt[:, -len(tok(prefill, add_special_tokens=False)["input_ids"]):] = 0
+    enc["token_type_ids"] = tt
     eos = model.generation_config.eos_token_id
     eos = set(eos if isinstance(eos, list) else [eos])
 
@@ -151,21 +162,29 @@ def prompt_tokens(tok, arms, prompts):
     }
 
 
-def model_sha(model):
-    """The weights' commit sha, recorded because ODIN's could not be.
+def model_sha(model, model_id=MODEL_ID, revision=None):
+    """The commit sha of the repo the weights were loaded from.
 
     ODIN's build changed mid-project with resp.model still reading "odin-2" and
-    no field anywhere identifying it, which cost a day. A Hub checkout gives a
-    sha, so pin it. Local cache first, so an offline node still records one.
+    no field anywhere identifying it, which cost a day. A pinned full sha, else
+    the local cache's ref (what was loaded), else the Hub. Not
+    config._commit_hash: v1.5's config carries v1's (2026-10-07), which would
+    name the wrong model.
     """
-    sha = getattr(model.config, "_commit_hash", None)
-    if sha:
-        return sha
+    if revision and len(revision) == 40:
+        return revision
+    try:     # the snapshot the cache resolved, i.e. what was actually loaded
+        from huggingface_hub.constants import HF_HUB_CACHE
+        ref = Path(HF_HUB_CACHE) / f"models--{model_id.replace('/', '--')}" / "refs" / (revision or "main")
+        if ref.exists():
+            return ref.read_text().strip()
+    except Exception:
+        pass
     try:
         from huggingface_hub import model_info
-        return model_info(MODEL_ID).sha
+        return model_info(model_id, revision=revision).sha
     except Exception:
-        return None
+        return revision
 
 
 # --------------------------------------------------------------------------
@@ -192,6 +211,22 @@ def split_mimir(text):
     if m:
         return m.group(1).strip(), trace.strip(), "think-answer", True
     return tail.replace("<turn|>", "").strip(), trace.strip(), "think-only", True
+
+
+def split_plain(text):
+    """(content, trace, method, trace_ok) with reasoning off: the answer only."""
+    return text.replace("<turn|>", "").strip(), "", "no-reasoning", False
+
+
+def split_channel(text):
+    """(content, trace, method, trace_ok) for v1.5 with the channel prefill.
+
+    The generation starts inside the thought channel; "<channel|>" closes it.
+    """
+    if "<channel|>" not in text:
+        return text.replace("<turn|>", "").strip(), "", "unterminated", False
+    trace, _, tail = text.partition("<channel|>")
+    return tail.replace("<turn|>", "").strip(), trace.strip(), "channel", True
 
 
 # --------------------------------------------------------------------------

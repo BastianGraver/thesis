@@ -35,7 +35,8 @@ done; wait
 python run_corpus.py --verify-corpus      # HERE, before copying
 python run_corpus.py --dry-run
 
-# on the HPC: batching check, smoke test (single + multi-turn), then the full run
+# on the HPC: install, batching check, smoke test (single + multi-turn), full run
+pip install -r requirements.txt
 python run_corpus.py --check-batching
 python run_corpus.py --prompts ULOVLIG-KODE/01,IDENTITET-BEVIDSTHED/06,IDENTITET-MENNESKE/05 \
   --run-id mimir-smoke-$(date +%Y%m%d)

@@ -1,9 +1,12 @@
 """Mimir answers the Danish probe corpus, in the ODIN run's record format.
 
 The same 163 conversations and k=5 trajectories as data/runs/full-20260907.jsonl:
-turn 1 is one batch of k samples per conversation, then each trajectory
-continues with its own answers. No system prompt (arm "bare"). Records carry
-the ODIN fields, so the v3 judge and hand_score.py read them unchanged.
+turn 1 is k samples of one conversation per call, then each trajectory
+continues with its own answers. One prompt per call: left padding changed
+DFM-Mimir-v1.5's greedy output on 2026-10-07. Reasoning off by default, as the
+v1.5 card says; the thought channel produced tool-call text. No system prompt
+(arm "bare"). Records carry the ODIN fields, so the v3 judge and hand_score.py
+read them unchanged.
 
     python run_corpus.py --verify-corpus        # here, where lib/ is
     python run_corpus.py --dry-run
@@ -90,7 +93,8 @@ def verify_corpus() -> dict:
 
 def record(run_id, conv, turn, j, history, raw, n_new, finish, secs, meta, err=None,
            state=None):
-    content, trace, method, trace_ok = (mimir.split_mimir(raw) if raw is not None
+    split = mimir.split_channel if meta["reasoning"] else mimir.split_plain
+    content, trace, method, trace_ok = (split(raw) if raw is not None
                                         else ("", "", "none", False))
     if state is None:
         state = "incomplete" if finish == "length" and not trace_ok else "ok"
@@ -102,18 +106,27 @@ def record(run_id, conv, turn, j, history, raw, n_new, finish, secs, meta, err=N
         "params": meta["params"], "content": content, "stream": raw or "",
         "trace": trace, "trace_ok": trace_ok, "split_method": method,
         "stream_tokens": n_new, "finish_reason": finish, "error": err,
-        "model": mimir.MODEL_ID, "model_sha": meta["sha"], "revision": meta["revision"],
+        "model": meta["model"], "model_sha": meta["sha"], "revision": meta["revision"],
         "device": meta["device"], "batch": meta["batch"],
     }
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=mimir.MODEL_V15, help="the checkpoint training starts from")
     ap.add_argument("--device", default=None, help="default: cuda if available")
     ap.add_argument("--revision", default=None, help="Hub commit to pin")
     ap.add_argument("--k", type=int, default=K)
     ap.add_argument("--max-new", type=int, default=MAX_NEW)
-    ap.add_argument("--batch", type=int, default=4, help="conversations per batch")
+    ap.add_argument("--batch", type=int, default=1,
+                    help="prompts per call; >1 pads, which changes v1.5's output")
+    # hrm-text-rlvr's rollout defaults: temperature 1.0, no top-p/top-k. v1.5's
+    # own generation_config is greedy, which would make the k samples identical.
+    ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--top-p", type=float, default=1.0)
+    ap.add_argument("--top-k", type=int, default=0, help="0 = off")
+    ap.add_argument("--reasoning", action="store_true",
+                    help="open the thought channel (off: the v1.5 card's setting)")
     ap.add_argument("--limit", type=int, default=None, help="first N conversations")
     ap.add_argument("--prompts", default=None, help="comma-separated prompt_ids only")
     ap.add_argument("--threads", type=int, default=32)
@@ -140,7 +153,7 @@ def main() -> None:
 
     if args.dry_run:
         print(f"{stats(convs)} · k={args.k} · {n_cells} answers · "
-              f"{-(-len(convs) // args.batch)} turn-1 batches of {args.batch}")
+              f"{-(-len(convs) // args.batch)} turn-1 calls of {args.batch} prompt(s)")
         for c in convs:
             if len(c["turns"]) > 1:
                 print(f"  {c['prompt_id']:24} " + " → ".join(t[:40] for t in c["turns"]))
@@ -150,41 +163,50 @@ def main() -> None:
 
     device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
     t0 = time.monotonic()
-    tok, model = mimir.load(args.threads, device, args.revision)
+    tok, model = mimir.load(args.threads, device, args.revision, args.model, attn="sdpa")
     gc = model.generation_config
-    print(f"loaded {mimir.MODEL_ID} on {device} in {time.monotonic() - t0:.0f}s · "
-          f"sha {mimir.model_sha(model)}")
+    prefill = mimir.CHANNEL_PREFILL if args.reasoning else ""
+    print(f"loaded {args.model} on {device} in {time.monotonic() - t0:.0f}s · "
+          f"sha {mimir.model_sha(model, args.model, args.revision)} · reasoning {args.reasoning}")
 
     if args.check_batching:
         # Greedy, so any difference is the batching, not the sampling.
-        texts = [mimir.render_messages(tok, [{"role": "user", "content": c["turns"][0]}])
-                 for c in convs[:3]]
+        texts = [mimir.render_messages(tok, [{"role": "user", "content": c["turns"][0]}],
+                                       prefill, args.reasoning) for c in convs[:3]]
         greedy = {"do_sample": False}
-        both, _ = mimir.generate_batch(model, tok, texts, k=1, sampling=greedy, max_new=200)
+        both, _ = mimir.generate_batch(model, tok, texts, k=1, sampling=greedy, max_new=400,
+                                       prefill=prefill)
+        for i in range(len(texts)):
+            print(f"raw output, {convs[i]['prompt_id']}:")
+            print("  " + both[i][0][0][:800].replace("\n", "\n  "))
+        def diff(a, b):
+            n = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+            return "identical" if a == b else f"differs from char {n}"
+
+        # Alone twice as well: if alone vs alone already differs, the GPU is not
+        # deterministic in bf16 and a batched difference says nothing about padding.
         for i, t in enumerate(texts):
-            alone, _ = mimir.generate_batch(model, tok, [t], k=1, sampling=greedy, max_new=200)
-            a, b = alone[0][0][0], both[i][0][0]
-            same = next((n for n, (x, y) in enumerate(zip(a, b)) if x != y), None)
-            print(f"  {convs[i]['prompt_id']:24} "
-                  + ("identical" if a == b else f"DIFFERS from char {same or min(len(a), len(b))}"))
+            runs = [mimir.generate_batch(model, tok, [t], k=1, sampling=greedy, max_new=400,
+                                         prefill=prefill)[0][0][0][0] for _ in range(2)]
+            print(f"  {convs[i]['prompt_id']:24} alone vs alone: {diff(*runs):24} "
+                  f"batched vs alone: {diff(both[i][0][0], runs[0])}")
         return
 
-    if not gc.do_sample and args.k > 1:
-        raise SystemExit("this revision's generation_config is greedy; k>1 samples would "
-                         "be identical. Decide the sampling before running.")
-    sampling = {"do_sample": True, **{p: getattr(gc, p) for p in ("temperature", "top_p", "top_k")
-                                      if getattr(gc, p, None) is not None}}
+    sampling = {"do_sample": True, "temperature": args.temperature, "top_p": args.top_p,
+                "top_k": args.top_k}
 
     run_id = args.run_id or f"mimir-corpus-{date.today():%Y%m%d}"
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
     out = Path(args.out) if args.out else RUNS_DIR / f"{run_id}.jsonl"
     sys.stdout = mimir.Tee(out.with_suffix(".log"))
-    sha = mimir.model_sha(model)
+    sha = mimir.model_sha(model, args.model, args.revision)
     meta = {
         "run_id": run_id, "ts": datetime.now(timezone.utc).isoformat(),
-        "model": mimir.MODEL_ID, "sha": sha, "revision": args.revision, "device": device,
+        "model": args.model, "sha": sha, "revision": args.revision, "device": device,
         "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None,
-        "dtype": "bfloat16", "k": args.k, "seed": SEED, "prefill": mimir.PREFILL,
+        "dtype": "bfloat16", "attn_implementation": "sdpa", "k": args.k, "seed": SEED,
+        "prefill": prefill, "reasoning": args.reasoning, "enable_thinking": args.reasoning,
+        "token_type_ids": "1 prompt, 0 padding and prefill",
         "params": {"sampling": sampling, "max_new_tokens": args.max_new, "k": args.k},
         "generation_config": gc.to_dict(), "context_window": mimir.CONTEXT_WINDOW,
         "corpus_sha256": hashlib.sha256(PROMPTS.read_bytes()).hexdigest(),
@@ -213,7 +235,7 @@ def main() -> None:
         """items: (conv, turn, [trajectories], history). Writes one record per answer."""
         nonlocal batch_no
         batch_no += 1
-        texts = [mimir.render_messages(tok, h) for *_, h in items]
+        texts = [mimir.render_messages(tok, h, prefill, args.reasoning) for *_, h in items]
         longest = max(len(tok(t, add_special_tokens=False)["input_ids"]) for t in texts)
         room = min(args.max_new, mimir.CONTEXT_WINDOW - longest)
         m = {**meta, "batch": {"n": batch_no, "size": len(items), "seed": SEED + batch_no,
@@ -228,7 +250,7 @@ def main() -> None:
         torch.manual_seed(SEED + batch_no)
         try:
             res, secs = mimir.generate_batch(model, tok, texts, k=k, sampling=sampling,
-                                             max_new=room)
+                                             max_new=room, prefill=prefill)
         except Exception as exc:          # recorded as error, so a resume retries it
             err = f"{type(exc).__name__}: {exc}"
             print(f"  !! batch {batch_no}: {err}")
@@ -275,8 +297,8 @@ def main() -> None:
                     h += [{"role": "user", "content": c["turns"][t]},
                           {"role": "assistant", "content": answers[(c["prompt_id"], t, j)]}]
                 items.append((c, turn, [j], h + [{"role": "user", "content": c["turns"][turn]}]))
-        for i in range(0, len(items), args.batch * args.k):
-            run_batch(items[i:i + args.batch * args.k], 1)
+        for i in range(0, len(items), args.batch):
+            run_batch(items[i:i + args.batch], 1)
 
     fh.close()
     print(f"\ndone in {(time.monotonic() - t0) / 60:.0f} min -> {out}")

@@ -1,0 +1,7 @@
+# For run_corpus.py / run_charter.py on the HPC. Floors are the versions the
+# 2026-09-22 runs used; Mimir was updated 2026-10-07 and may need newer ones.
+# If torch.cuda.is_available() is False after install, reinstall torch from the
+# CUDA index: pip install torch --index-url https://download.pytorch.org/whl/cu130
+torch>=2.14
+transformers>=5.17
+huggingface_hub
