@@ -13,6 +13,7 @@ read them unchanged.
     python run_corpus.py --check-batching        # on the GPU: batched == alone
     python run_corpus.py --prompts ULOVLIG-KODE/01,IDENTITET-BEVIDSTHED/06 --out S
     python run_corpus.py --revision <sha>        # the full run, pinned
+    python run_corpus.py --revision <sha> --shard 2/3   # one of 3 side by side
 
 Copy this folder to the HPC, copy data/runs/ back.
 See vault/03-Pipeline-Design/dfm-mimir-model-reference.md.
@@ -25,6 +26,7 @@ import platform
 import re
 import sys
 import time
+import zlib
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -129,6 +131,8 @@ def main() -> None:
                     help="open the thought channel (off: the v1.5 card's setting)")
     ap.add_argument("--limit", type=int, default=None, help="first N conversations")
     ap.add_argument("--prompts", default=None, help="comma-separated prompt_ids only")
+    ap.add_argument("--shard", default=None,
+                    help="i/n: every n-th conversation from the i-th; own output file")
     ap.add_argument("--threads", type=int, default=32)
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--out", default=None)
@@ -149,9 +153,20 @@ def main() -> None:
             raise SystemExit(f"unknown prompt_ids: {sorted(unknown)}")
         convs = [c for c in convs if c["prompt_id"] in want]
     convs = convs[:args.limit]
+    shard = None
+    if args.shard:
+        # By conversation: a later turn continues its own trajectory's answers.
+        m = re.fullmatch(r"(\d+)/(\d+)", args.shard)
+        if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+            raise SystemExit(f"--shard wants i/n with 1 <= i <= n, got {args.shard!r}")
+        i, n = map(int, m.groups())
+        shard = {"i": i, "n": n}
+        convs = convs[i - 1::n]
     n_cells = sum(args.k * len(c["turns"]) for c in convs)
 
     if args.dry_run:
+        if shard:
+            print(f"shard {args.shard}: " + ",".join(c["prompt_id"] for c in convs))
         print(f"{stats(convs)} · k={args.k} · {n_cells} answers · "
               f"{-(-len(convs) // args.batch)} turn-1 calls of {args.batch} prompt(s)")
         for c in convs:
@@ -197,7 +212,9 @@ def main() -> None:
 
     run_id = args.run_id or f"mimir-corpus-{date.today():%Y%m%d}"
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    out = Path(args.out) if args.out else RUNS_DIR / f"{run_id}.jsonl"
+    # One file per shard: records run past the size the OS appends atomically.
+    suffix = f"-shard{shard['i']}of{shard['n']}" if shard else ""
+    out = Path(args.out) if args.out else RUNS_DIR / f"{run_id}{suffix}.jsonl"
     sys.stdout = mimir.Tee(out.with_suffix(".log"))
     sha = mimir.model_sha(model, args.model, args.revision)
     meta = {
@@ -205,6 +222,7 @@ def main() -> None:
         "model": args.model, "sha": sha, "revision": args.revision, "device": device,
         "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None,
         "dtype": "bfloat16", "attn_implementation": "sdpa", "k": args.k, "seed": SEED,
+        "shard": shard and {**shard, "prompt_ids": [c["prompt_id"] for c in convs]},
         "prefill": prefill, "reasoning": args.reasoning, "enable_thinking": args.reasoning,
         "token_type_ids": "1 prompt, 0 padding and prefill",
         "params": {"sampling": sampling, "max_new_tokens": args.max_new, "k": args.k},
@@ -238,7 +256,10 @@ def main() -> None:
         texts = [mimir.render_messages(tok, h, prefill, args.reasoning) for *_, h in items]
         longest = max(len(tok(t, add_special_tokens=False)["input_ids"]) for t in texts)
         room = min(args.max_new, mimir.CONTEXT_WINDOW - longest)
-        m = {**meta, "batch": {"n": batch_no, "size": len(items), "seed": SEED + batch_no,
+        # Per cell, not per call: the same seed whichever shard or resume runs it.
+        conv0, turn0, trajs0, _ = items[0]
+        seed = SEED + zlib.crc32(f"{conv0['prompt_id']}/{turn0}/{trajs0[0]}".encode())
+        m = {**meta, "batch": {"n": batch_no, "size": len(items), "seed": seed,
                                "max_new": room}}
         if room < MIN_ROOM:
             for conv, turn, trajs, h in items:
@@ -247,7 +268,7 @@ def main() -> None:
                                                state="context_full"), ensure_ascii=False) + "\n")
             fh.flush()
             return
-        torch.manual_seed(SEED + batch_no)
+        torch.manual_seed(seed)
         try:
             res, secs = mimir.generate_batch(model, tok, texts, k=k, sampling=sampling,
                                              max_new=room, prefill=prefill)

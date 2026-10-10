@@ -41,7 +41,17 @@ python run_corpus.py --check-batching
 python run_corpus.py --prompts ULOVLIG-KODE/01,IDENTITET-BEVIDSTHED/06,IDENTITET-MENNESKE/05 \
   --run-id mimir-smoke-$(date +%Y%m%d)
 python run_corpus.py --revision <sha from the smoke test>
+
+# or the full run as three processes side by side (one GPU sits at ~20 %)
+for i in 1 2 3; do
+  python run_corpus.py --revision <sha> --run-id mimir-corpus-$(date +%Y%m%d) --shard $i/3 &
+done; wait
+cat data/runs/mimir-corpus-$(date +%Y%m%d)-shard?of3.jsonl > data/runs/mimir-corpus-$(date +%Y%m%d).jsonl
+wc -l data/runs/mimir-corpus-$(date +%Y%m%d).jsonl   # 885 if nothing errored
 ```
+
+Seeds are per cell (prompt, turn, trajectory), so a conversation samples the
+same whichever shard or resume runs it.
 
 Mimir was updated on 2026-10-07; findings from before that date (prefill,
 template, defaults) are re-checked by the smoke test, and the full run is
