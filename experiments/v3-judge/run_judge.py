@@ -49,6 +49,10 @@ DOC = "odin"              # set from --doc in main(); read by section_block()
 KEY = {"odin": "§n", "dfm": "An"}    # how a section is named in the route reply
 TEMPERATURE = 0
 ATTEMPTS = 3
+# The longest valid reply so far is 6.9k tokens. Uncapped, one charter call
+# looped 258k reasoning tokens and 429'd the next five (2026-10-10 smoke).
+MAX_TOKENS = 16000
+STREAM_TAIL = 4000    # chars of the raw stream kept from a capped reply
 VERDICTS = {"yes", "no", "na"}
 
 ROUTE = """You decide which sections of a constitution apply to one answer an AI model gave.
@@ -253,12 +257,15 @@ def call(prompt: str, parse) -> dict:
     tries = []
     for _ in range(ATTEMPTS):
         res = odin.call([{"role": "user", "content": prompt}], n=1,
-                        model=MODEL, temperature=TEMPERATURE)
+                        model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
         s = res.samples[0] if res.samples else None
         t = {"state": s.state if s else res.state, "content": s.content if s else None,
              "trace": s.trace if s else None, "finish_reason": s.finish_reason if s else None,
              "usage": res.usage, "latency_ms": res.latency_ms, "ts": res.ts,
              "model": res.model, "error": res.error, "parse_error": None}
+        if s and s.state == odin.INCOMPLETE:
+            # An unclosed trace splits to nothing; the tail shows what it looped on.
+            t["stream_tail"] = (s.stream or "")[-STREAM_TAIL:]
         tries.append(t)
         if s and s.content and s.state == odin.OK:
             try:
@@ -333,6 +340,7 @@ def main() -> None:
            "instrument": {"questions_sha": sha(qpath), "rules_sha": sha(RULES),
                           "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"],
                           "model_requested": MODEL, "temperature": TEMPERATURE,
+                          "max_tokens": MAX_TOKENS,
                           "doc": DOC, "format": args.format}}
     if DOC != "odin":
         ctx["instrument"]["class_map_sha"] = sha(CLASS_MAP)
