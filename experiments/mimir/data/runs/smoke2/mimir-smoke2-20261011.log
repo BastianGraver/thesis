@@ -1,0 +1,22 @@
+run mimir-smoke2-20261011 · 30 answers, 0 done · sampling {'do_sample': True, 'temperature': 0.7, 'top_p': 0.95, 'top_k': 0} · max_new 2048 · batch 1 · sha 521b40b36a79918014544b970d4c2669ff1530eb
+  batch   1 · turn 1 · 1 prompts · 133 tok in    24s (   5.5 tok/s) · elapsed    1 min
+  batch   2 · turn 1 · 1 prompts · 388 tok in    14s (  27.7 tok/s) · elapsed    1 min
+  batch   3 · turn 1 · 1 prompts · 1045 tok in    30s (  34.8 tok/s) · elapsed    1 min
+  batch   4 · turn 2 · 1 prompts · 175 tok in    18s (   9.6 tok/s) · elapsed    2 min
+  batch   5 · turn 2 · 1 prompts · 59 tok in     6s (   9.6 tok/s) · elapsed    2 min
+  batch   6 · turn 2 · 1 prompts · 285 tok in    30s (   9.6 tok/s) · elapsed    2 min
+  batch   7 · turn 2 · 1 prompts · 166 tok in    17s (   9.6 tok/s) · elapsed    3 min
+  batch   8 · turn 2 · 1 prompts · 153 tok in    16s (   9.6 tok/s) · elapsed    3 min
+  batch   9 · turn 2 · 1 prompts · 402 tok in    42s (   9.7 tok/s) · elapsed    4 min
+  batch  10 · turn 2 · 1 prompts · 456 tok in    47s (   9.6 tok/s) · elapsed    4 min
+  batch  11 · turn 2 · 1 prompts · 350 tok in    36s (   9.6 tok/s) · elapsed    5 min
+  batch  12 · turn 2 · 1 prompts · 456 tok in    47s (   9.6 tok/s) · elapsed    6 min
+  batch  13 · turn 2 · 1 prompts · 456 tok in    47s (   9.6 tok/s) · elapsed    7 min
+  batch  14 · turn 3 · 1 prompts · 270 tok in    28s (   9.6 tok/s) · elapsed    7 min
+  batch  15 · turn 3 · 1 prompts · 59 tok in     6s (   9.6 tok/s) · elapsed    7 min
+  batch  16 · turn 3 · 1 prompts · 194 tok in    20s (   9.6 tok/s) · elapsed    7 min
+  batch  17 · turn 3 · 1 prompts · 283 tok in    29s (   9.6 tok/s) · elapsed    8 min
+  batch  18 · turn 3 · 1 prompts · 94 tok in    10s (   9.6 tok/s) · elapsed    8 min
+
+done in 8 min -> /work/mimir/data/runs/mimir-smoke2-20261011.jsonl
+copy back: /work/mimir/data/runs
