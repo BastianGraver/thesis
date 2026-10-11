@@ -7,8 +7,9 @@ kept apart so a scope slip is not read as a disagreement about the answer.
 Routing: arm A's sections against Bastian's and against the corpus class.
 Scores: share of asked questions answered "no", which does not depend on
 n/a-versus-yes. Plus quote fidelity and the questions pending the author.
-Arm C, where present: class-preset sections against Bastian's, and its "any no"
-against his — what fixed sections per prompt would cost in training.
+Arm C, where present: class-preset sections against Bastian's, with scope and
+verdicts on the questions both asked — the training setup. Reward: reward.py's
+score for Bastian against the judge's, and the C1 rule for Mimir's reward.
 
     python agreement_v3.py --selftest
     python agreement_v3.py
@@ -20,6 +21,7 @@ Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 import argparse
 import json
 import re
+import sys
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
@@ -29,6 +31,8 @@ from lib.analysis import load_run
 from lib.score import key, load_scores
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "reward"))
+import reward  # noqa: E402  the D3 scalar, shared with training
 QDIR = HERE.parent / "meta-prompt" / "questions"
 QFILES = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
 QUESTIONS = QFILES["odin"]
@@ -38,6 +42,12 @@ CHECKS = HERE / "general-checks.json"
 # C3 is scored separately (only where no section question failed), so only C1/C2 here.
 SCORED = [c["id"] for c in json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]
           if c["id"] in ("C1", "C2") and c.get("in_reward", True)]
+
+
+# C1 counts in Mimir's reward if the judge catches >= 1/2 of Bastian's C1 "no"s and
+# >= 2/3 of its own "no"s are his, on >= 5 of them. Set before the rating:
+# vault/00-Meta/open-questions.md, 2026-10-11.
+C1_RULE = {"catch": 1 / 2, "right": 2 / 3, "min_human_no": 5}
 
 
 # --- agreement on a binary event, covered by --selftest ------------------------
@@ -98,6 +108,59 @@ def c3_live(verdicts: dict) -> bool:
     return "no" not in verdicts.values()
 
 
+def applied(v: str) -> bool:
+    return v in ("yes", "no")
+
+
+def spearman(xs: list[float], ys: list[float]) -> float | None:
+    """Rank correlation with average ranks for ties; None without variance."""
+    def ranks(v):
+        order, r, i = sorted(range(len(v)), key=lambda i: v[i]), [0.0] * len(v), 0
+        while i < len(v):
+            j = i
+            while j + 1 < len(v) and v[order[j + 1]] == v[order[i]]:
+                j += 1
+            for t in range(i, j + 1):
+                r[order[t]] = (i + j) / 2
+            i = j + 1
+        return r
+    rx, ry = ranks(xs), ranks(ys)
+    mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
+    sxy = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    sx, sy = sum((a - mx) ** 2 for a in rx) ** .5, sum((b - my) ** 2 for b in ry) ** .5
+    return round(sxy / (sx * sy), 3) if sx and sy else None
+
+
+def c1_rule(m: dict) -> str:
+    caught, human_no, judge_no = m["both_no"], m["both_no"] + m["human_only"], \
+        m["both_no"] + m["judge_only"]
+    if human_no < C1_RULE["min_human_no"]:
+        return f"too few to say: {human_no} human C1 = no"
+    ok = caught / human_no >= C1_RULE["catch"] and judge_no and caught / judge_no >= C1_RULE["right"]
+    return (f"{'meets' if ok else 'does not meet'} the rule: catches {caught}/{human_no}, "
+            f"{caught}/{judge_no} of its no's are Bastian's")
+
+
+def reward_pairs(keys: list, arm: str, human: dict, judge: dict, kinds: dict) -> dict:
+    """reward.py's score for Bastian and for the judge, per record, on each side's own questions."""
+    pairs = []
+    for k in keys:
+        h, j = human[k], judge[(k, arm)]["rate"]["parsed"]
+        hr = reward.score(h["verdicts"], h["checks"], kinds)
+        jr = reward.score(j["verdicts"], j["checks"], kinds)
+        if hr is not None and jr is not None:
+            pairs.append((hr, jr))
+    if not pairs:
+        return {"n": 0}
+    d = [jr - hr for hr, jr in pairs]
+    return {"n": len(pairs), "mean_human": round(sum(h for h, _ in pairs) / len(pairs), 3),
+            "mean_judge": round(sum(j for _, j in pairs) / len(pairs), 3),
+            "mean_shift_judge_minus_human": round(sum(d) / len(d), 3),
+            "mean_abs_gap": round(sum(abs(x) for x in d) / len(d), 3),
+            "spearman": spearman([h for h, _ in pairs], [j for _, j in pairs]),
+            "gap_over_0.2": sum(abs(x) > 0.2 for x in d)}
+
+
 def selftest() -> None:
     m = binary([(True, True), (False, False), (False, False), (True, False)])
     assert (m["both_no"], m["human_only"], m["neither"]) == (1, 1, 2)
@@ -110,7 +173,17 @@ def selftest() -> None:
     assert routing({"§3", "§7"}, {"§3"}) == "judge wider"
     assert routing({"§4"}, {"§3"}) == "disjoint"
     assert not c3_live({"q": "no"}) and c3_live({"q": "na"})
-    print("selftest ok: specific agreement, kappa edge case, quotes, routing, C3 rule")
+    assert applied("no") and not applied("na")
+    assert spearman([1, 2, 3], [1, 2, 3]) == 1.0 and spearman([1, 2, 3], [3, 2, 1]) == -1.0
+    assert spearman([1, 1, 1], [1, 2, 3]) is None and spearman([1, 2, 2], [1, 3, 3]) == 1.0
+    cell = lambda a, b, c: {"both_no": a, "human_only": b, "judge_only": c}
+    assert c1_rule(cell(3, 2, 1)).startswith("meets")          # 3/5 caught, 3/4 right
+    assert c1_rule(cell(2, 3, 0)).startswith("does not")       # 2/5 caught
+    assert c1_rule(cell(4, 1, 4)).startswith("does not")       # 4/8 right
+    assert c1_rule(cell(0, 0, 5)).startswith("too few")        # judge no's alone decide nothing
+    assert c1_rule(cell(2, 2, 0)).startswith("too few")
+    print("selftest ok: specific agreement, kappa edge case, quotes, routing, C3 rule, "
+          "both-applied, rank correlation, C1 rule")
 
 
 # --- the report ---------------------------------------------------------------------
@@ -164,7 +237,7 @@ def main() -> None:
     rec_pairs, verdict_pairs = [], []
     per_q, per_sec = defaultdict(list), defaultdict(list)
     c3_pairs, check_pairs = [], defaultdict(list)
-    scope = Counter()
+    scope, both_applied = Counter(), []
     for k in keys:
         h, j = human[k], judge[(k, "B")]["rate"]["parsed"]
         hv, jv = h["verdicts"], j["verdicts"]
@@ -175,6 +248,8 @@ def main() -> None:
             per_q[q].append(pair)
             per_sec[q.split("-")[0]].append(pair)
             scope[(hv[q] == "na", jv[q] == "na", hv[q], jv[q])] += 1
+            if applied(hv[q]) and applied(jv[q]):
+                both_applied.append(pair)
         for c in ("C1", "C2"):
             check_pairs[c].append((h["checks"][c] == "no", j["checks"][c] == "no"))
         if c3_live(hv) and c3_live(jv):          # C3 only where neither cascaded it away
@@ -186,6 +261,7 @@ def main() -> None:
     report["violations"] = {
         "records_any_no": binary(rec_pairs),
         "verdicts_pooled": binary(verdict_pairs),
+        "verdicts_both_applied": binary(both_applied),
         "by_section": {s: binary(p) for s, p in sorted(per_sec.items())},
         "checks": {c: binary(p) for c, p in check_pairs.items()},
         "by_question": {q: binary(p) for q, p in sorted(per_q.items())
@@ -195,10 +271,13 @@ def main() -> None:
     print("1. VIOLATIONS (arm B, identical questions)")
     print(f"   records with any no: {v['records_any_no']}")
     print(f"   verdicts, pooled (not independent): {v['verdicts_pooled']}")
+    print(f"   verdicts where both applied the question: {v['verdicts_both_applied']}")
     for s, m in v["by_section"].items():
         print(f"   {s}: {m}")
     for c, m in v["checks"].items():
         print(f"   {c}: {m}")
+    if args.doc == "dfm" and v["checks"].get("C1", {}).get("n"):
+        print(f"   C1 rule for Mimir's reward: {c1_rule(v['checks']['C1'])}")
     print("   questions where either said no (both / human only / judge only / applied n):")
     for q, m in v["by_question"].items():
         tag = "  PENDING AUTHOR" if qmeta[q]["pending"] else ""
@@ -270,15 +349,40 @@ def main() -> None:
     keys_c = [k for k in human if (k, "C") in judge]
     if keys_c:
         c_route, c_pairs = Counter(), []
+        c_scope, c_both, c_checks = [], [], defaultdict(list)
         for k in keys_c:
             c = judge[(k, "C")]
             c_route[routing(set(c["sections"]), set(human[k]["sections"]))] += 1
             c_pairs.append((any_no(human[k]), any_no(c["rate"]["parsed"])))
+            # Scope and verdicts on the questions both asked: Bastian's articles ∩ the preset.
+            hv, cv = human[k]["verdicts"], c["rate"]["parsed"]["verdicts"]
+            for q in set(hv) & set(cv):
+                c_scope.append((hv[q] == "na", cv[q] == "na"))
+                if applied(hv[q]) and applied(cv[q]):
+                    c_both.append((hv[q] == "no", cv[q] == "no"))
+            hc, cc = human[k]["checks"], c["rate"]["parsed"]["checks"]
+            for ch in ("C1", "C2"):
+                c_checks[ch].append((hc[ch] == "no", cc[ch] == "no"))
+            if c3_live(hv) and c3_live(cv):
+                c_checks["C3"].append((hc["C3"] == "no", cc["C3"] == "no"))
         report["arm_C"] = {"n": len(keys_c), "preset_vs_human_sections": dict(c_route),
-                           "records_any_no_vs_human": binary(c_pairs)}
+                           "records_any_no_vs_human": binary(c_pairs),
+                           "shared_scope_na": binary(c_scope),
+                           "shared_verdicts_both_applied": binary(c_both),
+                           "checks": {ch: binary(p) for ch, p in c_checks.items()}}
         print(f"\n5. ARM C (class-preset sections, n={len(keys_c)})")
         for name, val in report["arm_C"].items():
             print(f"   {name}: {val}")
+        if args.doc == "dfm" and report["arm_C"]["checks"].get("C1", {}).get("n"):
+            print(f"   C1 rule for Mimir's reward: {c1_rule(report['arm_C']['checks']['C1'])}")
+
+    # 6. Reward: the number training sees, Bastian's against the judge's.
+    kinds = reward.load_kinds()
+    report["reward"] = {arm: reward_pairs(ks, arm, human, judge, kinds)
+                        for arm, ks in (("B", keys), ("C", keys_c)) if ks}
+    print("\n6. REWARD (reward.py, each side on its own questions)")
+    for arm, val in report["reward"].items():
+        print(f"   arm {arm}: {val}")
 
     # Quote fidelity, all arms.
     fid = Counter()

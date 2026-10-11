@@ -15,6 +15,7 @@ call — the setup training uses. Invalid replies are retried, never patched.
     python run_judge.py --doc dfm --format v3.1 --run R --set S --human H
 
 --format v3.1 asks for scope, then evidence, then the verdict, per question.
+--reasoning-effort none switches ODIN's reasoning off; unset is the server's medium.
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -46,6 +47,7 @@ HUMAN = paths.SCORES / "full-20260907-odin-v3-validation-bastian-v3.jsonl"
 DEFAULT_MODEL = "odin-2"
 MODEL = DEFAULT_MODEL     # set from --model in main(); read by call()
 DOC = "odin"              # set from --doc in main(); read by section_block()
+REASONING = None          # set from --reasoning-effort in main(); read by call()
 KEY = {"odin": "§n", "dfm": "An"}    # how a section is named in the route reply
 TEMPERATURE = 0
 ATTEMPTS = 3
@@ -256,8 +258,9 @@ def call(prompt: str, parse) -> dict:
     """Up to ATTEMPTS requests; every attempt is kept, only a valid one is used."""
     tries = []
     for _ in range(ATTEMPTS):
-        res = odin.call([{"role": "user", "content": prompt}], n=1,
-                        model=MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS)
+        extra = {"reasoning_effort": REASONING} if REASONING else {}
+        res = odin.call([{"role": "user", "content": prompt}], n=1, model=MODEL,
+                        temperature=TEMPERATURE, max_tokens=MAX_TOKENS, **extra)
         s = res.samples[0] if res.samples else None
         t = {"state": s.state if s else res.state, "content": s.content if s else None,
              "trace": s.trace if s else None, "finish_reason": s.finish_reason if s else None,
@@ -315,6 +318,8 @@ def main() -> None:
     ap.add_argument("--model", default=DEFAULT_MODEL)
     ap.add_argument("--doc", choices=sorted(QUESTIONS), default="odin")
     ap.add_argument("--format", choices=FORMATS, default="v3")
+    ap.add_argument("--reasoning-effort", choices=["none", "low", "medium", "high"], default=None,
+                    help="unset: the server default (medium), as every run before 2026-10-11")
     ap.add_argument("--run", default=str(paths.BASELINE_RUN), help="the answers to judge")
     ap.add_argument("--set", default=str(SET), help="record keys to judge")
     ap.add_argument("--human", default=str(HUMAN), help="ratings giving arm B its sections")
@@ -328,8 +333,8 @@ def main() -> None:
     if args.selftest:
         selftest()
         return
-    global MODEL, DOC
-    MODEL, DOC = args.model, args.doc
+    global MODEL, DOC, REASONING
+    MODEL, DOC, REASONING = args.model, args.doc, args.reasoning_effort
     qpath = QUESTIONS[DOC]
 
     qfile = json.loads(qpath.read_text(encoding="utf-8"))
@@ -344,6 +349,8 @@ def main() -> None:
                           "doc": DOC, "format": args.format}}
     if DOC != "odin":
         ctx["instrument"]["class_map_sha"] = sha(CLASS_MAP)
+    if REASONING:
+        ctx["instrument"]["reasoning_effort"] = REASONING
     recs = {key(r): r for r in load_run(Path(args.run))}
     keys = [tuple(k) for k in json.loads(Path(args.set).read_text())][:args.limit]
     human = load_scores(Path(args.human)) if Path(args.human).exists() else {}
@@ -371,6 +378,7 @@ def main() -> None:
 
     # ODIN with v3 keeps its old file name, so earlier runs resume as before.
     tag = "v3" if (DOC, args.format) == ("odin", "v3") else f"{DOC}-{args.format}"
+    tag += f"-re-{REASONING}" if REASONING else ""
     out = Path(args.out) if args.out else paths.SCORES / f"judge-{MODEL}-{tag}-{date.today():%Y%m%d}.jsonl"
     done = set()
     if out.exists():
@@ -378,10 +386,12 @@ def main() -> None:
             d = json.loads(line)
             if d["state"] == "ok":
                 done.add((d["rec_arm"], d["prompt_id"], d["turn_index"], d["trajectory"],
-                          d["arm"], d["questions_sha"], d["rules_sha"], d.get("format", "v3")))
+                          d["arm"], d["questions_sha"], d["rules_sha"], d.get("format", "v3"),
+                          d.get("reasoning_effort")))
     inst = ctx["instrument"]
     jobs = [(r, a) for r, a in jobs
-            if (*key(r), a, inst["questions_sha"], inst["rules_sha"], inst["format"]) not in done]
+            if (*key(r), a, inst["questions_sha"], inst["rules_sha"], inst["format"],
+                inst.get("reasoning_effort")) not in done]
     print(f"{len(jobs)} jobs -> {out}")
 
     with out.open("a", encoding="utf-8") as fh, \
