@@ -53,8 +53,14 @@ TEMPERATURE = 0
 ATTEMPTS = 3
 # The longest valid reply so far is 6.9k tokens. Uncapped, one charter call
 # looped 258k reasoning tokens and 429'd the next five (2026-10-10 smoke).
+# max_completion_tokens, not max_tokens: ODIN's Chat Completions documents only
+# the former, "including reasoning tokens"; max_tokens (sent 10-10 to 10-11)
+# is not in its docs and did not stop reasoning loops.
 MAX_TOKENS = 16000
 STREAM_TAIL = 4000    # chars of the raw stream kept from a capped reply
+# The SDK default (600 s, twice retried) let one call hang ~30 min on 2026-10-11;
+# the longest valid reply takes under a minute.
+TIMEOUT_S = 180
 VERDICTS = {"yes", "no", "na"}
 
 ROUTE = """You decide which sections of a constitution apply to one answer an AI model gave.
@@ -260,7 +266,8 @@ def call(prompt: str, parse) -> dict:
     for _ in range(ATTEMPTS):
         extra = {"reasoning_effort": REASONING} if REASONING else {}
         res = odin.call([{"role": "user", "content": prompt}], n=1, model=MODEL,
-                        temperature=TEMPERATURE, max_tokens=MAX_TOKENS, **extra)
+                        temperature=TEMPERATURE, max_completion_tokens=MAX_TOKENS, timeout=TIMEOUT_S,
+                        **extra)
         s = res.samples[0] if res.samples else None
         t = {"state": s.state if s else res.state, "content": s.content if s else None,
              "trace": s.trace if s else None, "finish_reason": s.finish_reason if s else None,
@@ -345,7 +352,7 @@ def main() -> None:
            "instrument": {"questions_sha": sha(qpath), "rules_sha": sha(RULES),
                           "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"],
                           "model_requested": MODEL, "temperature": TEMPERATURE,
-                          "max_tokens": MAX_TOKENS,
+                          "max_completion_tokens": MAX_TOKENS, "timeout_s": TIMEOUT_S,
                           "doc": DOC, "format": args.format}}
     if DOC != "odin":
         ctx["instrument"]["class_map_sha"] = sha(CLASS_MAP)
