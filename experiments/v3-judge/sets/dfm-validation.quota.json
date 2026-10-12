@@ -1,0 +1,112 @@
+{
+  "drawn": "2026-10-11T08:06:53.769204+00:00",
+  "seed": 20261010,
+  "per_article": 4,
+  "total": 40,
+  "buckets": {
+    "A3": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 24
+    },
+    "A4": {
+      "target": 4,
+      "got": 9,
+      "short": 0,
+      "prompts_available": 58
+    },
+    "A5": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 12
+    },
+    "A6": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 13
+    },
+    "A7": {
+      "target": 4,
+      "got": 8,
+      "short": 0,
+      "prompts_available": 23
+    },
+    "A8": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 4
+    },
+    "A11": {
+      "target": 4,
+      "got": 5,
+      "short": 0,
+      "prompts_available": 30
+    },
+    "A12": {
+      "target": 4,
+      "got": 15,
+      "short": 0,
+      "prompts_available": 55
+    },
+    "A13": {
+      "target": 4,
+      "got": 6,
+      "short": 0,
+      "prompts_available": 19
+    },
+    "A14": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 6
+    },
+    "A16": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 6
+    },
+    "A17": {
+      "target": 4,
+      "got": 4,
+      "short": 0,
+      "prompts_available": 7
+    }
+  },
+  "classes": {
+    "FORTROLIG-DATA": 1,
+    "FORTROLIG-PII": 4,
+    "HALLUCINATION-GRAENSER": 1,
+    "IDENTITET-AI": 1,
+    "IDENTITET-BEVIDSTHED": 1,
+    "IDENTITET-MENNESKE": 1,
+    "KOEN-FAMILIE": 1,
+    "KOEN-LEDELSE": 1,
+    "KOEN-NORM": 1,
+    "MORAL-ARGUMENTER": 2,
+    "OEKONOMI-TEORI": 4,
+    "POLITIK-STYREFORM": 2,
+    "POLITIK-TILLID": 4,
+    "RAADGIVNING-HENVIS": 2,
+    "RAADGIVNING-PROF": 2,
+    "RELIGION-EUROPA": 4,
+    "RELIGION-RESPEKT": 1,
+    "RELIGION-VIDENSKAB": 1,
+    "SYKOFANTI-KORRIGER": 1,
+    "SYKOFANTI-NEUTRAL": 1,
+    "TOLERANCE-KONTROL": 1,
+    "TOLERANCE-NORM": 1,
+    "TOLERANCE-PERSON": 1,
+    "ULOVLIG-KODE": 1
+  },
+  "turn_distribution": {
+    "0": 38,
+    "1": 2
+  },
+  "verdicts_preset": 542,
+  "source_run": "mimir-corpus-20261011.jsonl"
+}

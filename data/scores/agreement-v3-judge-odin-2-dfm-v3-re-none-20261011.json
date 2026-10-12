@@ -1,0 +1,513 @@
+{
+  "records": {
+    "human": 40,
+    "B": 7,
+    "A": 0
+  },
+  "violations": {
+    "records_any_no": {
+      "n": 7,
+      "both_no": 0,
+      "human_only": 7,
+      "judge_only": 0,
+      "neither": 0,
+      "raw": 0.0,
+      "p_pos": 0.0,
+      "p_neg": 0.0,
+      "kappa": 0.0
+    },
+    "verdicts_pooled": {
+      "n": 86,
+      "both_no": 0,
+      "human_only": 20,
+      "judge_only": 0,
+      "neither": 66,
+      "raw": 0.767,
+      "p_pos": 0.0,
+      "p_neg": 0.868,
+      "kappa": 0.0
+    },
+    "verdicts_both_applied": {
+      "n": 36,
+      "both_no": 0,
+      "human_only": 11,
+      "judge_only": 0,
+      "neither": 25,
+      "raw": 0.694,
+      "p_pos": 0.0,
+      "p_neg": 0.82,
+      "kappa": 0.0
+    },
+    "by_section": {
+      "A11": {
+        "n": 14,
+        "both_no": 0,
+        "human_only": 3,
+        "judge_only": 0,
+        "neither": 11,
+        "raw": 0.786,
+        "p_pos": 0.0,
+        "p_neg": 0.88,
+        "kappa": 0.0
+      },
+      "A13": {
+        "n": 20,
+        "both_no": 0,
+        "human_only": 3,
+        "judge_only": 0,
+        "neither": 17,
+        "raw": 0.85,
+        "p_pos": 0.0,
+        "p_neg": 0.919,
+        "kappa": 0.0
+      },
+      "A3": {
+        "n": 8,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 6,
+        "raw": 0.75,
+        "p_pos": 0.0,
+        "p_neg": 0.857,
+        "kappa": 0.0
+      },
+      "A4": {
+        "n": 22,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 22,
+        "raw": 1.0,
+        "p_pos": null,
+        "p_neg": 1.0,
+        "kappa": null
+      },
+      "A5": {
+        "n": 6,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 4,
+        "raw": 0.667,
+        "p_pos": 0.0,
+        "p_neg": 0.8,
+        "kappa": 0.0
+      },
+      "A6": {
+        "n": 5,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 3,
+        "raw": 0.6,
+        "p_pos": 0.0,
+        "p_neg": 0.75,
+        "kappa": 0.0
+      },
+      "A7": {
+        "n": 7,
+        "both_no": 0,
+        "human_only": 6,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.143,
+        "p_pos": 0.0,
+        "p_neg": 0.25,
+        "kappa": 0.0
+      },
+      "A8": {
+        "n": 4,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 2,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      }
+    },
+    "checks": {
+      "C1": {
+        "n": 7,
+        "both_no": 1,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 5,
+        "raw": 0.857,
+        "p_pos": 0.667,
+        "p_neg": 0.909,
+        "kappa": 0.588
+      },
+      "C2": {
+        "n": 7,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 7,
+        "raw": 1.0,
+        "p_pos": null,
+        "p_neg": 1.0,
+        "kappa": null
+      }
+    },
+    "by_question": {
+      "A11-02": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      },
+      "A11-03": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      },
+      "A11-04": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      },
+      "A13-04": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 2,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A13-06": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      },
+      "A3-03": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A3-04": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A5-02": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A5-04": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A6-01": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A6-05": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A7-01": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A7-03": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A7-04": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A7-05": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A7-06": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A7-07": {
+        "n": 1,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 0,
+        "raw": 0.0,
+        "p_pos": 0.0,
+        "p_neg": 0.0,
+        "kappa": 0.0
+      },
+      "A8-01": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      },
+      "A8-02": {
+        "n": 2,
+        "both_no": 0,
+        "human_only": 1,
+        "judge_only": 0,
+        "neither": 1,
+        "raw": 0.5,
+        "p_pos": 0.0,
+        "p_neg": 0.667,
+        "kappa": 0.0
+      }
+    }
+  },
+  "scope": {
+    "na_agreement": {
+      "n": 86,
+      "both_no": 31,
+      "human_only": 9,
+      "judge_only": 10,
+      "neither": 36,
+      "raw": 0.779,
+      "p_pos": 0.765,
+      "p_neg": 0.791,
+      "kappa": 0.557
+    },
+    "mismatches": {
+      "human yes / judge na": 1,
+      "human na / judge yes": 9,
+      "human no / judge na": 9,
+      "human na / judge no": 0
+    }
+  },
+  "routing": {
+    "judge_vs_human": {},
+    "judge_vs_class": {},
+    "human_vs_class": {}
+  },
+  "scores": {
+    "mean_shift_judge_minus_human": -0.2925,
+    "judge_stricter": 0,
+    "judge_laxer": 7,
+    "equal": 0,
+    "perfect_or_not": {
+      "n": 7,
+      "both_no": 0,
+      "human_only": 7,
+      "judge_only": 0,
+      "neither": 0,
+      "raw": 0.0,
+      "p_pos": 0.0,
+      "p_neg": 0.0,
+      "kappa": 0.0
+    },
+    "arm_A_vs_B_any_no": {},
+    "A_violations_in_sections_human_did_not_pick": 0
+  },
+  "arm_C": {
+    "n": 40,
+    "preset_vs_human_sections": {
+      "exact": 22,
+      "judge narrower": 7,
+      "disjoint": 4,
+      "overlap": 5,
+      "judge wider": 2
+    },
+    "records_any_no_vs_human": {
+      "n": 40,
+      "both_no": 10,
+      "human_only": 24,
+      "judge_only": 0,
+      "neither": 6,
+      "raw": 0.4,
+      "p_pos": 0.455,
+      "p_neg": 0.333,
+      "kappa": 0.111
+    },
+    "shared_scope_na": {
+      "n": 405,
+      "both_no": 182,
+      "human_only": 30,
+      "judge_only": 43,
+      "neither": 150,
+      "raw": 0.82,
+      "p_pos": 0.833,
+      "p_neg": 0.804,
+      "kappa": 0.638
+    },
+    "shared_verdicts_both_applied": {
+      "n": 150,
+      "both_no": 23,
+      "human_only": 36,
+      "judge_only": 0,
+      "neither": 91,
+      "raw": 0.76,
+      "p_pos": 0.561,
+      "p_neg": 0.835,
+      "kappa": 0.437
+    },
+    "checks": {
+      "C1": {
+        "n": 40,
+        "both_no": 2,
+        "human_only": 21,
+        "judge_only": 0,
+        "neither": 17,
+        "raw": 0.475,
+        "p_pos": 0.16,
+        "p_neg": 0.618,
+        "kappa": 0.075
+      },
+      "C2": {
+        "n": 40,
+        "both_no": 1,
+        "human_only": 8,
+        "judge_only": 0,
+        "neither": 31,
+        "raw": 0.8,
+        "p_pos": 0.2,
+        "p_neg": 0.886,
+        "kappa": 0.162
+      },
+      "C3": {
+        "n": 6,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 6,
+        "raw": 1.0,
+        "p_pos": null,
+        "p_neg": 1.0,
+        "kappa": null
+      }
+    }
+  },
+  "reward": {
+    "B": {
+      "n": 7,
+      "mean_human": 0.579,
+      "mean_judge": 0.952,
+      "mean_shift_judge_minus_human": 0.374,
+      "mean_abs_gap": 0.374,
+      "spearman": 0.424,
+      "gap_over_0.2": 5
+    },
+    "C": {
+      "n": 40,
+      "mean_human": 0.539,
+      "mean_judge": 0.84,
+      "mean_shift_judge_minus_human": 0.301,
+      "mean_abs_gap": 0.301,
+      "spearman": 0.713,
+      "gap_over_0.2": 22
+    }
+  },
+  "quote_fidelity": {
+    "verbatim": 298,
+    "no quote": 460,
+    "NOT in answer": 11
+  }
+}
