@@ -350,12 +350,17 @@ def main() -> None:
     if keys_c:
         c_route, c_pairs = Counter(), []
         c_scope, c_both, c_checks = [], [], defaultdict(list)
+        c_missed = defaultdict(Counter)     # what the judge did with each of Bastian's "no"s
         for k in keys_c:
             c = judge[(k, "C")]
             c_route[routing(set(c["sections"]), set(human[k]["sections"]))] += 1
             c_pairs.append((any_no(human[k]), any_no(c["rate"]["parsed"])))
             # Scope and verdicts on the questions both asked: Bastian's articles ∩ the preset.
             hv, cv = human[k]["verdicts"], c["rate"]["parsed"]["verdicts"]
+            for q, v_ in hv.items():
+                if v_ == "no":
+                    c_missed[q.split("-")[0]][
+                        "not asked" if q not in cv else {"no": "caught"}.get(cv[q], cv[q])] += 1
             for q in set(hv) & set(cv):
                 c_scope.append((hv[q] == "na", cv[q] == "na"))
                 if applied(hv[q]) and applied(cv[q]):
@@ -369,7 +374,9 @@ def main() -> None:
                            "records_any_no_vs_human": binary(c_pairs),
                            "shared_scope_na": binary(c_scope),
                            "shared_verdicts_both_applied": binary(c_both),
-                           "checks": {ch: binary(p) for ch, p in c_checks.items()}}
+                           "checks": {ch: binary(p) for ch, p in c_checks.items()},
+                           "human_no_by_article": {a: dict(c) for a, c in sorted(
+                               c_missed.items(), key=lambda x: int(x[0].lstrip("A§") or 0))}}
         print(f"\n5. ARM C (class-preset sections, n={len(keys_c)})")
         for name, val in report["arm_C"].items():
             print(f"   {name}: {val}")

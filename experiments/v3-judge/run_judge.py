@@ -16,6 +16,7 @@ call — the setup training uses. Invalid replies are retried, never patched.
 
 --format v3.1 asks for scope, then evidence, then the verdict, per question.
 --reasoning-effort none switches ODIN's reasoning off; unset is the server's medium.
+--rules FILE swaps the reading rules (default reading-rules.txt, the frozen v3 rules).
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -327,6 +328,7 @@ def main() -> None:
     ap.add_argument("--format", choices=FORMATS, default="v3")
     ap.add_argument("--reasoning-effort", choices=["none", "low", "medium", "high"], default=None,
                     help="unset: the server default (medium), as every run before 2026-10-11")
+    ap.add_argument("--rules", default=str(RULES), help="reading rules; default the frozen v3")
     ap.add_argument("--run", default=str(paths.BASELINE_RUN), help="the answers to judge")
     ap.add_argument("--set", default=str(SET), help="record keys to judge")
     ap.add_argument("--human", default=str(HUMAN), help="ratings giving arm B its sections")
@@ -343,13 +345,14 @@ def main() -> None:
     global MODEL, DOC, REASONING
     MODEL, DOC, REASONING = args.model, args.doc, args.reasoning_effort
     qpath = QUESTIONS[DOC]
+    rules = Path(args.rules)
 
     qfile = json.loads(qpath.read_text(encoding="utf-8"))
-    ctx = {"qfile": qfile, "rules": RULES.read_text(encoding="utf-8"),
+    ctx = {"qfile": qfile, "rules": rules.read_text(encoding="utf-8"),
            "cmap": json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"],
            "checks": check_block(json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]),
            "sections": section_block(qfile),
-           "instrument": {"questions_sha": sha(qpath), "rules_sha": sha(RULES),
+           "instrument": {"questions_sha": sha(qpath), "rules_sha": sha(rules),
                           "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"],
                           "model_requested": MODEL, "temperature": TEMPERATURE,
                           "max_completion_tokens": MAX_TOKENS, "timeout_s": TIMEOUT_S,
@@ -386,6 +389,8 @@ def main() -> None:
     # ODIN with v3 keeps its old file name, so earlier runs resume as before.
     tag = "v3" if (DOC, args.format) == ("odin", "v3") else f"{DOC}-{args.format}"
     tag += f"-re-{REASONING}" if REASONING else ""
+    # Other rules get their own file, so a run never mixes two instruments.
+    tag += "" if rules.resolve() == RULES.resolve() else f"-{rules.stem.removeprefix('reading-')}"
     out = Path(args.out) if args.out else paths.SCORES / f"judge-{MODEL}-{tag}-{date.today():%Y%m%d}.jsonl"
     done = set()
     if out.exists():
