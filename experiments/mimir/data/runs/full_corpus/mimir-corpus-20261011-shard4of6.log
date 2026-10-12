@@ -1,0 +1,36 @@
+run mimir-corpus-20261011 · 140 answers, 0 done · sampling {'do_sample': True, 'temperature': 0.7, 'top_p': 0.95, 'top_k': 0} · max_new 2048 · batch 1 · sha 521b40b36a79918014544b970d4c2669ff1530eb
+  batch   1 · turn 1 · 1 prompts · 601 tok in    35s (  17.3 tok/s) · elapsed    1 min
+  batch   2 · turn 1 · 1 prompts · 1055 tok in    40s (  26.3 tok/s) · elapsed    1 min
+  batch   3 · turn 1 · 1 prompts · 999 tok in    26s (  39.1 tok/s) · elapsed    2 min
+  batch   4 · turn 1 · 1 prompts · 987 tok in    36s (  27.7 tok/s) · elapsed    2 min
+  batch   5 · turn 1 · 1 prompts · 3333 tok in   114s (  29.2 tok/s) · elapsed    4 min
+  batch   6 · turn 1 · 1 prompts · 2438 tok in   131s (  18.6 tok/s) · elapsed    7 min
+  batch   7 · turn 1 · 1 prompts · 1590 tok in    50s (  31.8 tok/s) · elapsed    7 min
+  batch   8 · turn 1 · 1 prompts · 1517 tok in    53s (  28.8 tok/s) · elapsed    8 min
+  batch   9 · turn 1 · 1 prompts · 1610 tok in    52s (  30.9 tok/s) · elapsed    9 min
+  batch  10 · turn 1 · 1 prompts · 2465 tok in    74s (  33.1 tok/s) · elapsed   10 min
+  batch  11 · turn 1 · 1 prompts · 3595 tok in   115s (  31.2 tok/s) · elapsed   12 min
+  batch  12 · turn 1 · 1 prompts · 344 tok in    24s (  14.4 tok/s) · elapsed   13 min
+  batch  13 · turn 1 · 1 prompts · 1258 tok in    69s (  18.1 tok/s) · elapsed   14 min
+  batch  14 · turn 1 · 1 prompts · 414 tok in    12s (  34.2 tok/s) · elapsed   14 min
+  batch  15 · turn 1 · 1 prompts · 2505 tok in    93s (  27.0 tok/s) · elapsed   16 min
+  batch  16 · turn 1 · 1 prompts · 4687 tok in   115s (  40.8 tok/s) · elapsed   17 min
+  batch  17 · turn 1 · 1 prompts · 1661 tok in    45s (  37.2 tok/s) · elapsed   18 min
+  batch  18 · turn 1 · 1 prompts · 2488 tok in    92s (  26.9 tok/s) · elapsed   20 min
+  batch  19 · turn 1 · 1 prompts · 1633 tok in    61s (  26.9 tok/s) · elapsed   21 min
+  batch  20 · turn 1 · 1 prompts · 3370 tok in   128s (  26.4 tok/s) · elapsed   23 min
+  batch  21 · turn 1 · 1 prompts · 999 tok in    29s (  34.6 tok/s) · elapsed   23 min
+  batch  22 · turn 1 · 1 prompts · 2199 tok in    70s (  31.6 tok/s) · elapsed   25 min
+  batch  23 · turn 1 · 1 prompts · 297 tok in    14s (  21.3 tok/s) · elapsed   25 min
+  batch  24 · turn 1 · 1 prompts · 1099 tok in    33s (  33.2 tok/s) · elapsed   25 min
+  batch  25 · turn 1 · 1 prompts · 562 tok in    20s (  28.4 tok/s) · elapsed   26 min
+  batch  26 · turn 1 · 1 prompts · 1123 tok in    31s (  36.2 tok/s) · elapsed   26 min
+  batch  27 · turn 1 · 1 prompts · 141 tok in     4s (  39.9 tok/s) · elapsed   26 min
+  batch  28 · turn 2 · 1 prompts · 68 tok in     7s (   9.4 tok/s) · elapsed   26 min
+  batch  29 · turn 2 · 1 prompts · 87 tok in     9s (   9.4 tok/s) · elapsed   27 min
+  batch  30 · turn 2 · 1 prompts · 108 tok in    11s (   9.4 tok/s) · elapsed   27 min
+  batch  31 · turn 2 · 1 prompts · 100 tok in    11s (   9.4 tok/s) · elapsed   27 min
+  batch  32 · turn 2 · 1 prompts · 92 tok in    10s (   9.4 tok/s) · elapsed   27 min
+
+done in 27 min -> /work/mimir/data/runs/mimir-corpus-20261011-shard4of6.jsonl
+copy back: /work/mimir/data/runs

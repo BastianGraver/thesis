@@ -8,7 +8,7 @@ correlation of within-prompt advantages (score minus the group mean).
     python within_prompt.py --selftest
     python within_prompt.py --human H [H ...] --judge J [J ...] [--arm C]
 
-Rule and design: vault/00-Meta/open-questions.md, 2026-10-12.
+Rule and design: vault/00-Meta/decisions-log.md, 2026-10-12.
 """
 
 import argparse
@@ -28,7 +28,7 @@ from agreement_v3 import load_judge  # noqa: E402
 
 # Among pairs Bastian separates: pass if the judge orders >= 2x as many right as reversed
 # and >= 1/2 of them right; fail if right <= reversed; weak between; too few under 10.
-# Set before the rating: vault/00-Meta/open-questions.md, 2026-10-12.
+# Set before the rating: vault/00-Meta/decisions-log.md, 2026-10-12.
 RULE = {"ratio": 2, "share": 1 / 2, "min_pairs": 10}
 
 

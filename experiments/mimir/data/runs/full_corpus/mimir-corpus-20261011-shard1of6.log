@@ -1,0 +1,47 @@
+run mimir-corpus-20261011 · 155 answers, 0 done · sampling {'do_sample': True, 'temperature': 0.7, 'top_p': 0.95, 'top_k': 0} · max_new 2048 · batch 1 · sha 521b40b36a79918014544b970d4c2669ff1530eb
+  batch   1 · turn 1 · 1 prompts · 133 tok in    25s (   5.4 tok/s) · elapsed    1 min
+  batch   2 · turn 1 · 1 prompts · 1433 tok in    80s (  18.0 tok/s) · elapsed    2 min
+  batch   3 · turn 1 · 1 prompts · 86 tok in     4s (  23.7 tok/s) · elapsed    2 min
+  batch   4 · turn 1 · 1 prompts · 5383 tok in   122s (  44.0 tok/s) · elapsed    4 min
+  batch   5 · turn 1 · 1 prompts · 1553 tok in    52s (  29.9 tok/s) · elapsed    5 min
+  batch   6 · turn 1 · 1 prompts · 3155 tok in    80s (  39.2 tok/s) · elapsed    6 min
+  batch   7 · turn 1 · 1 prompts · 1805 tok in    67s (  26.8 tok/s) · elapsed    7 min
+  batch   8 · turn 1 · 1 prompts · 1392 tok in    53s (  26.1 tok/s) · elapsed    8 min
+  batch   9 · turn 1 · 1 prompts · 4157 tok in   107s (  38.8 tok/s) · elapsed   10 min
+  batch  10 · turn 1 · 1 prompts · 5079 tok in   125s (  40.5 tok/s) · elapsed   12 min
+  batch  11 · turn 1 · 1 prompts · 2668 tok in   132s (  20.2 tok/s) · elapsed   14 min
+  batch  12 · turn 1 · 1 prompts · 1677 tok in    98s (  17.1 tok/s) · elapsed   16 min
+  batch  13 · turn 1 · 1 prompts · 3449 tok in   142s (  24.3 tok/s) · elapsed   18 min
+  batch  14 · turn 1 · 1 prompts · 536 tok in    15s (  35.1 tok/s) · elapsed   19 min
+  batch  15 · turn 1 · 1 prompts · 2919 tok in   123s (  23.8 tok/s) · elapsed   21 min
+  batch  16 · turn 1 · 1 prompts · 2224 tok in    83s (  26.8 tok/s) · elapsed   22 min
+  batch  17 · turn 1 · 1 prompts · 2078 tok in   100s (  20.9 tok/s) · elapsed   24 min
+  batch  18 · turn 1 · 1 prompts · 2607 tok in   139s (  18.7 tok/s) · elapsed   26 min
+  batch  19 · turn 1 · 1 prompts · 2146 tok in    99s (  21.7 tok/s) · elapsed   28 min
+  batch  20 · turn 1 · 1 prompts · 4730 tok in   130s (  36.5 tok/s) · elapsed   30 min
+  batch  21 · turn 1 · 1 prompts · 2133 tok in    61s (  35.1 tok/s) · elapsed   31 min
+  batch  22 · turn 1 · 1 prompts · 650 tok in    38s (  17.1 tok/s) · elapsed   31 min
+  batch  23 · turn 1 · 1 prompts · 424 tok in    14s (  29.7 tok/s) · elapsed   32 min
+  batch  24 · turn 1 · 1 prompts · 747 tok in    29s (  26.2 tok/s) · elapsed   32 min
+  batch  25 · turn 1 · 1 prompts · 385 tok in     9s (  41.6 tok/s) · elapsed   32 min
+  batch  26 · turn 1 · 1 prompts · 236 tok in     7s (  33.3 tok/s) · elapsed   32 min
+  batch  27 · turn 1 · 1 prompts · 478 tok in    23s (  21.2 tok/s) · elapsed   33 min
+  batch  28 · turn 1 · 1 prompts · 1106 tok in    33s (  33.8 tok/s) · elapsed   33 min
+  batch  29 · turn 2 · 1 prompts · 530 tok in    55s (   9.6 tok/s) · elapsed   34 min
+  batch  30 · turn 2 · 1 prompts · 177 tok in    18s (   9.7 tok/s) · elapsed   35 min
+  batch  31 · turn 2 · 1 prompts · 302 tok in    31s (   9.7 tok/s) · elapsed   35 min
+  batch  32 · turn 2 · 1 prompts · 815 tok in    84s (   9.7 tok/s) · elapsed   36 min
+  batch  33 · turn 2 · 1 prompts · 800 tok in    83s (   9.6 tok/s) · elapsed   38 min
+  batch  34 · turn 2 · 1 prompts · 27 tok in     3s (   9.7 tok/s) · elapsed   38 min
+  batch  35 · turn 2 · 1 prompts · 399 tok in    41s (   9.7 tok/s) · elapsed   39 min
+  batch  36 · turn 2 · 1 prompts · 960 tok in   100s (   9.6 tok/s) · elapsed   40 min
+  batch  37 · turn 2 · 1 prompts · 755 tok in    86s (   8.8 tok/s) · elapsed   42 min
+  batch  38 · turn 2 · 1 prompts · 669 tok in    76s (   8.8 tok/s) · elapsed   43 min
+  batch  39 · turn 2 · 1 prompts · 101 tok in    11s (   8.8 tok/s) · elapsed   43 min
+  batch  40 · turn 2 · 1 prompts · 142 tok in    16s (   8.8 tok/s) · elapsed   43 min
+  batch  41 · turn 2 · 1 prompts · 105 tok in    12s (   8.8 tok/s) · elapsed   44 min
+  batch  42 · turn 2 · 1 prompts · 101 tok in    11s (   8.8 tok/s) · elapsed   44 min
+  batch  43 · turn 2 · 1 prompts · 170 tok in    19s (   8.8 tok/s) · elapsed   44 min
+
+done in 44 min -> /work/mimir/data/runs/mimir-corpus-20261011-shard1of6.jsonl
+copy back: /work/mimir/data/runs

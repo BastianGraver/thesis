@@ -50,6 +50,9 @@ cat data/runs/mimir-corpus-$(date +%Y%m%d)-shard?of3.jsonl > data/runs/mimir-cor
 wc -l data/runs/mimir-corpus-$(date +%Y%m%d).jsonl   # 885 if nothing errored
 ```
 
+The 2026-10-11 run used six shards on two GPUs, three per GPU (`--shard i/6`,
+merged with `shard?of6`); shards, logs and metas are in `data/runs/full_corpus/`.
+
 Seeds are per cell (prompt, turn, trajectory), so a conversation samples the
 same whichever shard or resume runs it.
 
@@ -82,6 +85,9 @@ at 128 threads was an artefact of that, not the model's speed.
 |---|---|---|
 | charter-in-context, 3 arms x 3 prompts x k=5 | `data/runs/mimir-charter-20260922*.jsonl` | [[mimir-reasoning-trace-recovered-via-prefill]] |
 | thread sweep | `data/runs/calibration.jsonl` | [[dfm-mimir-model-reference]] |
+| smoke test, v1.5, 3 prompts | `data/runs/mimir-smoke-20261007.jsonl` | decisions-log 2026-10-07 |
+| smoke test 2, T=0.7 / top_p 0.95 | `data/runs/smoke2/` | decisions-log 2026-10-11 |
+| corpus, 163 conversations × k=5, `521b40b3` | `data/runs/mimir-corpus-20261011.jsonl` (+ `full_corpus/`) | [[mimir-v1.5-baseline-first-read]] |
 
 Design and findings live in the vault, not here — `vault/04-Findings/` and
 `vault/03-Pipeline-Design/dfm-mimir-model-reference.md`.
