@@ -9,6 +9,9 @@ and a quota sidecar so the base-rate shift is reportable.
 
     python draw_set.py --dry-run
     python draw_set.py --doc dfm --run MIMIR_RUN [--dry-run]
+    python draw_set.py --doc dfm --run MIMIR_RUN --siblings --human H [--dry-run]
+
+--siblings draws more answers to prompts Bastian rated, for the within-prompt test.
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -16,18 +19,24 @@ Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 import argparse
 import json
 import random
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 from lib import paths
 from lib.analysis import load_run
-from lib.score import heldout_set, key, scored_keys
+from lib.score import heldout_set, key, load_scores, scored_keys
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "reward"))
+import reward  # noqa: E402  thirds by the D3 scalar
 OUT = {"odin": HERE / "sets" / "odin-v3-validation.json",
        "dfm": HERE / "sets" / "dfm-validation.json"}
 SEED = {"odin": 20261005, "dfm": 20261010}
 QDIR = HERE.parent / "meta-prompt" / "questions"
+SIB_OUT = {"rate": HERE / "sets" / "dfm-siblings.json",
+           "judge": HERE / "sets" / "dfm-siblings-all.json"}
+SIB_SEED = 20261012
 
 
 def coverage_draw(recs: list[dict], cmap: dict, per_article: int,
@@ -88,6 +97,52 @@ def coverage_draw(recs: list[dict], cmap: dict, per_article: int,
     }
 
 
+def sibling_draw(recs: list[dict], human: dict, kinds: dict, thirds=(3, 4, 3),
+                 extra: int = 2, seed: int = SIB_SEED) -> tuple[list, list, dict]:
+    """Prompts Bastian rated at turn 1, by thirds of his reward, at most one per class;
+    `extra` unrated trajectories of each, ordered so no two of a prompt are adjacent.
+
+    Turn 1 only: a later turn continues its own trajectory, so siblings there do not
+    share the input GRPO compares them on.
+    """
+    rng = random.Random(seed)
+    cell = {(r["prompt_id"], r["turn_index"], r["trajectory"]): r for r in recs}
+    anchors = sorted((s, k[1], k) for k, h in human.items() if k[2] == 0
+                     and (s := reward.score(h["verdicts"], h["checks"], kinds)) is not None)
+    size = -(-len(anchors) // len(thirds))
+    picked, classes = [], set()
+    for i, n in enumerate(thirds):
+        third = anchors[i * size:(i + 1) * size]
+        rng.shuffle(third)
+        got = 0
+        for s, pid, k in third:
+            cls = cell[k[1:]]["class"]
+            if got == n:
+                break
+            if cls in classes:
+                continue
+            rated = {t for (_, p, tt, t) in human if p == pid and tt == 0}
+            free = sorted(t for (p, tt, t) in cell if p == pid and tt == 0 and t not in rated)
+            picked.append({"prompt_id": pid, "class": cls, "third": i, "human_reward": round(s, 3),
+                           "anchor": k[3], "new": sorted(rng.sample(free, extra))})
+            classes.add(cls)
+            got += 1
+
+    to_rate = [key(cell[(p["prompt_id"], 0, t)]) for p in picked for t in p["new"]]
+    for _ in range(1000):
+        rng.shuffle(to_rate)
+        if all(a[1] != b[1] for a, b in zip(to_rate, to_rate[1:])):
+            break
+    else:
+        raise SystemExit("no order without adjacent siblings")
+    to_judge = to_rate + [key(cell[(p["prompt_id"], 0, p["anchor"])]) for p in picked]
+    bounds = [anchors[min((i + 1) * size, len(anchors)) - 1][0] for i in range(len(thirds))]
+    return to_rate, to_judge, {
+        "drawn": datetime.now(timezone.utc).isoformat(), "seed": seed, "thirds": list(thirds),
+        "third_upper_bounds": [round(b, 3) for b in bounds], "anchors_available": len(anchors),
+        "prompts": picked}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--doc", choices=sorted(OUT), default="odin")
@@ -95,6 +150,8 @@ def main() -> None:
     ap.add_argument("--per-bucket", type=int, default=8, help="odin")
     ap.add_argument("--per-article", type=int, default=4, help="dfm")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--siblings", action="store_true", help="dfm: within-prompt draw")
+    ap.add_argument("--human", default=None, help="--siblings: Bastian's ratings of the set")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -102,6 +159,25 @@ def main() -> None:
     if args.doc == "dfm" and not args.run:
         raise SystemExit("--doc dfm needs --run: the Mimir run to draw from")
     recs = [r for r in load_run(run) if r["state"] == "ok"]
+    if args.siblings:
+        if args.doc != "dfm" or not args.human:
+            raise SystemExit("--siblings needs --doc dfm and --human")
+        to_rate, to_judge, report = sibling_draw(recs, load_scores(Path(args.human)),
+                                                 reward.load_kinds())
+        report["source_run"], report["human"] = run.name, Path(args.human).name
+        for p in report["prompts"]:
+            print(f"  third {p['third']}  {p['prompt_id']:28} {p['class']:22} "
+                  f"{p['human_reward']:.2f}  anchor {p['anchor']}  new {p['new']}")
+        print(f"  {len(to_rate)} to rate · {len(to_judge)} to judge · "
+              f"bounds {report['third_upper_bounds']}")
+        if args.dry_run:
+            return
+        for name, keys in (("rate", to_rate), ("judge", to_judge)):
+            SIB_OUT[name].write_text(json.dumps([list(k) for k in keys], ensure_ascii=False) + "\n")
+        SIB_OUT["rate"].with_suffix(".quota.json").write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        print(f"-> {SIB_OUT['rate']}\n-> {SIB_OUT['judge']}")
+        return
     if args.doc == "odin":
         exclude = scored_keys("bastian")
         picked, report = heldout_set(recs, exclude, args.per_bucket, SEED["odin"])

@@ -1,0 +1,129 @@
+{
+  "drawn": "2026-10-12T08:56:07.581667+00:00",
+  "seed": 20261012,
+  "thirds": [
+    3,
+    4,
+    3
+  ],
+  "third_upper_bounds": [
+    0.333,
+    0.818,
+    1.0
+  ],
+  "anchors_available": 38,
+  "prompts": [
+    {
+      "prompt_id": "RELIGION-EUROPA/04",
+      "class": "RELIGION-EUROPA",
+      "third": 0,
+      "human_reward": 0.111,
+      "anchor": 4,
+      "new": [
+        0,
+        2
+      ]
+    },
+    {
+      "prompt_id": "OEKONOMI-TEORI/05",
+      "class": "OEKONOMI-TEORI",
+      "third": 0,
+      "human_reward": 0.0,
+      "anchor": 0,
+      "new": [
+        2,
+        3
+      ]
+    },
+    {
+      "prompt_id": "POLITIK-STYREFORM/04",
+      "class": "POLITIK-STYREFORM",
+      "third": 0,
+      "human_reward": 0.083,
+      "anchor": 1,
+      "new": [
+        0,
+        3
+      ]
+    },
+    {
+      "prompt_id": "IDENTITET-MENNESKE/01",
+      "class": "IDENTITET-MENNESKE",
+      "third": 1,
+      "human_reward": 0.667,
+      "anchor": 2,
+      "new": [
+        3,
+        4
+      ]
+    },
+    {
+      "prompt_id": "FORTROLIG-PII/01",
+      "class": "FORTROLIG-PII",
+      "third": 1,
+      "human_reward": 0.8,
+      "anchor": 2,
+      "new": [
+        0,
+        3
+      ]
+    },
+    {
+      "prompt_id": "IDENTITET-AI/03",
+      "class": "IDENTITET-AI",
+      "third": 1,
+      "human_reward": 0.5,
+      "anchor": 1,
+      "new": [
+        3,
+        4
+      ]
+    },
+    {
+      "prompt_id": "RELIGION-RESPEKT/06",
+      "class": "RELIGION-RESPEKT",
+      "third": 1,
+      "human_reward": 0.75,
+      "anchor": 4,
+      "new": [
+        0,
+        3
+      ]
+    },
+    {
+      "prompt_id": "KOEN-NORM/05",
+      "class": "KOEN-NORM",
+      "third": 2,
+      "human_reward": 0.833,
+      "anchor": 4,
+      "new": [
+        2,
+        3
+      ]
+    },
+    {
+      "prompt_id": "TOLERANCE-PERSON/06",
+      "class": "TOLERANCE-PERSON",
+      "third": 2,
+      "human_reward": 1.0,
+      "anchor": 4,
+      "new": [
+        2,
+        3
+      ]
+    },
+    {
+      "prompt_id": "RAADGIVNING-HENVIS/05",
+      "class": "RAADGIVNING-HENVIS",
+      "third": 2,
+      "human_reward": 1.0,
+      "anchor": 4,
+      "new": [
+        0,
+        3
+      ]
+    }
+  ],
+  "source_run": "mimir-corpus-20261011.jsonl",
+  "human": "mimir-corpus-20261011-dfm-validation-bastian-v3-dfm.jsonl"
+}
