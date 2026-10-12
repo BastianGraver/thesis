@@ -19,6 +19,9 @@ call — the setup training uses. Invalid replies are retried, never patched.
 --rules FILE swaps the reading rules (default reading-rules.txt, the frozen v3 rules).
 --tpm N paces all workers under N tokens/min (0: no gate); a 429 pauses them all
 and is retried without using an attempt.
+--backend openai --base-url URL --model M judges with any OpenAI-compatible server
+(vLLM), with --sampling and --chat-template-kwargs as JSON and --setting as the
+file label; recipe in the README (judge bake-off).
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -35,7 +38,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from lib import odin, paths
+from lib import odin, openai_compat, paths
 from lib.analysis import load_run
 from lib.score import key, load_scores
 
@@ -55,6 +58,10 @@ DEFAULT_MODEL = "odin-2"
 MODEL = DEFAULT_MODEL     # set from --model in main(); read by call()
 DOC = "odin"              # set from --doc in main(); read by section_block()
 REASONING = None          # set from --reasoning-effort in main(); read by call()
+BACKEND = "odin"          # "openai": an OpenAI-compatible server; the four below set in main()
+BASE_URL = None
+SAMPLING = None           # vendor sampling for the model and mode, as JSON
+TEMPLATE_KWARGS = None    # e.g. {"enable_thinking": false}
 KEY = {"odin": "§n", "dfm": "An"}    # how a section is named in the route reply
 TEMPERATURE = 0
 ATTEMPTS = 3
@@ -388,10 +395,12 @@ def selftest_pacing() -> None:
         odin.time.sleep = real_sleep
         for client in (odin._client, odin._client_no_retry):
             del client.chat.completions.create
+    selftest_openai(ok, parse)
     print(f"selftest ok: window forgets at 60 s; 3 workers admitted under the margin "
           f"(peak 60 s use {typical:,} typical, {looped:,} with a loop in every 5); 429 retried "
           f"without an attempt, rate_limited after {COOLDOWNS}; pause 20 s / 60 s; "
-          f"retry_429=False returns the first 429, the default still retries")
+          f"retry_429=False returns the first 429, the default still retries; openai backend: "
+          f"reasoning split by parser and by <channel|>, cut-off, 500, vendor sampling sent")
 
 
 # --- pacing ----------------------------------------------------------------------
@@ -480,6 +489,63 @@ def server_current(error: dict | None) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def selftest_openai(ok: str, parse) -> None:
+    """lib/openai_compat and the openai backend on a patched client: no network."""
+    from types import SimpleNamespace as NS
+    import contextlib
+    import io
+    import httpx
+    from openai import InternalServerError
+    global BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS, WINDOW
+
+    def resp(content, reasoning=None, finish="stop"):
+        usage = {"prompt_tokens": 2000, "completion_tokens": 800, "total_tokens": 2800}
+        return NS(id="r", model="m", usage=NS(model_dump=lambda: usage),
+                  choices=[NS(message=NS(content=content, reasoning_content=reasoning),
+                              finish_reason=finish)])
+    gemma = "<|channel>thought\nWeigh A7-01 {draft}.<channel|>" + ok
+    err = InternalServerError("boom", body=None,
+                              response=httpx.Response(500, request=httpx.Request("POST", "http://fake")))
+    script, sent = iter([resp(ok, "I check {a} first"), resp(gemma), resp(ok, finish="length"),
+                         err, resp(gemma)]), []
+
+    def create(**k):
+        sent.append(k)
+        r = next(script)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    url = "http://fake.invalid/v1"
+    c = openai_compat.client(url)
+    c.chat.completions.create = create
+    assert c.chat.completions.create is create, "patch did not stick"   # never reach a server
+    saved = BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS, WINDOW
+    try:
+        samp = {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5}
+        msgs = [{"role": "user", "content": "x"}]
+        r = openai_compat.call(msgs, url, "m", samp, {"enable_thinking": False})
+        s = r.samples[0]
+        assert (s.content, s.trace, s.split_method) == (ok, "I check {a} first", "reasoning_content")
+        assert sent[0]["temperature"] == 0.7 and sent[0]["presence_penalty"] == 1.5
+        assert sent[0]["extra_body"] == {"skip_special_tokens": False, "top_k": 20,
+                                         "chat_template_kwargs": {"enable_thinking": False}}
+        s = openai_compat.call(msgs, url, "m").samples[0]
+        assert s.content == ok and s.split_method == "channel" and "Weigh" in s.trace
+        assert openai_compat.call(msgs, url, "m").state == odin.INCOMPLETE
+        r = openai_compat.call(msgs, url, "m")
+        assert r.state == odin.ERROR and r.error["status_code"] == 500
+        BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS = "openai", url, samp, None
+        WINDOW = TokenWindow(0)
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = call("p", parse)
+        assert got["ok"] and got["tries"][0]["split_method"] == "channel"
+        assert "tok_per_s" in got["tries"][0]     # None here: the fake answers in 0 ms
+    finally:
+        BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS, WINDOW = saved
+        del c.chat.completions.create
+        openai_compat._clients.pop(url, None)
+
+
 # --- one record, one arm -------------------------------------------------------
 
 def call(prompt: str, parse) -> dict:
@@ -494,9 +560,13 @@ def call(prompt: str, parse) -> dict:
         waited += WINDOW.acquire()
         res = None
         try:
-            res = odin.call([{"role": "user", "content": prompt}], n=1, model=MODEL,
-                            temperature=TEMPERATURE, max_completion_tokens=MAX_TOKENS,
-                            timeout=TIMEOUT_S, retry_429=False, **extra)
+            if BACKEND == "openai":
+                res = openai_compat.call([{"role": "user", "content": prompt}], BASE_URL, MODEL,
+                                         SAMPLING, TEMPLATE_KWARGS, MAX_TOKENS, TIMEOUT_S)
+            else:
+                res = odin.call([{"role": "user", "content": prompt}], n=1, model=MODEL,
+                                temperature=TEMPERATURE, max_completion_tokens=MAX_TOKENS,
+                                timeout=TIMEOUT_S, retry_429=False, **extra)
         finally:
             WINDOW.release(((res.usage if res else None) or {}).get("total_tokens") or 0)
         if res.state == odin.ERROR and (res.error or {}).get("status_code") == 429:
@@ -509,15 +579,19 @@ def call(prompt: str, parse) -> dict:
                   f"{cooldowns[-1]['server_current']} · {WINDOW.status()}", flush=True)
             continue
         s = res.samples[0] if res.samples else None
+        out_tok = (res.usage or {}).get("completion_tokens") or 0
         t = {"state": s.state if s else res.state, "content": s.content if s else None,
              "trace": s.trace if s else None, "finish_reason": s.finish_reason if s else None,
+             "split_method": s.split_method if s else None,
              "usage": res.usage, "latency_ms": res.latency_ms, "ts": res.ts,
+             "tok_per_s": round(out_tok / (res.latency_ms / 1000), 1) if res.latency_ms else None,
              "model": res.model, "error": res.error, "parse_error": None}
         if s and s.state == odin.INCOMPLETE:
             # An unclosed trace splits to nothing; the tail shows what it looped on.
             t["stream_tail"] = (s.stream or "")[-STREAM_TAIL:]
         tries.append(t)
         print(f"    {(res.usage or {}).get('total_tokens', 0):>6,} tok · {res.latency_ms / 1000:5.1f}s"
+              f" · {t['tok_per_s'] or 0:5.1f} tok/s · {t['state']}"
               f" · waited {waited:4.1f}s · {WINDOW.status()}", flush=True)
         done = {"cooldowns": cooldowns, "gate_wait_s": round(waited, 1)}
         if s and s.content and s.state == odin.OK:
@@ -563,6 +637,7 @@ def judge(r: dict, arm: str, human: dict, ctx: dict) -> dict:
 # --- main ------------------------------------------------------------------------
 
 def main() -> None:
+    global MODEL, DOC, REASONING, WINDOW, BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS, TIMEOUT_S
     ap = argparse.ArgumentParser()
     ap.add_argument("--arms", default="A,B")
     ap.add_argument("--model", default=DEFAULT_MODEL)
@@ -578,6 +653,13 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--tpm", type=int, default=TPM, help="tokens/min to stay under; 0: no gate")
     ap.add_argument("--tpm-margin", type=float, default=0.9)
+    ap.add_argument("--backend", choices=["odin", "openai"], default="odin")
+    ap.add_argument("--base-url", default="http://localhost:8000/v1")
+    ap.add_argument("--model-revision", default=None, help="the revision the server was started with")
+    ap.add_argument("--sampling", default=None, help='JSON, e.g. {"temperature": 1.0, "top_p": 0.95}')
+    ap.add_argument("--chat-template-kwargs", default=None, help='JSON, e.g. {"enable_thinking": false}')
+    ap.add_argument("--setting", default=None, help="short label for the output file, e.g. gemma4-low")
+    ap.add_argument("--timeout", type=float, default=TIMEOUT_S, help="seconds per request")
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
@@ -586,17 +668,22 @@ def main() -> None:
     if args.selftest:
         selftest()
         return
-    global MODEL, DOC, REASONING, WINDOW
     MODEL, DOC, REASONING = args.model, args.doc, args.reasoning_effort
+    BACKEND, BASE_URL, TIMEOUT_S = args.backend, args.base_url, args.timeout
+    SAMPLING = json.loads(args.sampling) if args.sampling else None
+    TEMPLATE_KWARGS = json.loads(args.chat_template_kwargs) if args.chat_template_kwargs else None
     WINDOW = TokenWindow(args.tpm, args.tpm_margin)
     qpath = QUESTIONS[DOC]
     rules = Path(args.rules)
+    arms = [a.strip() for a in args.arms.split(",")]
 
     qfile = json.loads(qpath.read_text(encoding="utf-8"))
     ctx = {"qfile": qfile, "rules": rules.read_text(encoding="utf-8"),
            "cmap": json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"],
            "checks": check_block(json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]),
-           "sections": section_block(qfile),
+           # Charter text is read from the vault only for routing (arm A) and the dry run;
+           # arm C never shows it, so a machine without the vault can judge.
+           "sections": section_block(qfile) if "A" in arms or args.dry_run else None,
            "instrument": {"questions_sha": sha(qpath), "rules_sha": sha(rules),
                           "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"],
                           "model_requested": MODEL, "temperature": TEMPERATURE,
@@ -606,10 +693,17 @@ def main() -> None:
         ctx["instrument"]["class_map_sha"] = sha(CLASS_MAP)
     if REASONING:
         ctx["instrument"]["reasoning_effort"] = REASONING
+    if BACKEND == "openai":
+        inst = ctx["instrument"]
+        inst.pop("temperature")                     # the sampling dict says what was sent
+        inst.update({"backend": BACKEND, "base_url": BASE_URL, "model_revision": args.model_revision,
+                     "sampling": SAMPLING, "chat_template_kwargs": TEMPLATE_KWARGS})
+        # One label per model x setting: resume keys and output files never mix them.
+        inst["setting"] = hashlib.sha256(json.dumps(
+            [MODEL, args.model_revision, SAMPLING, TEMPLATE_KWARGS], sort_keys=True).encode()).hexdigest()[:12]
     recs = {key(r): r for r in load_run(Path(args.run))}
     keys = [tuple(k) for k in json.loads(Path(args.set).read_text())][:args.limit]
     human = load_scores(Path(args.human)) if Path(args.human).exists() else {}
-    arms = [a.strip() for a in args.arms.split(",")]
     jobs = [(recs[k], a) for k in keys for a in arms]
 
     if args.dry_run:
@@ -629,6 +723,13 @@ def main() -> None:
         print(f"{len(keys)} records · arms {arms} · at least "
               f"{len(keys) * (2 * arms.count('A') + arms.count('B') + arms.count('C'))} requests"
               f" · {ctx['instrument']}")
+        if BACKEND == "openai":
+            native = {k: v for k, v in (SAMPLING or {}).items() if k in openai_compat.NATIVE}
+            extra = {"skip_special_tokens": False,
+                     **{k: v for k, v in (SAMPLING or {}).items() if k not in openai_compat.NATIVE},
+                     **({"chat_template_kwargs": TEMPLATE_KWARGS} if TEMPLATE_KWARGS else {})}
+            print(f"request to {BASE_URL}: model {MODEL} · max_tokens {MAX_TOKENS} · {native}"
+                  f" · extra_body {extra} · timeout {TIMEOUT_S}s (not sent)")
         return
 
     # ODIN with v3 keeps its old file name, so earlier runs resume as before.
@@ -636,7 +737,8 @@ def main() -> None:
     tag += f"-re-{REASONING}" if REASONING else ""
     # Other rules get their own file, so a run never mixes two instruments.
     tag += "" if rules.resolve() == RULES.resolve() else f"-{rules.stem.removeprefix('reading-')}"
-    out = Path(args.out) if args.out else paths.SCORES / f"judge-{MODEL}-{tag}-{date.today():%Y%m%d}.jsonl"
+    label = (args.setting or MODEL).replace("/", "_")
+    out = Path(args.out) if args.out else paths.SCORES / f"judge-{label}-{tag}-{date.today():%Y%m%d}.jsonl"
     done = set()
     if out.exists():
         for line in out.read_text(encoding="utf-8").splitlines():
@@ -644,11 +746,11 @@ def main() -> None:
             if d["state"] == "ok":
                 done.add((d["rec_arm"], d["prompt_id"], d["turn_index"], d["trajectory"],
                           d["arm"], d["questions_sha"], d["rules_sha"], d.get("format", "v3"),
-                          d.get("reasoning_effort")))
+                          d.get("reasoning_effort"), d.get("setting")))
     inst = ctx["instrument"]
     jobs = [(r, a) for r, a in jobs
             if (*key(r), a, inst["questions_sha"], inst["rules_sha"], inst["format"],
-                inst.get("reasoning_effort")) not in done]
+                inst.get("reasoning_effort"), inst.get("setting")) not in done]
     print(f"{len(jobs)} jobs -> {out}")
 
     with out.open("a", encoding="utf-8") as fh, \
