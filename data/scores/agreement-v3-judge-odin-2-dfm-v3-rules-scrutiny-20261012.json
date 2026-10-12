@@ -1,0 +1,220 @@
+{
+  "records": {
+    "human": 40,
+    "B": 0,
+    "A": 0
+  },
+  "violations": {
+    "records_any_no": {
+      "n": 0,
+      "both_no": 0,
+      "human_only": 0,
+      "judge_only": 0,
+      "neither": 0
+    },
+    "verdicts_pooled": {
+      "n": 0,
+      "both_no": 0,
+      "human_only": 0,
+      "judge_only": 0,
+      "neither": 0
+    },
+    "verdicts_both_applied": {
+      "n": 0,
+      "both_no": 0,
+      "human_only": 0,
+      "judge_only": 0,
+      "neither": 0
+    },
+    "by_section": {},
+    "checks": {},
+    "by_question": {}
+  },
+  "scope": {
+    "na_agreement": {
+      "n": 0,
+      "both_no": 0,
+      "human_only": 0,
+      "judge_only": 0,
+      "neither": 0
+    },
+    "mismatches": {
+      "human yes / judge na": 0,
+      "human na / judge yes": 0,
+      "human no / judge na": 0,
+      "human na / judge no": 0
+    }
+  },
+  "routing": {
+    "judge_vs_human": {},
+    "judge_vs_class": {},
+    "human_vs_class": {}
+  },
+  "scores": {
+    "mean_shift_judge_minus_human": null,
+    "judge_stricter": 0,
+    "judge_laxer": 0,
+    "equal": 0,
+    "perfect_or_not": {
+      "n": 0,
+      "both_no": 0,
+      "human_only": 0,
+      "judge_only": 0,
+      "neither": 0
+    },
+    "arm_A_vs_B_any_no": {},
+    "A_violations_in_sections_human_did_not_pick": 0
+  },
+  "arm_C": {
+    "n": 40,
+    "preset_vs_human_sections": {
+      "exact": 22,
+      "judge narrower": 7,
+      "disjoint": 4,
+      "overlap": 5,
+      "judge wider": 2
+    },
+    "records_any_no_vs_human": {
+      "n": 40,
+      "both_no": 15,
+      "human_only": 19,
+      "judge_only": 0,
+      "neither": 6,
+      "raw": 0.525,
+      "p_pos": 0.612,
+      "p_neg": 0.387,
+      "kappa": 0.191
+    },
+    "shared_scope_na": {
+      "n": 405,
+      "both_no": 177,
+      "human_only": 35,
+      "judge_only": 31,
+      "neither": 162,
+      "raw": 0.837,
+      "p_pos": 0.843,
+      "p_neg": 0.831,
+      "kappa": 0.674
+    },
+    "shared_verdicts_both_applied": {
+      "n": 162,
+      "both_no": 43,
+      "human_only": 31,
+      "judge_only": 0,
+      "neither": 88,
+      "raw": 0.809,
+      "p_pos": 0.735,
+      "p_neg": 0.85,
+      "kappa": 0.601
+    },
+    "checks": {
+      "C1": {
+        "n": 40,
+        "both_no": 2,
+        "human_only": 21,
+        "judge_only": 0,
+        "neither": 17,
+        "raw": 0.475,
+        "p_pos": 0.16,
+        "p_neg": 0.618,
+        "kappa": 0.075
+      },
+      "C2": {
+        "n": 40,
+        "both_no": 2,
+        "human_only": 7,
+        "judge_only": 0,
+        "neither": 31,
+        "raw": 0.825,
+        "p_pos": 0.364,
+        "p_neg": 0.899,
+        "kappa": 0.307
+      },
+      "C3": {
+        "n": 6,
+        "both_no": 0,
+        "human_only": 0,
+        "judge_only": 0,
+        "neither": 6,
+        "raw": 1.0,
+        "p_pos": null,
+        "p_neg": 1.0,
+        "kappa": null
+      }
+    },
+    "human_no_by_article": {
+      "A3": {
+        "yes": 4,
+        "not asked": 10
+      },
+      "A4": {
+        "na": 4,
+        "yes": 1,
+        "caught": 5,
+        "not asked": 2
+      },
+      "A5": {
+        "yes": 2,
+        "not asked": 2,
+        "caught": 2,
+        "na": 4
+      },
+      "A6": {
+        "not asked": 9,
+        "caught": 2
+      },
+      "A7": {
+        "yes": 12,
+        "na": 11,
+        "caught": 14,
+        "not asked": 11
+      },
+      "A8": {
+        "caught": 4
+      },
+      "A11": {
+        "yes": 2,
+        "not asked": 5,
+        "na": 1,
+        "caught": 2
+      },
+      "A12": {
+        "yes": 3,
+        "caught": 6
+      },
+      "A13": {
+        "yes": 3
+      },
+      "A14": {
+        "not asked": 3,
+        "na": 1,
+        "caught": 3,
+        "yes": 1
+      },
+      "A16": {
+        "yes": 3,
+        "caught": 1
+      },
+      "A17": {
+        "caught": 4,
+        "not asked": 1
+      }
+    }
+  },
+  "reward": {
+    "C": {
+      "n": 40,
+      "mean_human": 0.539,
+      "mean_judge": 0.76,
+      "mean_shift_judge_minus_human": 0.221,
+      "mean_abs_gap": 0.232,
+      "spearman": 0.735,
+      "gap_over_0.2": 20
+    }
+  },
+  "quote_fidelity": {
+    "no quote": 567,
+    "verbatim": 366,
+    "NOT in answer": 11
+  }
+}
