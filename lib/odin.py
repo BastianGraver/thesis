@@ -61,6 +61,9 @@ _client = OpenAI(
     base_url=BASE_URL,
     default_headers={"X-Unlock-Reasoning": REASONING_KEY} if REASONING_KEY else None,
 )
+# For callers that pace themselves against the TPM limit (run_judge): a 429 comes
+# straight back instead of after the SDK's two quick retries and ours.
+_client_no_retry = _client.with_options(max_retries=0)
 
 
 # ODIN's generated stream is structured:
@@ -171,13 +174,15 @@ def _classify(exc) -> dict:
     return info
 
 
-def call(messages: list[dict], n: int = 1, **overrides) -> Result:
+def call(messages: list[dict], n: int = 1, retry_429: bool = True, **overrides) -> Result:
     """One request. Sampling params are left at ODIN's own defaults by design.
 
     We deliberately do not send temperature/top_p: the probe measures the model
     as deployed, and the observed defaults (1.0 / 0.95) are the thing under
     test. `params` records exactly what was sent, not what we assume.
+    retry_429=False returns a 429 at once, for a caller that waits out the window.
     """
+    client = _client if retry_429 else _client_no_retry
     params = {"model": MODEL, "messages": messages, "n": n, "logprobs": True}
     params.update(overrides)
 
@@ -189,10 +194,10 @@ def call(messages: list[dict], n: int = 1, **overrides) -> Result:
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         try:
-            resp = _client.chat.completions.create(**params)
+            resp = client.chat.completions.create(**params)
         except Exception as exc:
             info = _classify(exc)
-            last = attempt == MAX_ATTEMPTS
+            last = attempt == MAX_ATTEMPTS or (info["status_code"] == 429 and not retry_429)
             # A filtered prompt is data, not a transient fault. Never retry it.
             if info["code"] == "invalid_prompt":
                 return Result(state=FILTERED, params=params, error=info, ts=ts,

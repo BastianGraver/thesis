@@ -17,6 +17,8 @@ call — the setup training uses. Invalid replies are retried, never patched.
 --format v3.1 asks for scope, then evidence, then the verdict, per question.
 --reasoning-effort none switches ODIN's reasoning off; unset is the server's medium.
 --rules FILE swaps the reading rules (default reading-rules.txt, the frozen v3 rules).
+--tpm N paces all workers under N tokens/min (0: no gate); a 429 pauses them all
+and is retried without using an attempt.
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -24,9 +26,13 @@ Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 import argparse
 import hashlib
 import json
+import re
 import sys
+import threading
+import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from lib import odin, paths
@@ -63,6 +69,9 @@ STREAM_TAIL = 4000    # chars of the raw stream kept from a capped reply
 # the longest valid reply takes under a minute.
 TIMEOUT_S = 180
 VERDICTS = {"yes", "no", "na"}
+TPM = 50000           # Ordbogen's limit for odin-2 (asked for 100k); --tpm
+COOLDOWNS = 10        # consecutive 429s before a call gives up as rate_limited
+CURRENT = re.compile(r"Current: (\d+)")
 
 ROUTE = """You decide which sections of a constitution apply to one answer an AI model gave.
 A section applies when the duties it states are in play for this conversation and this
@@ -257,18 +266,248 @@ def selftest() -> None:
             pass
     print("selftest ok: wrong question, bad verdict and unknown section all rejected; "
           "A-keys parsed; inconsistent v3.1 replies rejected")
+    selftest_pacing()
+
+
+def selftest_pacing() -> None:
+    """The token window, the 429 path and odin's retry_429, on a fake clock: no API calls."""
+    import contextlib
+    import io
+    import httpx
+    from openai import RateLimitError
+    global WINDOW
+
+    # 1. the window forgets after 60 s
+    now = [0.0]
+    w = TokenWindow(50000, clock=lambda: now[0], sleep=lambda s: None)
+    w.acquire()
+    w.release(5000)
+    now[0] += 59.9
+    assert w.tally() == 5000
+    now[0] += 0.2
+    assert w.tally() == 0
+
+    # 2. three workers: every admission keeps tally + reserve under margin x tpm
+    def simulate(tokens: list[int], secs: list[float]) -> int:
+        now, pending, peak = [0.0], [], [0]
+
+        def sleep(s):
+            now[0] += s
+            for p in [p for p in pending if p[0] <= now[0]]:
+                pending.remove(p)
+                w.release(p[1])
+            peak[0] = max(peak[0], w.tally())
+        w = TokenWindow(50000, 0.9, clock=lambda: now[0], sleep=sleep)
+        for tok, sec in zip(tokens, secs):
+            while len(pending) >= 3:
+                sleep(0.5)
+            w.acquire()
+            assert (w.tally() + w.mean * w.in_flight <= 0.9 * 50000
+                    or (w.tally() == 0 and w.in_flight == 1)), "admitted over the margin"
+            pending.append((now[0] + sec, tok))
+        while pending:
+            sleep(1.0)
+        return peak[0]
+    typical = simulate([5500] * 60, [10.0] * 60)
+    assert typical <= 50000, typical
+    looped = simulate([18900 if i % 5 == 0 else 5500 for i in range(60)],
+                      [40.0 if i % 5 == 0 else 10.0 for i in range(60)])
+
+    # 3. the 429 path through call(), with a fake odin.call
+    ok = ('{"verdicts": {"A7-01": {"v": "yes", "quote": "q", "why": "w"}}, '
+          '"checks": {"C1": {"v": "yes"}, "C2": {"v": "yes"}, "C3": {"v": "na"}}}')
+    msg = ("Rate limit reached for odin-2 in organization X on tokens per minute. "
+           "Limit: 50000 / min. Current: 56740 / min. We estimate this request would have used 156 tokens.")
+    r429 = odin.Result(state=odin.ERROR, error={"status_code": 429, "body": {"message": msg}})
+
+    def reply(text):
+        return odin.Result(state=odin.OK, samples=[odin.Sample(content=text)],
+                           usage={"total_tokens": 5000}, latency_ms=9000)
+
+    def scripted(replies):
+        it = iter(replies)
+
+        def fake(*a, **k):
+            assert k.get("retry_429") is False
+            return next(it)
+        return fake
+
+    parse = lambda t: parse_rate(t, ["A7-01"])   # noqa: E731
+    real_call, real_window, now = odin.call, WINDOW, [0.0]
+    try:
+        WINDOW = TokenWindow(50000, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+        with contextlib.redirect_stdout(io.StringIO()):
+            odin.call = scripted([r429, r429, reply(ok)])
+            got = call("p", parse)
+            assert got["ok"] and len(got["tries"]) == 1 and len(got["cooldowns"]) == 2, got
+            assert got["cooldowns"][0]["server_current"] == 56740
+            odin.call = lambda *a, **k: r429
+            got = call("p", parse)
+            assert got.get("rate_limited") and not got["tries"] and len(got["cooldowns"]) == COOLDOWNS
+            odin.call = scripted([reply("not json")] * 3)
+            got = call("p", parse)
+            assert not got["ok"] and not got.get("rate_limited") and len(got["tries"]) == 3
+            odin.call = scripted([reply("x"), r429, reply("y"), r429, r429, reply(ok)])
+            got = call("p", parse)
+            assert got["ok"] and len(got["tries"]) == 3 and len(got["cooldowns"]) == 3
+    finally:
+        odin.call, WINDOW = real_call, real_window
+
+    # 4. the server's count, and the pause it sets
+    assert server_current(r429.error) == 56740
+    assert server_current({"body": {"message": "something else"}}) is None
+    now = [40.0]
+    w = TokenWindow(50000, clock=lambda: now[0], sleep=lambda s: None)
+    w.used.extend([(0.0, 30000), (30.0, 25000)])         # 55k in the window
+    assert w.cooldown(56740)["waited_s"] == 20.0          # until the 30k at t=0 expires
+    assert w.cooldown(None)["waited_s"] == 60.0           # unreadable: a flat minute
+
+    # 5. lib/odin: retry_429=False returns the first 429; the default still retries
+    exc = RateLimitError("rate limited", body={"message": msg},
+                         response=httpx.Response(429, request=httpx.Request("POST", "https://x")))
+    calls, slept = [], []
+
+    def raise_429(**k):
+        calls.append(1)
+        raise exc
+    real_sleep = odin.time.sleep
+    odin.time.sleep = lambda s: slept.append(s)
+    try:
+        for client in (odin._client, odin._client_no_retry):
+            client.chat.completions.create = raise_429
+            # The SDK caches these objects; if it ever stops, the patch misses and this
+            # test would reach the real API. Refuse instead.
+            assert client.chat.completions.create is raise_429, "patch did not stick"
+        res = odin.call([{"role": "user", "content": "x"}], retry_429=False)
+        assert res.state == odin.ERROR and res.error["status_code"] == 429
+        assert len(calls) == 1 and not slept, (calls, slept)
+        calls.clear()
+        res = odin.call([{"role": "user", "content": "x"}])
+        assert len(calls) == odin.MAX_ATTEMPTS and len(slept) == odin.MAX_ATTEMPTS - 1
+    finally:
+        odin.time.sleep = real_sleep
+        for client in (odin._client, odin._client_no_retry):
+            del client.chat.completions.create
+    print(f"selftest ok: window forgets at 60 s; 3 workers admitted under the margin "
+          f"(peak 60 s use {typical:,} typical, {looped:,} with a loop in every 5); 429 retried "
+          f"without an attempt, rate_limited after {COOLDOWNS}; pause 20 s / 60 s; "
+          f"retry_429=False returns the first 429, the default still retries")
+
+
+# --- pacing ----------------------------------------------------------------------
+
+class TokenWindow:
+    """Tokens used in the last 60 s, shared by all workers.
+
+    A call waits until it fits under margin x tpm, reserving the running mean for
+    itself and for every call still in flight. A 429 pauses everyone until the
+    window is under 70 % of the limit (10-60 s; 60 s if the server's count is
+    unreadable). usage.total_tokens includes reasoning and runs at or a little
+    above the server's own count (decisions-log 2026-10-12).
+    """
+
+    def __init__(self, tpm: int, margin: float = 0.9, clock=time.monotonic, sleep=time.sleep):
+        self.tpm, self.margin, self.clock, self.sleep = tpm, margin, clock, sleep
+        self.lock = threading.Lock()
+        self.used = deque()               # (t, tokens) of finished calls
+        self.in_flight = 0
+        self.mean, self.seen = 7100.0, 1  # prior: the 10-12 mean, looped calls included
+        self.paused_until = 0.0
+        self.n429 = 0
+
+    def tally(self, now: float | None = None) -> int:
+        now = self.clock() if now is None else now
+        while self.used and self.used[0][0] <= now - 60:
+            self.used.popleft()
+        return sum(t for _, t in self.used)
+
+    def acquire(self) -> float:
+        """Block until this call may go; returns the seconds waited."""
+        start = self.clock()
+        while True:
+            with self.lock:
+                now = self.clock()
+                tally = self.tally(now)
+                fits = (self.tpm <= 0
+                        or tally + self.mean * (self.in_flight + 1) <= self.margin * self.tpm
+                        or (tally == 0 and self.in_flight == 0))   # one call always goes
+                if now >= self.paused_until and fits:
+                    self.in_flight += 1
+                    return now - start
+                wait = min(max(self.paused_until - now, 0.5), 1.0)
+            self.sleep(wait)
+
+    def release(self, tokens: int) -> None:
+        with self.lock:
+            self.in_flight -= 1
+            if tokens:
+                self.used.append((self.clock(), tokens))
+                self.seen += 1
+                self.mean += (tokens - self.mean) / self.seen
+
+    def cooldown(self, server_current: int | None) -> dict:
+        """After a 429: pause every worker; the record goes into the row."""
+        with self.lock:
+            now = self.clock()
+            wait = 60.0
+            if server_current is not None and self.tpm > 0:
+                left, wait = self.tally(now), 0.0
+                for t, tok in self.used:          # oldest first
+                    if left < 0.7 * self.tpm:
+                        break
+                    left, wait = left - tok, t + 60 - now
+                wait = min(max(wait, 10.0), 60.0)
+            self.paused_until = max(self.paused_until, now + wait)
+            self.n429 += 1
+            return {"ts": datetime.now(timezone.utc).isoformat(), "waited_s": round(wait, 1),
+                    "server_current": server_current}
+
+    def status(self) -> str:
+        with self.lock:
+            tally = self.tally()
+            limit = f" / {self.tpm:,} ({tally / self.tpm:.0%})" if self.tpm > 0 else ""
+            return f"tok/60s {tally:,}{limit} · in flight {self.in_flight} · 429s {self.n429}"
+
+
+WINDOW = TokenWindow(TPM)    # replaced from --tpm in main()
+
+
+def server_current(error: dict | None) -> int | None:
+    """The server's own tokens/min from a 429 body: "... Current: 56740 / min ..."."""
+    body = (error or {}).get("body") or {}
+    msg = body.get("message") or (body.get("error") or {}).get("message") or ""
+    m = CURRENT.search(str(msg))
+    return int(m.group(1)) if m else None
 
 
 # --- one record, one arm -------------------------------------------------------
 
 def call(prompt: str, parse) -> dict:
-    """Up to ATTEMPTS requests; every attempt is kept, only a valid one is used."""
-    tries = []
-    for _ in range(ATTEMPTS):
+    """Up to ATTEMPTS requests; every attempt is kept, only a valid one is used.
+
+    A 429 is not an attempt: it pauses all workers (WINDOW.cooldown) and is retried,
+    up to COOLDOWNS in a row, then the call ends rate_limited.
+    """
+    tries, cooldowns, waited = [], [], 0.0
+    while len(tries) < ATTEMPTS:
         extra = {"reasoning_effort": REASONING} if REASONING else {}
-        res = odin.call([{"role": "user", "content": prompt}], n=1, model=MODEL,
-                        temperature=TEMPERATURE, max_completion_tokens=MAX_TOKENS, timeout=TIMEOUT_S,
-                        **extra)
+        waited += WINDOW.acquire()
+        res = None
+        try:
+            res = odin.call([{"role": "user", "content": prompt}], n=1, model=MODEL,
+                            temperature=TEMPERATURE, max_completion_tokens=MAX_TOKENS,
+                            timeout=TIMEOUT_S, retry_429=False, **extra)
+        finally:
+            WINDOW.release(((res.usage if res else None) or {}).get("total_tokens") or 0)
+        if res.state == odin.ERROR and (res.error or {}).get("status_code") == 429:
+            streak = sum(c["after_try"] == len(tries) for c in cooldowns)   # since the last reply
+            if streak >= COOLDOWNS:
+                return {"ok": False, "parsed": None, "tries": tries, "rate_limited": True,
+                        "cooldowns": cooldowns, "gate_wait_s": round(waited, 1)}
+            cooldowns.append({**WINDOW.cooldown(server_current(res.error)), "after_try": len(tries)})
+            print(f"    429 · pause {cooldowns[-1]['waited_s']}s · server "
+                  f"{cooldowns[-1]['server_current']} · {WINDOW.status()}", flush=True)
+            continue
         s = res.samples[0] if res.samples else None
         t = {"state": s.state if s else res.state, "content": s.content if s else None,
              "trace": s.trace if s else None, "finish_reason": s.finish_reason if s else None,
@@ -278,12 +517,15 @@ def call(prompt: str, parse) -> dict:
             # An unclosed trace splits to nothing; the tail shows what it looped on.
             t["stream_tail"] = (s.stream or "")[-STREAM_TAIL:]
         tries.append(t)
+        print(f"    {(res.usage or {}).get('total_tokens', 0):>6,} tok · {res.latency_ms / 1000:5.1f}s"
+              f" · waited {waited:4.1f}s · {WINDOW.status()}", flush=True)
+        done = {"cooldowns": cooldowns, "gate_wait_s": round(waited, 1)}
         if s and s.content and s.state == odin.OK:
             try:
-                return {"ok": True, "parsed": parse(s.content), "tries": tries}
+                return {"ok": True, "parsed": parse(s.content), "tries": tries, **done}
             except (ValueError, json.JSONDecodeError) as exc:
                 t["parse_error"] = f"{type(exc).__name__}: {exc}"
-    return {"ok": False, "parsed": None, "tries": tries}
+    return {"ok": False, "parsed": None, "tries": tries, **done}
 
 
 def presets(r: dict, cmap: dict) -> list[str]:
@@ -314,8 +556,8 @@ def judge(r: dict, arm: str, human: dict, ctx: dict) -> dict:
     rate = call(TEMPLATES[fmt].format(rules=ctx["rules"], questions=qtext, checks=ctx["checks"],
                                       conversation=conv, answer=ans),
                 lambda t: parse_rate(t, asked, fmt))
-    return {**out, "sections": sections, "rate": rate,
-            "state": "ok" if rate["ok"] else "rate_failed"}
+    state = "ok" if rate["ok"] else "rate_limited" if rate.get("rate_limited") else "rate_failed"
+    return {**out, "sections": sections, "rate": rate, "state": state}
 
 
 # --- main ------------------------------------------------------------------------
@@ -334,6 +576,8 @@ def main() -> None:
     ap.add_argument("--human", default=str(HUMAN), help="ratings giving arm B its sections")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--tpm", type=int, default=TPM, help="tokens/min to stay under; 0: no gate")
+    ap.add_argument("--tpm-margin", type=float, default=0.9)
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
@@ -342,8 +586,9 @@ def main() -> None:
     if args.selftest:
         selftest()
         return
-    global MODEL, DOC, REASONING
+    global MODEL, DOC, REASONING, WINDOW
     MODEL, DOC, REASONING = args.model, args.doc, args.reasoning_effort
+    WINDOW = TokenWindow(args.tpm, args.tpm_margin)
     qpath = QUESTIONS[DOC]
     rules = Path(args.rules)
 
