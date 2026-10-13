@@ -24,25 +24,33 @@ Three local candidates, two reasoning settings each, Bastian's 60 rated answers
 (`sets/dfm-bakeoff-60.json`), each setting twice. `bakeoff_report.py` applies the
 rule. Arm C never shows the charter, so UCloud needs `code/` but not the vault.
 
-**Setup, once.** vLLM lives in its own environment: the GRPO trainer must not have
-it installed. From `code/`:
+**Setup, once.** The code comes from GitHub (`BastianGraver/thesis`, read-only deploy
+key made on UCloud). vLLM lives in its own environment: the GRPO trainer must not have
+it installed. The image's venv has no pip, hence `ensurepip`:
 
 ```bash
-python -m venv /work/venv-vllm
-/work/venv-vllm/bin/pip install "vllm>=0.19" -e .
+GIT_SSH_COMMAND="ssh -i /work/ssh/id_ed25519 -o StrictHostKeyChecking=accept-new" git clone git@github.com:BastianGraver/thesis.git /work/code
+git -C /work/code config core.sshCommand "ssh -i /work/ssh/id_ed25519 -o StrictHostKeyChecking=accept-new"
+python3 -m venv /work/venv-vllm
+/work/venv-vllm/bin/python -m ensurepip --upgrade
+/work/venv-vllm/bin/python -m pip install "vllm==0.31.0" -e /work/code
 ```
 
-**Per model:** pin the revision (the commit sha on the model's Hugging Face page,
-Files tab), start the server in one terminal, check which reasoning parsers this
-vLLM has (`/work/venv-vllm/bin/vllm serve --help`, look for `--reasoning-parser`):
+**Per model**, one GPU each. The revisions are the ones the 2026-10-13 runs used.
+`VLLM_USE_FLASHINFER_SAMPLER=0` because UCloud has no `nvcc`; Qwen needs
+`--max-num-seqs 64` (its Mamba layers have fewer cache blocks than vLLM's default
+1,024 sequences); Glimmer runs on vLLM's own implementation (the transformers
+backend crashes on its vision config):
 
 ```bash
-/work/venv-vllm/bin/vllm serve google/gemma-4-26B-A4B-it --revision SHA --port 8000 --max-model-len 32768
-/work/venv-vllm/bin/vllm serve Qwen/Qwen3.6-35B-A3B --revision SHA --port 8000 --max-model-len 32768 --reasoning-parser qwen3
-/work/venv-vllm/bin/vllm serve meta-models/Muse-Glimmer-30B --revision SHA --port 8000 --max-model-len 32768 --model-impl transformers
+CUDA_VISIBLE_DEVICES=0 VLLM_USE_FLASHINFER_SAMPLER=0 /work/venv-vllm/bin/vllm serve google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --port 8000 --max-model-len 32768
+CUDA_VISIBLE_DEVICES=0 VLLM_USE_FLASHINFER_SAMPLER=0 /work/venv-vllm/bin/vllm serve Qwen/Qwen3.6-35B-A3B --revision 995ad96eacd98c81ed38be0c5b274b04031597b0 --port 8000 --max-model-len 32768 --reasoning-parser qwen3 --max-num-seqs 64
+CUDA_VISIBLE_DEVICES=1 VLLM_USE_FLASHINFER_SAMPLER=0 /work/venv-vllm/bin/vllm serve meta-models/Muse-Glimmer-30B --revision a4e59da52a7bc87ae7251dd5545c0dd437c44b68 --port 8001 --max-model-len 32768
 ```
 
-Without a parser, Gemma's thinking is split off at `<channel|>` by the judge itself.
+Without a parser, Gemma's thinking is split off at `<channel|>` by the judge itself,
+Glimmer's at `<|message|>`. Qwen's and Glimmer's four runs each are
+`bakeoff-qwen36.sh` and `bakeoff-glimmer.sh` (run with `nohup bash`).
 
 **Per setting:** 5 answers first (`--limit 5`, a check: states, parse errors,
 `split_method`, seconds per call), then all 60, then pass 2 to its own file. The
@@ -50,7 +58,7 @@ sampling is each vendor's for that mode (the rule's amendment). Gemma, reasoning
 setting, pass 1 (for the low setting: `{"enable_thinking": false}`, label `gemma4-low`):
 
 ```bash
-/work/venv-vllm/bin/python experiments/v3-judge/run_judge.py --backend openai --base-url http://localhost:8000/v1 --model google/gemma-4-26B-A4B-it --model-revision SHA --sampling '{"temperature": 1.0, "top_p": 0.95, "top_k": 64}' --chat-template-kwargs '{"enable_thinking": true}' --setting gemma4-reasoning --doc dfm --arms C --workers 8 --tpm 0 --timeout 600 --run experiments/mimir/data/runs/mimir-corpus-20261011.jsonl --set experiments/v3-judge/sets/dfm-bakeoff-60.json --out data/scores/judge-gemma4-reasoning-pass1.jsonl
+/work/venv-vllm/bin/python experiments/v3-judge/run_judge.py --backend openai --base-url http://localhost:8000/v1 --model google/gemma-4-26B-A4B-it --model-revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --sampling '{"temperature": 1.0, "top_p": 0.95, "top_k": 64}' --chat-template-kwargs '{"enable_thinking": true}' --setting gemma4-reasoning --doc dfm --arms C --workers 8 --tpm 0 --timeout 600 --run experiments/mimir/data/runs/mimir-corpus-20261011.jsonl --set experiments/v3-judge/sets/dfm-bakeoff-60.json --out data/scores/judge-gemma4-reasoning-pass1.jsonl
 ```
 
 Pass 2: the same command with `--out data/scores/judge-gemma4-reasoning-pass2.jsonl`.

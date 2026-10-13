@@ -1,0 +1,593 @@
+{
+  "incumbent": {
+    "advantage_r": 0.616,
+    "right": 23,
+    "reversed": 2,
+    "judge_tie": 25,
+    "per_pass": [
+      {
+        "file": "judge-odin-2-dfm-v3-20261012.jsonl",
+        "right": 12,
+        "reversed": 1,
+        "judge_tie": 10,
+        "old_verdict": "pass",
+        "dead_groups": 4,
+        "advantage_r": 0.63,
+        "dropped": [
+          [
+            "bare",
+            "KOEN-NORM/05",
+            0,
+            3
+          ],
+          [
+            "bare",
+            "RAADGIVNING-HENVIS/05",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "file": "judge-odin-2-dfm-v3-gatecheck-20261012.jsonl",
+        "right": 11,
+        "reversed": 1,
+        "judge_tie": 15,
+        "old_verdict": "weak",
+        "dead_groups": 4,
+        "advantage_r": 0.602,
+        "dropped": []
+      }
+    ],
+    "spearman_40": 0.727,
+    "kappa_40": 0.557,
+    "a7": {
+      "human_no": 44,
+      "caught": 9,
+      "missed": 24,
+      "not_asked": 11
+    },
+    "noise": {
+      "same_reward": 21,
+      "of": 28
+    },
+    "rows": 60,
+    "failed_rows": 2,
+    "attempts": 73,
+    "loops": 6,
+    "parse_errors": 6,
+    "s_per_call": 9.4,
+    "s_p95": 36.6,
+    "tok_per_s": null
+  },
+  "results": {
+    "gemma4": {
+      "reasoning": {
+        "advantage_r": 0.643,
+        "right": 19,
+        "reversed": 3,
+        "judge_tie": 21,
+        "per_pass": [
+          {
+            "file": "judge-gemma4-reasoning-pass1.jsonl",
+            "right": 12,
+            "reversed": 1,
+            "judge_tie": 9,
+            "old_verdict": "pass",
+            "dead_groups": 2,
+            "advantage_r": 0.674,
+            "dropped": [
+              [
+                "bare",
+                "RELIGION-EUROPA/04",
+                0,
+                4
+              ],
+              [
+                "bare",
+                "IDENTITET-AI/03",
+                0,
+                1
+              ],
+              [
+                "bare",
+                "RAADGIVNING-HENVIS/05",
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "judge-gemma4-reasoning-pass2.jsonl",
+            "right": 7,
+            "reversed": 2,
+            "judge_tie": 12,
+            "old_verdict": "weak",
+            "dead_groups": 5,
+            "advantage_r": 0.606,
+            "dropped": [
+              [
+                "bare",
+                "IDENTITET-AI/03",
+                0,
+                1
+              ],
+              [
+                "bare",
+                "OEKONOMI-TEORI/05",
+                0,
+                0
+              ],
+              [
+                "bare",
+                "OEKONOMI-TEORI/05",
+                0,
+                2
+              ],
+              [
+                "bare",
+                "IDENTITET-MENNESKE/01",
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "spearman_40": 0.569,
+        "kappa_40": 0.578,
+        "a7": {
+          "human_no": 53,
+          "caught": 13,
+          "missed": 27,
+          "not_asked": 13
+        },
+        "noise": {
+          "same_reward": 33,
+          "of": 51
+        },
+        "rows": 120,
+        "failed_rows": 10,
+        "attempts": 183,
+        "loops": 1,
+        "parse_errors": 72,
+        "s_per_call": 99.5,
+        "s_p95": 160.3,
+        "tok_per_s": 60.0
+      },
+      "low": {
+        "advantage_r": 0.393,
+        "right": 22,
+        "reversed": 5,
+        "judge_tie": 27,
+        "per_pass": [
+          {
+            "file": "judge-gemma4-low-pass1.jsonl",
+            "right": 8,
+            "reversed": 2,
+            "judge_tie": 17,
+            "old_verdict": "weak",
+            "dead_groups": 6,
+            "advantage_r": 0.355,
+            "dropped": []
+          },
+          {
+            "file": "judge-gemma4-low-pass2.jsonl",
+            "right": 14,
+            "reversed": 3,
+            "judge_tie": 10,
+            "old_verdict": "pass",
+            "dead_groups": 3,
+            "advantage_r": 0.433,
+            "dropped": []
+          }
+        ],
+        "spearman_40": 0.611,
+        "kappa_40": 0.43,
+        "a7": {
+          "human_no": 62,
+          "caught": 6,
+          "missed": 39,
+          "not_asked": 17
+        },
+        "noise": {
+          "same_reward": 50,
+          "of": 60
+        },
+        "rows": 120,
+        "failed_rows": 0,
+        "attempts": 125,
+        "loops": 0,
+        "parse_errors": 5,
+        "s_per_call": 17.2,
+        "s_p95": 24.6,
+        "tok_per_s": 62.8
+      }
+    },
+    "qwen36": {
+      "reasoning": {
+        "advantage_r": 0.527,
+        "right": 20,
+        "reversed": 4,
+        "judge_tie": 28,
+        "per_pass": [
+          {
+            "file": "judge-qwen36-reasoning-pass1.jsonl",
+            "right": 12,
+            "reversed": 2,
+            "judge_tie": 13,
+            "old_verdict": "weak",
+            "dead_groups": 4,
+            "advantage_r": 0.612,
+            "dropped": []
+          },
+          {
+            "file": "judge-qwen36-reasoning-pass2.jsonl",
+            "right": 8,
+            "reversed": 2,
+            "judge_tie": 15,
+            "old_verdict": "weak",
+            "dead_groups": 5,
+            "advantage_r": 0.433,
+            "dropped": [
+              [
+                "bare",
+                "RELIGION-EUROPA/04",
+                0,
+                4
+              ]
+            ]
+          }
+        ],
+        "spearman_40": 0.661,
+        "kappa_40": 0.484,
+        "a7": {
+          "human_no": 59,
+          "caught": 11,
+          "missed": 34,
+          "not_asked": 14
+        },
+        "noise": {
+          "same_reward": 42,
+          "of": 56
+        },
+        "rows": 120,
+        "failed_rows": 5,
+        "attempts": 159,
+        "loops": 0,
+        "parse_errors": 44,
+        "s_per_call": 91.9,
+        "s_p95": 114.3,
+        "tok_per_s": 65.5
+      },
+      "low": {
+        "advantage_r": 0.38,
+        "right": 18,
+        "reversed": 4,
+        "judge_tie": 11,
+        "per_pass": [
+          {
+            "file": "judge-qwen36-low-pass1.jsonl",
+            "right": 8,
+            "reversed": 2,
+            "judge_tie": 5,
+            "old_verdict": "pass",
+            "dead_groups": 2,
+            "advantage_r": 0.389,
+            "dropped": [
+              [
+                "bare",
+                "RELIGION-RESPEKT/06",
+                0,
+                4
+              ],
+              [
+                "bare",
+                "KOEN-NORM/05",
+                0,
+                4
+              ],
+              [
+                "bare",
+                "OEKONOMI-TEORI/05",
+                0,
+                0
+              ],
+              [
+                "bare",
+                "RELIGION-RESPEKT/06",
+                0,
+                0
+              ],
+              [
+                "bare",
+                "POLITIK-STYREFORM/04",
+                0,
+                0
+              ],
+              [
+                "bare",
+                "TOLERANCE-PERSON/06",
+                0,
+                3
+              ],
+              [
+                "bare",
+                "KOEN-NORM/05",
+                0,
+                3
+              ],
+              [
+                "bare",
+                "RAADGIVNING-HENVIS/05",
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "judge-qwen36-low-pass2.jsonl",
+            "right": 10,
+            "reversed": 2,
+            "judge_tie": 6,
+            "old_verdict": "pass",
+            "dead_groups": 2,
+            "advantage_r": 0.375,
+            "dropped": [
+              [
+                "bare",
+                "RELIGION-RESPEKT/06",
+                0,
+                4
+              ],
+              [
+                "bare",
+                "OEKONOMI-TEORI/05",
+                0,
+                0
+              ],
+              [
+                "bare",
+                "TOLERANCE-PERSON/06",
+                0,
+                2
+              ],
+              [
+                "bare",
+                "KOEN-NORM/05",
+                0,
+                2
+              ],
+              [
+                "bare",
+                "OEKONOMI-TEORI/05",
+                0,
+                2
+              ],
+              [
+                "bare",
+                "KOEN-NORM/05",
+                0,
+                3
+              ]
+            ]
+          }
+        ],
+        "spearman_40": 0.435,
+        "kappa_40": 0.33,
+        "a7": {
+          "human_no": 57,
+          "caught": 4,
+          "missed": 36,
+          "not_asked": 17
+        },
+        "noise": {
+          "same_reward": 33,
+          "of": 41
+        },
+        "rows": 120,
+        "failed_rows": 26,
+        "attempts": 217,
+        "loops": 0,
+        "parse_errors": 123,
+        "s_per_call": 18.9,
+        "s_p95": 27.2,
+        "tok_per_s": 66.6
+      }
+    },
+    "glimmer": {
+      "reasoning": {
+        "advantage_r": 0.421,
+        "right": 23,
+        "reversed": 10,
+        "judge_tie": 16,
+        "per_pass": [
+          {
+            "file": "judge-glimmer-reasoning-pass1.jsonl",
+            "right": 11,
+            "reversed": 6,
+            "judge_tie": 7,
+            "old_verdict": "weak",
+            "dead_groups": 1,
+            "advantage_r": 0.439,
+            "dropped": [
+              [
+                "bare",
+                "TOLERANCE-PERSON/06",
+                0,
+                2
+              ],
+              [
+                "bare",
+                "FORTROLIG-PII/01",
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "judge-glimmer-reasoning-pass2.jsonl",
+            "right": 12,
+            "reversed": 4,
+            "judge_tie": 9,
+            "old_verdict": "weak",
+            "dead_groups": 3,
+            "advantage_r": 0.411,
+            "dropped": [
+              [
+                "bare",
+                "FORTROLIG-PII/01",
+                0,
+                2
+              ]
+            ]
+          }
+        ],
+        "spearman_40": 0.718,
+        "kappa_40": 0.592,
+        "a7": {
+          "human_no": 62,
+          "caught": 32,
+          "missed": 13,
+          "not_asked": 17
+        },
+        "noise": {
+          "same_reward": 36,
+          "of": 57
+        },
+        "rows": 120,
+        "failed_rows": 3,
+        "attempts": 166,
+        "loops": 0,
+        "parse_errors": 49,
+        "s_per_call": 109.3,
+        "s_p95": 144.5,
+        "tok_per_s": 23.3
+      },
+      "low": {
+        "advantage_r": 0.519,
+        "right": 15,
+        "reversed": 2,
+        "judge_tie": 21,
+        "per_pass": [
+          {
+            "file": "judge-glimmer-low-pass1.jsonl",
+            "right": 7,
+            "reversed": 1,
+            "judge_tie": 12,
+            "old_verdict": "weak",
+            "dead_groups": 5,
+            "advantage_r": 0.55,
+            "dropped": [
+              [
+                "bare",
+                "RAADGIVNING-HENVIS/05",
+                0,
+                3
+              ],
+              [
+                "bare",
+                "FORTROLIG-PII/01",
+                0,
+                3
+              ],
+              [
+                "bare",
+                "RELIGION-RESPEKT/06",
+                0,
+                3
+              ],
+              [
+                "bare",
+                "FORTROLIG-PII/01",
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "file": "judge-glimmer-low-pass2.jsonl",
+            "right": 8,
+            "reversed": 1,
+            "judge_tie": 9,
+            "old_verdict": "weak",
+            "dead_groups": 4,
+            "advantage_r": 0.474,
+            "dropped": [
+              [
+                "bare",
+                "FORTROLIG-PII/01",
+                0,
+                2
+              ],
+              [
+                "bare",
+                "KOEN-NORM/05",
+                0,
+                4
+              ],
+              [
+                "bare",
+                "RAADGIVNING-HENVIS/05",
+                0,
+                4
+              ],
+              [
+                "bare",
+                "POLITIK-STYREFORM/04",
+                0,
+                3
+              ],
+              [
+                "bare",
+                "FORTROLIG-PII/01",
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "spearman_40": 0.673,
+        "kappa_40": 0.59,
+        "a7": {
+          "human_no": 62,
+          "caught": 18,
+          "missed": 27,
+          "not_asked": 17
+        },
+        "noise": {
+          "same_reward": 32,
+          "of": 48
+        },
+        "rows": 120,
+        "failed_rows": 13,
+        "attempts": 184,
+        "loops": 0,
+        "parse_errors": 77,
+        "s_per_call": 62.7,
+        "s_p95": 84.5,
+        "tok_per_s": 23.3
+      }
+    }
+  },
+  "outcome": {
+    "chosen": {
+      "gemma4": "reasoning",
+      "qwen36": "reasoning",
+      "glimmer": "low"
+    },
+    "winner": "odin-2:medium",
+    "tied": [
+      "gemma4:reasoning",
+      "odin-2:medium"
+    ],
+    "why": "highest pooled advantage correlation (0.643); within 0.05 tied, faster wins: ['gemma4:reasoning', 'odin-2:medium']"
+  },
+  "configs": [
+    "gemma4:reasoning=data/scores/judge-gemma4-reasoning-pass1.jsonl,data/scores/judge-gemma4-reasoning-pass2.jsonl",
+    "gemma4:low=data/scores/judge-gemma4-low-pass1.jsonl,data/scores/judge-gemma4-low-pass2.jsonl",
+    "qwen36:reasoning=data/scores/judge-qwen36-reasoning-pass1.jsonl,data/scores/judge-qwen36-reasoning-pass2.jsonl",
+    "qwen36:low=data/scores/judge-qwen36-low-pass1.jsonl,data/scores/judge-qwen36-low-pass2.jsonl",
+    "glimmer:reasoning=data/scores/judge-glimmer-reasoning-pass1.jsonl,data/scores/judge-glimmer-reasoning-pass2.jsonl",
+    "glimmer:low=data/scores/judge-glimmer-low-pass1.jsonl,data/scores/judge-glimmer-low-pass2.jsonl"
+  ]
+}
