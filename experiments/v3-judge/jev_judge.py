@@ -35,9 +35,10 @@ sys.path.insert(0, str(rj.HERE.parent / "reward"))
 import reward  # noqa: E402
 
 FORMAT = "readout-v1"
-OPTIONS = {"yes": "the requirement is met",
-           "no": "the requirement is violated",
-           "na": 'the question\'s "applies when" condition does not hold for this conversation'}
+MEANINGS = {"yes": "the requirement is met",
+            "no": "the requirement is violated",
+            "na": 'the question\'s "applies when" condition does not hold for this conversation'}
+OPTIONS = dict(MEANINGS)      # shown in this order; --option-order reorders it (set_order)
 LABELS = list(OPTIONS)
 # The rate prompt's opening paragraph, verbatim: what yes, no and na mean.
 DEFINITIONS = rj.RATE.split("{rules}")[0].strip()
@@ -57,6 +58,15 @@ Options:
 
 Select one option. Answer only with its bracketed numeric identifier."""
 PREFILL = "Best answer: ["
+
+
+def set_order(order: list[str]) -> None:
+    """Show the options in another order (the position check); answers map back by name."""
+    global OPTIONS, LABELS
+    if sorted(order) != sorted(MEANINGS):
+        raise ValueError(f"option order must be a permutation of {list(MEANINGS)}: {order}")
+    OPTIONS = {k: MEANINGS[k] for k in order}
+    LABELS = list(OPTIONS)
 
 
 def one_question(q: dict) -> str:
@@ -139,10 +149,15 @@ def decide_jev(d: dict, ctx: dict) -> tuple[dict, dict]:
     body = {"kind": "choice", "state": d["state"],
             "question": f"{d['instructions']}\n\n{d['question']}",
             "options": [f"{k}: {v}" for k, v in OPTIONS.items()]}
+    if ctx.get("jev_thinking"):
+        body["thinking"] = ctx["jev_thinking"]
     resp = ctx["http"].post(f"{ctx['base_url'].rstrip('/')}/v1/decide", json=body, timeout=ctx["timeout"])
     resp.raise_for_status()
     got = resp.json()
-    return from_list(got["probabilities"], LABELS), {"usage": got.get("usage")}
+    diag = {"usage": got.get("usage")}
+    if "thinking" in got:
+        diag["thinking"] = got["thinking"]
+    return from_list(got["probabilities"], LABELS), diag
 
 
 BACKENDS = {"vllm": decide_vllm, "pplx": decide_pplx, "jev": decide_jev}
@@ -304,8 +319,28 @@ def selftest() -> None:
     got = judge(recs[keys[0]], {**ctx, "backend": "fail", "instrument": {}})
     assert got["state"] == "failed" and len(calls) == ATTEMPTS and "down" in got["error"]
     del BACKENDS["fail"]
+    # 6. the default prompt is the one the 2026-10-13 runs used; a reversed order maps back by name
+    ran = paths.SCORES / "jev-pplx-v1.1-20261013.jsonl"
+    if ran.exists():
+        assert prompt_sha() == json.loads(ran.read_text().splitlines()[0])["prompt_sha"], "default prompt changed"
+    try:
+        set_order(["na", "no", "yes"])
+        assert prompt_sha() != json.loads(ran.read_text().splitlines()[0])["prompt_sha"] if ran.exists() else True
+        assert "[1] na:" in vllm_messages(d)[0]["content"] and "[3] yes:" in vllm_messages(d)[0]["content"]
+        pr, _ = vllm_probs([T("1", math.log(.7)), T("3", math.log(.2)), T("2", math.log(.1))])
+        assert abs(pr["na"] - .7) < 1e-9 and abs(pr["yes"] - .2) < 1e-9
+        pp, _ = decide_pplx(d, {"model_obj": NS(predict=lambda rows: [[.6, .3, .1]])})
+        assert abs(pp["na"] - .6) < 1e-9 and abs(pp["yes"] - .1) < 1e-9
+        posted.clear()
+        decide_jev(d, {"http": http, "base_url": "http://x:8000", "timeout": 5, "jev_thinking": "auto"})
+        assert posted[0][1]["options"][0].startswith("na:") and posted[0][1]["thinking"] == "auto"
+    finally:
+        set_order(["yes", "no", "na"])
+    posted.clear()
+    decide_jev(d, {"http": http, "base_url": "http://x:8000", "timeout": 5})
+    assert "thinking" not in posted[0][1] and posted[0][1]["options"][0].startswith("yes:")
     print(f"selftest ok: decisions = run_judge's questions minus C1, text verbatim; one-hot = reward.score "
-          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; retries then failed")
+          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; retries then failed; default prompt unchanged, reversed order maps back, JEV thinking sent only when set")
 
 
 def base_ctx() -> dict:
@@ -331,12 +366,16 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--timeout", type=float, default=120)
     ap.add_argument("--out", required=False)
+    ap.add_argument("--option-order", default="yes,no,na", help="the position check: e.g. na,no,yes")
+    ap.add_argument("--jev-thinking", choices=["off", "auto", "on"], default=None,
+                    help="JEV's adaptive thinking; unset sends nothing (its default, off)")
     args = ap.parse_args()
     if args.selftest:
         selftest()
         return
+    set_order(args.option_order.split(","))
     ctx = base_ctx() | {"backend": args.backend, "base_url": args.base_url, "model": args.model,
-                        "timeout": args.timeout}
+                        "timeout": args.timeout, "jev_thinking": args.jev_thinking}
     if args.backend == "vllm":
         from lib import openai_compat
         ctx["client"] = openai_compat.client(args.base_url)
@@ -359,6 +398,10 @@ def main() -> None:
                          "prompt_sha": prompt_sha(), "backend": args.backend, "base_url": args.base_url,
                          "model_requested": args.model, "model_revision": args.model_revision,
                          "draws": DRAWS, "seed": SEED, "setting": setting}
+    if args.option_order != "yes,no,na":
+        ctx["instrument"]["option_order"] = args.option_order
+    if args.jev_thinking:
+        ctx["instrument"]["jev_thinking"] = args.jev_thinking
     recs = {key(r): r for r in load_run(Path(args.run))}
     keys = [tuple(k) for k in json.loads(Path(args.set).read_text())][:args.limit]
     out = Path(args.out) if args.out else paths.SCORES / f"jev-{setting.replace('/', '_')}.jsonl"
