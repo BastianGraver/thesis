@@ -10,8 +10,10 @@ dead groups, same reward across passes, seconds per call, tokens/s, failures, lo
 
     python bakeoff_report.py --selftest
     python bakeoff_report.py --config gemma4:reasoning=P1.jsonl,P2.jsonl --config gemma4:low=P1,P2 ...
+    python bakeoff_report.py --soft jev-gemma4=FILE ...    # readout judges, rule of 2026-10-13
 
-Rule: vault/00-Meta/open-questions.md, 2026-10-12 (judge bake-off, amended the same day).
+Rules: vault/00-Meta/open-questions.md, 2026-10-12 (judge bake-off, amended the same day)
+and 2026-10-13 (probability-readout judge).
 """
 
 import argparse
@@ -19,6 +21,7 @@ import json
 import statistics as st
 import sys
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 
 from lib import paths
@@ -125,6 +128,71 @@ def evaluate(human: dict, kinds: dict, val_keys: list, p1_path: Path, p2_path: P
             **speed([row for f in sib for row in rows(f)])}
 
 
+# --- readout judges (jev_judge.py): rule set 2026-10-13, before any readout ran ----------
+
+DEAD_SPAN = 0.05      # a group whose rewards span less than this is dead
+READOUT_RULE = {"advantage_r": 0.616 - TOLERANCE, "dead_max": 2, "tied_right_min": 12}
+
+
+def keyed(human: dict, scores: dict, kinds: dict) -> dict:
+    """within_prompt.build with record keys kept: {prompt: [(key, human, judge)]}."""
+    groups = {}
+    judged = {k[1] for k in scores}
+    for k, h in human.items():
+        if k[2] != 0 or k[1] not in judged:
+            continue
+        hr, jr = reward.score(h["verdicts"], h["checks"], kinds), scores.get(k)
+        if hr is not None and jr is not None:
+            groups.setdefault(k[1], []).append((k, hr, jr))
+    return {p: g for p, g in groups.items() if len(g) >= 2}
+
+
+def hard_scores(path: Path, kinds: dict) -> dict:
+    return {k: reward.score(*reward.row_verdicts(r), kinds) for (k, arm), r in load_judge(path).items()
+            if arm == ARM}
+
+
+def tied_pairs(human: dict, kinds: dict) -> set:
+    """Pairs Bastian separates that odin-2 tied in at least one of its two full runs."""
+    out = set()
+    for f in INCUMBENT_SIBLINGS:
+        for g in keyed(human, hard_scores(f, kinds), kinds).values():
+            for (k1, h1, j1), (k2, h2, j2) in combinations(g, 2):
+                if wp.sign(h1 - h2) and not wp.sign(j1 - j2):
+                    out.add(frozenset((k1, k2)))
+    return out
+
+
+def soft_evaluate(human: dict, kinds: dict, val_keys: list, path: Path, tied: set) -> dict:
+    raw = rows(path)
+    ok = {(r["rec_arm"], r["prompt_id"], r["turn_index"], r["trajectory"]): r for r in raw if r["state"] == "ok"}
+    g = keyed(human, {k: r["reward_expected"] for k, r in ok.items()}, kinds)
+    plain = {p: [(h, j) for _, h, j in v] for p, v in g.items()}
+    c = wp.count_pairs(plain)
+    order = {"right": 0, "wrong": 0, "tie": 0}
+    for v in g.values():
+        for (k1, h1, j1), (k2, h2, j2) in combinations(v, 2):
+            if frozenset((k1, k2)) in tied:
+                sj = wp.sign(j1 - j2)
+                order["tie" if sj == 0 else "right" if sj == wp.sign(h1 - h2) else "wrong"] += 1
+    dead = sum(max(j for *_, j in v) - min(j for *_, j in v) < DEAD_SPAN for v in g.values())
+    judge = {(k, ARM): r for k, r in ok.items()}
+    keys40 = [k for k in val_keys if (k, ARM) in judge]
+    rep = {"advantage_r": wp.centred_r(plain), "right": c["same"], "reversed": c["reversed"],
+           "judge_tie": c["judge_tie"], "groups": len(g), "dead_groups": dead, "tied_pairs": order,
+           "spearman_40": reward_pairs(keys40, ARM, human, judge, kinds).get("spearman"),
+           "kappa_40": kappa_40(human, judge, val_keys).get("kappa"),
+           "a7": a7_caught(human, judge),
+           "mean_p_na": round(st.mean(x["p"]["na"] for r in ok.values() for x in r["decisions"]), 3) if ok else None,
+           "s_per_answer": round(st.median(r["seconds"] for r in ok.values()), 1) if ok else None,
+           "rows": len(raw), "failed_rows": sum(r["state"] == "failed" for r in raw)}
+    rule = READOUT_RULE
+    rep["criteria"] = {"a": rep["advantage_r"] is not None and rep["advantage_r"] >= rule["advantage_r"] - 1e-9,
+                       "b": dead <= rule["dead_max"], "c": order["right"] >= rule["tied_right_min"]}
+    rep["breaks_ceiling"] = all(rep["criteria"].values())
+    return rep
+
+
 def decide(results: dict, incumbent: dict, tol: float = TOLERANCE) -> dict:
     """results: {model: {"reasoning": rep, "low": rep}}; incumbent: odin-2's rep."""
     chosen = {}
@@ -164,8 +232,30 @@ def selftest() -> None:
     # pooling keeps each pass's groups apart: a dead group in one pass, a split in the other
     g = {"p#1": [(0.2, 1.0), (0.8, 1.0)], "p#2": [(0.2, 0.5), (0.8, 1.0)]}
     assert wp.count_pairs(g)["same"] == 1 and wp.count_pairs(g)["judge_tie"] == 1
+    # readouts: one-hot rows from odin-2's full run reproduce its correlation, and it ties all 15
+    human = {}
+    for f in HUMAN:
+        human.update(load_scores(f))
+    kinds = reward.load_kinds()
+    tied = tied_pairs(human, kinds)
+    assert len(tied) == 15, len(tied)
+    tmp = Path("/tmp") if not paths.SCORES.exists() else paths.SCORES
+    fake = tmp / "_selftest-readout.jsonl"
+    try:
+        with fake.open("w", encoding="utf-8") as fh:
+            for line in INCUMBENT_SIBLINGS[1].read_text(encoding="utf-8").splitlines():
+                r = json.loads(line)
+                got = reward.row_verdicts(r)
+                fh.write(json.dumps({**r, "reward_expected": reward.score(*got, kinds) if got else None,
+                                     "decisions": [{"p": {"na": 0.0}}], "seconds": 1.0}) + "\n")
+        rep = soft_evaluate(human, kinds, [], fake, tied)
+    finally:
+        fake.unlink()
+    assert rep["advantage_r"] == 0.602 and rep["tied_pairs"] == {"right": 0, "wrong": 0, "tie": 15}, rep
+    assert rep["dead_groups"] == 4 and not rep["breaks_ceiling"]
     print("selftest ok: low kept within 0.05, tie to the faster, reasoning when low is far "
-          "below, odin-2 competes and wins when ahead, floor right > reversed, passes pooled apart")
+          "below, odin-2 competes and wins when ahead, floor right > reversed, passes pooled apart; "
+          "readout path: odin-2's run as one-hot rows gives r 0.602, 4 dead, 15 of 15 tied")
 
 
 def main() -> None:
@@ -173,6 +263,8 @@ def main() -> None:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--config", action="append", default=[],
                     help="MODEL:low|reasoning=PASS1.jsonl,PASS2.jsonl")
+    ap.add_argument("--soft", action="append", default=[],
+                    help="NAME=FILE, a jev_judge.py readout file (rule of 2026-10-13)")
     ap.add_argument("--human", nargs="+", default=[str(h) for h in HUMAN])
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
@@ -207,11 +299,31 @@ def main() -> None:
     for m, s in results.items():
         for setting, rep in s.items():
             show(f"{m}:{setting}", rep, " <- chosen" if outcome["chosen"].get(m) == setting else "")
-    print(f"\nwinner: {outcome['winner']} ({outcome['why']})")
-    out = Path(args.out) if args.out else paths.SCORES / f"bakeoff-report-{date.today():%Y%m%d}.json"
+    if results:
+        print(f"\nwinner: {outcome['winner']} ({outcome['why']})")
+    soft = {}
+    if args.soft:
+        tied = tied_pairs(human, kinds)
+        dead_inc = [sum(max(j for *_, j in v) - min(j for *_, j in v) < DEAD_SPAN
+                        for v in keyed(human, hard_scores(f, kinds), kinds).values()) for f in INCUMBENT_SIBLINGS]
+        print(f"\nreadouts (rule 2026-10-13): r >= {READOUT_RULE['advantage_r']:.3f}, dead <= "
+              f"{READOUT_RULE['dead_max']} (span < {DEAD_SPAN}; odin-2 {dead_inc}), "
+              f">= {READOUT_RULE['tied_right_min']} of the {len(tied)} pairs odin-2 tied ordered right")
+        for spec in args.soft:
+            name, f = spec.split("=", 1)
+            soft[name] = soft_evaluate(human, kinds, val_keys, Path(f), tied)
+            rep = soft[name]
+            print(f"{name}: breaks ceiling {rep['breaks_ceiling']} {rep['criteria']} · advantage_r "
+                  f"{rep['advantage_r']} · right {rep['right']} · reversed {rep['reversed']} · tied "
+                  f"{rep['judge_tie']} · dead {rep['dead_groups']} of {rep['groups']} · the {len(tied)} "
+                  f"pairs {rep['tied_pairs']} · spearman_40 {rep['spearman_40']} · kappa_40 {rep['kappa_40']}"
+                  f" · A7 {rep['a7']} · mean p(na) {rep['mean_p_na']} · s/answer {rep['s_per_answer']}"
+                  f" · failed {rep['failed_rows']} of {rep['rows']}")
+    stem = "readout-report" if args.soft and not results else "bakeoff-report"
+    out = Path(args.out) if args.out else paths.SCORES / f"{stem}-{date.today():%Y%m%d}.json"
     out.write_text(json.dumps({"incumbent": inc, "results": results, "outcome": outcome,
-                               "configs": args.config}, indent=2, ensure_ascii=False) + "\n",
-                   encoding="utf-8")
+                               "configs": args.config, "readouts": soft, "readout_configs": args.soft},
+                              indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"-> {out}")
 
 

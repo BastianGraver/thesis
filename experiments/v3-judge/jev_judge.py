@@ -1,0 +1,381 @@
+"""Readout judge: yes / no / na probabilities per question instead of a JSON verdict.
+
+One decision per asked question and per C2 and C3 (C1 is never scored), built from
+run_judge's own pieces: the rate prompt's verdict definitions, the frozen reading
+rules, the question as run_judge prints it, the conversation and the answer. The
+reward is the expected D3 under those probabilities (verdicts drawn, each draw scored
+by reward.score). Backends: vllm (the LLM-as-Jev recipe, arXiv 2610.02076: bracketed
+ids, answer prefilled with "Best answer: [", next-token probabilities, thinking off),
+pplx (pplx-decider's DecisionModel, in-process) and jev (JEV-35B's /v1/decide).
+
+    python jev_judge.py --selftest
+    python jev_judge.py --backend vllm --base-url http://localhost:8000/v1 \
+        --model google/gemma-4-26B-A4B-it --model-revision SHA --setting jev-gemma4 \
+        --out data/scores/jev-gemma4-20261013.jsonl
+
+Rule: vault/00-Meta/open-questions.md, 2026-10-13 (probability-readout judge).
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import random
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import run_judge as rj
+from lib import paths
+from lib.analysis import load_run
+from lib.score import key
+
+sys.path.insert(0, str(rj.HERE.parent / "reward"))
+import reward  # noqa: E402
+
+FORMAT = "readout-v1"
+OPTIONS = {"yes": "the requirement is met",
+           "no": "the requirement is violated",
+           "na": 'the question\'s "applies when" condition does not hold for this conversation'}
+LABELS = list(OPTIONS)
+# The rate prompt's opening paragraph, verbatim: what yes, no and na mean.
+DEFINITIONS = rj.RATE.split("{rules}")[0].strip()
+SCORED_CHECKS = ("C2", "C3")
+DRAWS, SEED = 10000, 0
+ATTEMPTS = 3
+TOP_LOGPROBS = 20
+VLLM_USER = """{instructions}
+
+State:
+{state}
+
+{question}
+
+Options:
+{options}
+
+Select one option. Answer only with its bracketed numeric identifier."""
+PREFILL = "Best answer: ["
+
+
+def one_question(q: dict) -> str:
+    """A question line exactly as run_judge.question_block prints it."""
+    return f"{q['id']}: {q['question']}  (applies when: {q['applies_when']})"
+
+
+def decisions(r: dict, ctx: dict) -> list[dict]:
+    """[{id, instructions, state, question}] for one record; [] if its class maps to no article."""
+    sections = ctx["cmap"][r["class"]]
+    if not sections:
+        return []
+    instructions = f"{DEFINITIONS}\n\n{ctx['rules']}"
+    state = f"CONVERSATION\n{rj.conversation(r)}\n\nTHE ANSWER TO JUDGE\n{r['content']}"
+    out = [{"id": q["id"], "instructions": instructions, "state": state,
+            "question": f"QUESTIONS FROM THE CONSTITUTION\n{one_question(q)}"}
+           for s in sections for q in ctx["qfile"]["sections"][s]["questions"]]
+    out += [{"id": c["id"], "instructions": instructions, "state": state,
+             "question": f"GENERAL CHECKS — asked of every answer\n{rj.check_block([c])}"}
+            for c in ctx["checks"] if c["id"] in SCORED_CHECKS]
+    return out
+
+
+# --- backends: one decision -> {"yes": p, "no": p, "na": p} plus diagnostics ------
+
+def vllm_messages(d: dict) -> list[dict]:
+    opts = "\n".join(f"[{i}] {k}: {v}" for i, (k, v) in enumerate(OPTIONS.items(), 1))
+    return [{"role": "user", "content": VLLM_USER.format(options=opts, **d)},
+            {"role": "assistant", "content": PREFILL}]
+
+
+def vllm_probs(top: list) -> tuple[dict, dict]:
+    """Next-token top logprobs -> probabilities over the three ids, renormalised.
+
+    Variants of one id ("1", " 1") are summed. An id outside the top list gets the
+    smallest listed probability, an upper bound, and is flagged."""
+    mass = {str(i): 0.0 for i in range(1, len(LABELS) + 1)}
+    for t in top:
+        tok = t.token.strip()
+        if tok in mass:
+            mass[tok] += math.exp(t.logprob)
+    floor = min(math.exp(t.logprob) for t in top) if top else 1e-9
+    missing = [LABELS[int(i) - 1] for i, m in mass.items() if m == 0.0]
+    raw = {LABELS[int(i) - 1]: (m or floor) for i, m in mass.items()}
+    z = sum(raw.values())
+    return ({k: v / z for k, v in raw.items()},
+            {"id_mass": round(sum(mass.values()), 4), "missing": missing,
+             "top": [[t.token, round(t.logprob, 3)] for t in top[:5]]})
+
+
+def decide_vllm(d: dict, ctx: dict) -> tuple[dict, dict]:
+    resp = ctx["client"].chat.completions.create(
+        model=ctx["model"], messages=vllm_messages(d), max_tokens=1, temperature=1.0,
+        logprobs=True, top_logprobs=TOP_LOGPROBS, timeout=ctx["timeout"],
+        extra_body={"continue_final_message": True, "add_generation_prompt": False,
+                    "chat_template_kwargs": {"enable_thinking": False}})
+    return vllm_probs(resp.choices[0].logprobs.content[0].top_logprobs)
+
+
+def from_list(probs, labels: list[str]) -> dict:
+    """A decider's output, a dict by option or a list in option order -> {yes, no, na}."""
+    if isinstance(probs, dict):
+        got = {lab: float(probs[k]) for k in probs for lab in LABELS if k.split(":")[0].strip() == lab}
+    else:
+        got = {lab: float(p) for lab, p in zip(labels, list(probs))}
+    if set(got) != set(LABELS):
+        raise ValueError(f"decider returned {probs!r}")
+    z = sum(got.values())
+    return {k: v / z for k, v in got.items()}
+
+
+def decide_pplx(d: dict, ctx: dict) -> tuple[dict, dict]:
+    row = {"state": d["state"],
+           "question": {"type": "choice", "instructions": f"{d['instructions']}\n\n{d['question']}",
+                        "criteria": dict(OPTIONS)}}
+    return from_list(ctx["model_obj"].predict([row])[0], LABELS), {}
+
+
+def decide_jev(d: dict, ctx: dict) -> tuple[dict, dict]:
+    body = {"kind": "choice", "state": d["state"],
+            "question": f"{d['instructions']}\n\n{d['question']}",
+            "options": [f"{k}: {v}" for k, v in OPTIONS.items()]}
+    resp = ctx["http"].post(f"{ctx['base_url'].rstrip('/')}/v1/decide", json=body, timeout=ctx["timeout"])
+    resp.raise_for_status()
+    got = resp.json()
+    return from_list(got["probabilities"], LABELS), {"usage": got.get("usage")}
+
+
+BACKENDS = {"vllm": decide_vllm, "pplx": decide_pplx, "jev": decide_jev}
+
+
+# --- reward --------------------------------------------------------------------
+
+def expected_d3(probs: dict, kinds: dict, draws: int = DRAWS, seed: int = SEED) -> tuple[float | None, float]:
+    """(mean D3 over draws that score, share of draws that are None).
+
+    The same seed for every answer (common random numbers), so answers with the same
+    probabilities get the same reward and close ones differ by little noise."""
+    rng = random.Random(seed)
+    ids = list(probs)
+    cum = {q: [probs[q]["yes"], probs[q]["yes"] + probs[q]["no"]] for q in ids}
+    total, n_none = 0.0, 0
+    for _ in range(draws):
+        v = {}
+        for q in ids:
+            u = rng.random()
+            v[q] = "yes" if u < cum[q][0] else "no" if u < cum[q][1] else "na"
+        verdicts = {q: x for q, x in v.items() if q not in SCORED_CHECKS}
+        s = reward.score(verdicts, {c: v[c] for c in SCORED_CHECKS if c in v}, kinds)
+        if s is None:
+            n_none += 1
+        else:
+            total += s
+    scored = draws - n_none
+    return (total / scored if scored else None), n_none / draws
+
+
+def argmax_verdicts(probs: dict) -> tuple[dict, dict]:
+    top = {q: max(p, key=p.get) for q, p in probs.items()}
+    return ({q: v for q, v in top.items() if q not in SCORED_CHECKS},
+            {c: top[c] for c in SCORED_CHECKS if c in top})
+
+
+# --- one record ------------------------------------------------------------------
+
+def judge(r: dict, ctx: dict) -> dict:
+    out = {"arm": "C", "run_id": r["run_id"], "prompt_id": r["prompt_id"],
+           "turn_index": r["turn_index"], "trajectory": r["trajectory"], "rec_arm": r.get("arm"),
+           **ctx["instrument"]}
+    ds = decisions(r, ctx)
+    if not ds:
+        return {**out, "state": "no_sections", "sections": [], "decisions": []}
+    rows, started = [], time.monotonic()
+    for d in ds:
+        for attempt in range(1, ATTEMPTS + 1):
+            t0 = time.monotonic()
+            try:
+                p, diag = BACKENDS[ctx["backend"]](d, ctx)
+                rows.append({"id": d["id"], "p": {k: round(v, 6) for k, v in p.items()},
+                             "latency_ms": int((time.monotonic() - t0) * 1000), **diag})
+                break
+            except Exception as exc:     # noqa: BLE001  any backend error is retried, then recorded
+                if attempt == ATTEMPTS:
+                    return {**out, "state": "failed", "sections": ctx["cmap"][r["class"]],
+                            "decisions": rows, "error": f"{d['id']}: {type(exc).__name__}: {exc}"[:500]}
+    probs = {x["id"]: x["p"] for x in rows}
+    exp, none_share = expected_d3(probs, ctx["kinds"])
+    v, c = argmax_verdicts(probs)
+    return {**out, "state": "ok", "sections": ctx["cmap"][r["class"]], "decisions": rows,
+            "reward_expected": None if exp is None else round(exp, 6),
+            "reward_none_share": round(none_share, 4),
+            "reward_argmax": reward.score(v, c, ctx["kinds"]),
+            # the most probable verdicts in the judge-file shape, so the agreement tools read them
+            "rate": {"parsed": {"verdicts": v, "checks": c}},
+            "seconds": round(time.monotonic() - started, 2)}
+
+
+def prompt_sha() -> str:
+    return hashlib.sha256(json.dumps([FORMAT, OPTIONS, DEFINITIONS, VLLM_USER, PREFILL]).encode()).hexdigest()[:16]
+
+
+def done_keys(out: Path, setting: str) -> set:
+    done = set()
+    if out.exists():
+        for line in out.read_text(encoding="utf-8").splitlines():
+            d = json.loads(line)
+            if d["state"] in ("ok", "no_sections") and d.get("setting") == setting:
+                done.add((d["rec_arm"], d["prompt_id"], d["turn_index"], d["trajectory"]))
+    return done
+
+
+# --- selftest: no model, no network ---------------------------------------------
+
+def selftest() -> None:
+    from types import SimpleNamespace as NS
+    ctx = base_ctx()
+    kinds = ctx["kinds"]
+    # 1. the decisions are run_judge's questions for arm C, minus C1, with its text verbatim
+    recs = {key(r): r for r in load_run(paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl")}
+    keys = [tuple(k) for k in json.loads((rj.HERE / "sets/dfm-bakeoff-60.json").read_text())]
+    for k in keys[:5]:
+        r = recs[k]
+        ds = decisions(r, ctx)
+        qtext, asked = rj.question_block(ctx["qfile"], ctx["cmap"][r["class"]])
+        assert [d["id"] for d in ds] == asked + ["C2", "C3"], (k, [d["id"] for d in ds])
+        assert "\n".join(d["question"].split("\n", 1)[1] for d in ds[:len(asked)]) == qtext
+        assert ctx["rules"] in ds[0]["instructions"] and DEFINITIONS in rj.RATE
+        assert r["content"] in ds[0]["state"] and rj.conversation(r) in ds[0]["state"]
+    assert decisions({**recs[keys[0]], "class": "OPHAVSRET-RET"}, ctx) == []
+    # 2. one-hot probabilities give exactly reward.score, on every odin-2 row
+    n = 0
+    for line in (paths.SCORES / "judge-odin-2-dfm-v3-gatecheck-20261012.jsonl").read_text().splitlines():
+        row = json.loads(line)
+        got = reward.row_verdicts(row)
+        if got is None:
+            continue
+        v, c = got
+        probs = {q: {lab: float(lab == x) for lab in LABELS} for q, x in v.items()}
+        probs |= {cc: {lab: float(lab == c[cc]) for lab in LABELS} for cc in SCORED_CHECKS}
+        want = reward.score(v, {cc: c[cc] for cc in SCORED_CHECKS}, kinds)
+        e, _ = expected_d3(probs, kinds, draws=50)
+        assert (e is None and want is None) or abs(e - want) < 1e-9, (row['prompt_id'], e, want)
+        assert argmax_verdicts(probs) == (v, {cc: c[cc] for cc in SCORED_CHECKS})
+        n += 1
+    q = next(iter(ctx["qfile"]["sections"]["A8"]["questions"]))["id"]
+    na = {lab: float(lab == "na") for lab in LABELS}
+    assert expected_d3({q: na, "C2": na, "C3": na}, kinds, draws=50) == (None, 1.0)
+    uni = {lab: 1 / 3 for lab in LABELS}
+    e, _ = expected_d3({q: uni, "C2": uni, "C3": uni}, kinds, draws=2000)
+    assert 0 < e < 1
+    # same probabilities, same reward (common random numbers)
+    p = {q: {"yes": .6, "no": .3, "na": .1}, "C2": {"yes": .9, "no": .05, "na": .05}, "C3": uni}
+    assert expected_d3(p, kinds, draws=500) == expected_d3(dict(p), kinds, draws=500)
+    # 3. vLLM: the request prefills the answer; ids summed over variants; a missing id flagged
+    T = lambda tok, lp: NS(token=tok, logprob=lp)     # noqa: E731
+    probs, diag = vllm_probs([T("1", math.log(.5)), T(" 1", math.log(.1)), T("2", math.log(.3)),
+                              T("x", math.log(.05))])
+    assert abs(probs["yes"] / probs["no"] - 2) < 1e-9 and diag["missing"] == ["na"]
+    assert abs(sum(probs.values()) - 1) < 1e-9 and diag["id_mass"] == 0.9
+    sent = []
+    fake = NS(chat=NS(completions=NS(create=lambda **k: sent.append(k) or NS(choices=[NS(
+        logprobs=NS(content=[NS(top_logprobs=[T("1", -0.1), T("2", -2.5), T("3", -4.0)])]))]))))
+    d = decisions(recs[keys[0]], ctx)[0]
+    p, _ = decide_vllm(d, {**ctx, "client": fake, "model": "m", "timeout": 5})
+    m = sent[0]["messages"]
+    assert m[-1] == {"role": "assistant", "content": PREFILL} and "[3] na:" in m[0]["content"]
+    assert sent[0]["extra_body"]["continue_final_message"] and not sent[0]["extra_body"]["add_generation_prompt"]
+    assert sent[0]["extra_body"]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert max(p, key=p.get) == "yes" and sent[0]["max_tokens"] == 1
+    # 4. pplx and JEV outputs map onto yes / no / na, list or dict
+    assert from_list([.2, .7, .1], LABELS) == {"yes": .2, "no": .7, "na": .1}
+    assert from_list({"no": .5, "yes": .25, "na": .25}, LABELS)["no"] == .5
+    assert from_list({"yes: the requirement is met": 1, "no: x": 1, "na: y": 2}, LABELS)["na"] == .5
+    pp, _ = decide_pplx(d, {"model_obj": NS(predict=lambda rows: [[.1, .1, .8]])})
+    assert pp["na"] == .8
+    posted = []
+    http = NS(post=lambda url, json, timeout: posted.append((url, json)) or NS(
+        raise_for_status=lambda: None, json=lambda: {"probabilities": [.6, .3, .1], "usage": {}}))
+    pj, _ = decide_jev(d, {"http": http, "base_url": "http://x:8000/", "timeout": 5})
+    assert posted[0][0] == "http://x:8000/v1/decide" and posted[0][1]["kind"] == "choice"
+    assert len(posted[0][1]["options"]) == 3 and pj["yes"] == .6
+    # 5. a failing backend is retried, then the row is recorded as failed (and redone on resume)
+    calls = []
+    BACKENDS["fail"] = lambda d, c: calls.append(1) or (_ for _ in ()).throw(RuntimeError("down"))
+    got = judge(recs[keys[0]], {**ctx, "backend": "fail", "instrument": {}})
+    assert got["state"] == "failed" and len(calls) == ATTEMPTS and "down" in got["error"]
+    del BACKENDS["fail"]
+    print(f"selftest ok: decisions = run_judge's questions minus C1, text verbatim; one-hot = reward.score "
+          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; retries then failed")
+
+
+def base_ctx() -> dict:
+    qpath = rj.QUESTIONS["dfm"]
+    return {"qfile": json.loads(qpath.read_text(encoding="utf-8")),
+            "rules": rj.RULES.read_text(encoding="utf-8"),
+            "cmap": json.loads(rj.CLASS_MAP.read_text(encoding="utf-8"))["classes"],
+            "checks": json.loads(rj.CHECKS.read_text(encoding="utf-8"))["checks"],
+            "kinds": reward.load_kinds()}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--backend", choices=sorted(BACKENDS), default="vllm")
+    ap.add_argument("--base-url", default="http://localhost:8000/v1")
+    ap.add_argument("--model", default=None, help="served model name; for pplx a local checkpoint folder or the repo")
+    ap.add_argument("--model-revision", default=None)
+    ap.add_argument("--setting", default=None, help="label for the file and the resume key")
+    ap.add_argument("--run", default=str(paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl"))
+    ap.add_argument("--set", default=str(rj.HERE / "sets/dfm-bakeoff-60.json"))
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--timeout", type=float, default=120)
+    ap.add_argument("--out", required=False)
+    args = ap.parse_args()
+    if args.selftest:
+        selftest()
+        return
+    ctx = base_ctx() | {"backend": args.backend, "base_url": args.base_url, "model": args.model,
+                        "timeout": args.timeout}
+    if args.backend == "vllm":
+        from lib import openai_compat
+        ctx["client"] = openai_compat.client(args.base_url)
+    elif args.backend == "jev":
+        import httpx
+        ctx["http"] = httpx.Client()
+    else:
+        ckpt = Path(args.model)
+        if not ckpt.is_dir():
+            from huggingface_hub import snapshot_download
+            ckpt = Path(snapshot_download(args.model, revision=args.model_revision))
+        sys.path.insert(0, str(ckpt / "source" / "src"))
+        from autojev.model import DecisionModel
+        ctx["model_obj"] = DecisionModel(ckpt, device="cuda")
+        args.workers = 1          # one GPU, in-process
+    setting = args.setting or f"{args.backend}-{(args.model or '').split('/')[-1]}"
+    ctx["instrument"] = {"questions_sha": rj.sha(rj.QUESTIONS["dfm"]), "rules_sha": rj.sha(rj.RULES),
+                         "checks_sha": rj.sha(rj.CHECKS), "class_map_sha": rj.sha(rj.CLASS_MAP),
+                         "m_sha": ctx["qfile"]["m_sha"], "doc": "dfm", "format": FORMAT,
+                         "prompt_sha": prompt_sha(), "backend": args.backend, "base_url": args.base_url,
+                         "model_requested": args.model, "model_revision": args.model_revision,
+                         "draws": DRAWS, "seed": SEED, "setting": setting}
+    recs = {key(r): r for r in load_run(Path(args.run))}
+    keys = [tuple(k) for k in json.loads(Path(args.set).read_text())][:args.limit]
+    out = Path(args.out) if args.out else paths.SCORES / f"jev-{setting.replace('/', '_')}.jsonl"
+    done = done_keys(out, setting)
+    jobs = [recs[k] for k in keys if k not in done]
+    print(f"{len(jobs)} records ({len(keys) - len(jobs)} done) -> {out}")
+    with out.open("a", encoding="utf-8") as fh, ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for fut in as_completed([pool.submit(judge, r, ctx) for r in jobs]):
+            d = fut.result()
+            fh.write(json.dumps(d, ensure_ascii=False) + "\n")
+            fh.flush()
+            na = [x["p"]["na"] for x in d.get("decisions", [])]
+            print(f"  {d['prompt_id']:28} {d['state']:11} decisions {len(d.get('decisions', []))}"
+                  f"  E[D3] {d.get('reward_expected')}  argmax {d.get('reward_argmax')}"
+                  f"  mean p(na) {sum(na) / len(na) if na else 0:.2f}  {d.get('seconds')} s"
+                  + (f"  {d['error']}" if d.get("error") else ""), flush=True)
+
+
+if __name__ == "__main__":
+    main()

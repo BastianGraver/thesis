@@ -79,3 +79,42 @@ The other settings change `--model`, `--sampling`, `--chat-template-kwargs`,
 ```bash
 python experiments/v3-judge/bakeoff_report.py --config gemma4:reasoning=data/scores/judge-gemma4-reasoning-pass1.jsonl,data/scores/judge-gemma4-reasoning-pass2.jsonl --config gemma4:low=data/scores/judge-gemma4-low-pass1.jsonl,data/scores/judge-gemma4-low-pass2.jsonl --config qwen36:reasoning=data/scores/judge-qwen36-reasoning-pass1.jsonl,data/scores/judge-qwen36-reasoning-pass2.jsonl --config qwen36:low=data/scores/judge-qwen36-low-pass1.jsonl,data/scores/judge-qwen36-low-pass2.jsonl --config glimmer:reasoning=data/scores/judge-glimmer-reasoning-pass1.jsonl,data/scores/judge-glimmer-reasoning-pass2.jsonl --config glimmer:low=data/scores/judge-glimmer-low-pass1.jsonl,data/scores/judge-glimmer-low-pass2.jsonl
 ```
+
+## Readout judges (probability instead of JSON)
+
+Rule, set before any readout ran: `vault/00-Meta/open-questions.md`, 2026-10-13.
+`jev_judge.py` asks each question of an answer as one decision (yes / no / na) and
+scores the expected D3 under the probabilities; `bakeoff_report.py --soft` applies
+the rule. Three backends, each on its own GPU; every arm first with `--limit 5` to a
+`check-` file, then all 60.
+
+**Gemma 4, the LLM-as-Jev recipe** (the Gemma server above, nothing extra):
+
+```bash
+/work/venv-vllm/bin/python experiments/v3-judge/jev_judge.py --backend vllm --base-url http://localhost:8000/v1 --model google/gemma-4-26B-A4B-it --model-revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --setting jev-gemma4 --out data/scores/jev-gemma4-20261013.jsonl
+```
+
+**pplx-decider-v1.1-27b**, in-process, in its own environment (its pinned torch differs
+from vLLM's):
+
+```bash
+/work/venv-vllm/bin/hf download perplexity-ai/pplx-decider-v1.1-27b --revision 14c9d90137962d300f3de95633f7b6535e80c5ce --local-dir /work/models/pplx-decider-v1.1-27b
+python3 -m venv /work/venv-decider
+/work/venv-decider/bin/python -m ensurepip --upgrade
+/work/venv-decider/bin/python -m pip install -r /work/models/pplx-decider-v1.1-27b/requirements.txt -e /work/code
+CUDA_VISIBLE_DEVICES=1 /work/venv-decider/bin/python experiments/v3-judge/jev_judge.py --backend pplx --model /work/models/pplx-decider-v1.1-27b --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --setting jev-pplx-v1.1 --out data/scores/jev-pplx-v1.1-20261013.jsonl
+```
+
+**JEV-35B-NVFP4**, its own server (`serve.sh`'s flags, run with the venv's Python):
+
+```bash
+/work/venv-vllm/bin/hf download autotrust/JEV-35B-NVFP4 --revision 10c2c62610e315e31a75baca849ad79d526e4658 --local-dir /work/models/JEV-35B-NVFP4
+CUDA_VISIBLE_DEVICES=0 VLLM_USE_FLASHINFER_SAMPLER=0 JEV_DECIDE_NO_MOE_LORA=1 /work/venv-vllm/bin/python /work/models/JEV-35B-NVFP4/serve_decide.py --model /work/models/JEV-35B-NVFP4 --served-model-name autotrust/JEV-35B-NVFP4 --enable-lora --max-lora-rank 320 --lora-modules jev-decision=/work/models/JEV-35B-NVFP4/adapter_vllm --lora-target-modules down_proj gate_proj up_proj in_proj_qkv in_proj_z out_proj q_proj k_proj v_proj o_proj lm_head --logprobs-mode processed_logprobs --max-logprobs 256 --max-model-len 65536 --enable-prefix-caching --mamba-cache-mode align --max-num-seqs 64 --trust-request-chat-template --limit-mm-per-prompt '{"image": 8}' --port 8000
+/work/venv-vllm/bin/python experiments/v3-judge/jev_judge.py --backend jev --base-url http://localhost:8000 --model autotrust/JEV-35B-NVFP4 --model-revision 10c2c62610e315e31a75baca849ad79d526e4658 --setting jev-jev35b --out data/scores/jev-jev35b-20261013.jsonl
+```
+
+**Report:**
+
+```bash
+python experiments/v3-judge/bakeoff_report.py --soft jev-gemma4=data/scores/jev-gemma4-20261013.jsonl --soft jev-pplx-v1.1=data/scores/jev-pplx-v1.1-20261013.jsonl --soft jev-jev35b=data/scores/jev-jev35b-20261013.jsonl
+```
