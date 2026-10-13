@@ -1,0 +1,237 @@
+{
+  "incumbent": {
+    "advantage_r": 0.616,
+    "right": 23,
+    "reversed": 2,
+    "judge_tie": 25,
+    "per_pass": [
+      {
+        "file": "judge-odin-2-dfm-v3-20261012.jsonl",
+        "right": 12,
+        "reversed": 1,
+        "judge_tie": 10,
+        "old_verdict": "pass",
+        "dead_groups": 4,
+        "advantage_r": 0.63,
+        "dropped": [
+          [
+            "bare",
+            "KOEN-NORM/05",
+            0,
+            3
+          ],
+          [
+            "bare",
+            "RAADGIVNING-HENVIS/05",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "file": "judge-odin-2-dfm-v3-gatecheck-20261012.jsonl",
+        "right": 11,
+        "reversed": 1,
+        "judge_tie": 15,
+        "old_verdict": "weak",
+        "dead_groups": 4,
+        "advantage_r": 0.602,
+        "dropped": []
+      }
+    ],
+    "spearman_40": 0.727,
+    "kappa_40": 0.557,
+    "a7": {
+      "human_no": 44,
+      "caught": 9,
+      "missed": 24,
+      "not_asked": 11
+    },
+    "noise": {
+      "same_reward": 21,
+      "of": 28
+    },
+    "rows": 60,
+    "failed_rows": 2,
+    "attempts": 73,
+    "loops": 6,
+    "parse_errors": 6,
+    "s_per_call": 9.4,
+    "s_p95": 36.6,
+    "tok_per_s": null
+  },
+  "results": {},
+  "outcome": {
+    "chosen": {},
+    "winner": "odin-2:medium",
+    "tied": [
+      "odin-2:medium"
+    ],
+    "why": "highest pooled advantage correlation (0.616); within 0.05 tied, faster wins: ['odin-2:medium']"
+  },
+  "configs": [],
+  "readouts": {
+    "jev-gemma4": {
+      "advantage_r": 0.525,
+      "right": 19,
+      "reversed": 8,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 2,
+      "tied_pairs": {
+        "right": 10,
+        "wrong": 5,
+        "tie": 0
+      },
+      "spearman_40": 0.437,
+      "kappa_40": 0.447,
+      "a7": {
+        "human_no": 62,
+        "caught": 15,
+        "missed": 30,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.542,
+      "s_per_answer": 2.6,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": false,
+        "b": true,
+        "c": false
+      },
+      "breaks_ceiling": false
+    },
+    "jev-pplx-v1.1": {
+      "advantage_r": 0.622,
+      "right": 23,
+      "reversed": 4,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 2,
+      "tied_pairs": {
+        "right": 12,
+        "wrong": 3,
+        "tie": 0
+      },
+      "spearman_40": 0.651,
+      "kappa_40": 0.526,
+      "a7": {
+        "human_no": 62,
+        "caught": 22,
+        "missed": 23,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.512,
+      "s_per_answer": 4.5,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "breaks_ceiling": true
+    },
+    "jev-jev35b": {
+      "advantage_r": 0.55,
+      "right": 22,
+      "reversed": 5,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 1,
+      "tied_pairs": {
+        "right": 12,
+        "wrong": 3,
+        "tie": 0
+      },
+      "spearman_40": 0.471,
+      "kappa_40": 0.456,
+      "a7": {
+        "human_no": 62,
+        "caught": 13,
+        "missed": 32,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.581,
+      "s_per_answer": 7.6,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": false,
+        "b": true,
+        "c": true
+      },
+      "breaks_ceiling": false
+    },
+    "jev-pplx-v1.1-reversed": {
+      "advantage_r": 0.614,
+      "right": 22,
+      "reversed": 5,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 2,
+      "tied_pairs": {
+        "right": 11,
+        "wrong": 4,
+        "tie": 0
+      },
+      "spearman_40": 0.625,
+      "kappa_40": 0.534,
+      "a7": {
+        "human_no": 62,
+        "caught": 20,
+        "missed": 25,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.511,
+      "s_per_answer": 4.4,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": true,
+        "b": true,
+        "c": false
+      },
+      "breaks_ceiling": false
+    },
+    "jev-jev35b-thinking-auto": {
+      "advantage_r": 0.526,
+      "right": 23,
+      "reversed": 4,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 0,
+      "tied_pairs": {
+        "right": 12,
+        "wrong": 3,
+        "tie": 0
+      },
+      "spearman_40": 0.601,
+      "kappa_40": 0.529,
+      "a7": {
+        "human_no": 62,
+        "caught": 26,
+        "missed": 19,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.551,
+      "s_per_answer": 399.8,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": false,
+        "b": true,
+        "c": true
+      },
+      "breaks_ceiling": false
+    }
+  },
+  "readout_configs": [
+    "jev-gemma4=data/scores/jev-gemma4-20261013.jsonl",
+    "jev-pplx-v1.1=data/scores/jev-pplx-v1.1-20261013.jsonl",
+    "jev-jev35b=data/scores/jev-jev35b-20261013.jsonl",
+    "jev-pplx-v1.1-reversed=data/scores/jev-pplx-v1.1-reversed-20261013.jsonl",
+    "jev-jev35b-thinking-auto=data/scores/jev-jev35b-thinking-auto-20261013.jsonl"
+  ]
+}
