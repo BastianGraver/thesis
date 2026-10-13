@@ -2,9 +2,10 @@
 
 Returns odin.Result, so run_judge treats both backends alike. No logprobs and no
 unlock header, which are ODIN's. Reasoning goes to `trace`: from the server's
-`reasoning_content` when a reasoning parser splits it out, else from Gemma-style
-`<|channel>thought ... <channel|>` markers, which survive only with
-skip_special_tokens off. The answer goes to `content`. No retries here: the
+`reasoning` (`reasoning_content` before vLLM renamed it) when a reasoning parser
+splits it out, else from Gemma-style `<|channel>thought ... <channel|>` or
+Glimmer-style `to=self<|message|> ... <|start|>assistant to=user<|message|>`
+markers, which survive only with skip_special_tokens off. The answer goes to `content`. No retries here: the
 caller's attempts handle them.
 """
 
@@ -16,6 +17,8 @@ from openai import OpenAI
 from lib import odin
 
 CHANNEL = "<channel|>"
+MESSAGE = "<|message|>"
+ENDS = ("<|eot|>", "<|eom|>")
 # Sampling keys the OpenAI SDK takes directly; the rest (top_k, min_p, ...) are vLLM's.
 NATIVE = {"temperature", "top_p", "presence_penalty", "frequency_penalty", "seed"}
 _clients: dict[str, OpenAI] = {}
@@ -34,6 +37,12 @@ def split(content: str | None, reasoning: str | None) -> tuple[str | None, str |
     if content and CHANNEL in content:
         i = content.rfind(CHANNEL)
         return content[i + len(CHANNEL):].strip(), content[:i], "channel"
+    if content and MESSAGE in content:
+        i = content.rfind(MESSAGE)
+        answer = content[i + len(MESSAGE):].strip()
+        for end in ENDS:
+            answer = answer.removesuffix(end).strip()
+        return answer, content[:i], "message"
     return content, None, "none"
 
 
@@ -58,7 +67,8 @@ def call(messages: list[dict], base_url: str, model: str, sampling: dict | None 
     latency = int((time.monotonic() - started) * 1000)
     choice = resp.choices[0]
     raw = choice.message.content
-    answer, trace, method = split(raw, getattr(choice.message, "reasoning_content", None))
+    answer, trace, method = split(raw, getattr(choice.message, "reasoning", None)
+                                 or getattr(choice.message, "reasoning_content", None))
     usage = resp.usage.model_dump() if resp.usage else None
     sample = odin.Sample(content=answer, stream=raw, trace=trace, trace_ok=bool((trace or "").strip()),
                          split_method=method, stream_tokens=(usage or {}).get("completion_tokens", 0),

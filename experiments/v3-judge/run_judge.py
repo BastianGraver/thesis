@@ -400,7 +400,7 @@ def selftest_pacing() -> None:
           f"(peak 60 s use {typical:,} typical, {looped:,} with a loop in every 5); 429 retried "
           f"without an attempt, rate_limited after {COOLDOWNS}; pause 20 s / 60 s; "
           f"retry_429=False returns the first 429, the default still retries; openai backend: "
-          f"reasoning split by parser and by <channel|>, cut-off, 500, vendor sampling sent")
+          f"reasoning split by parser (both field names), <channel|> and <|message|>, cut-off, 500, vendor sampling sent")
 
 
 # --- pacing ----------------------------------------------------------------------
@@ -498,16 +498,19 @@ def selftest_openai(ok: str, parse) -> None:
     from openai import InternalServerError
     global BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS, WINDOW
 
-    def resp(content, reasoning=None, finish="stop"):
+    def resp(content, reasoning=None, finish="stop", field="reasoning"):
         usage = {"prompt_tokens": 2000, "completion_tokens": 800, "total_tokens": 2800}
         return NS(id="r", model="m", usage=NS(model_dump=lambda: usage),
-                  choices=[NS(message=NS(content=content, reasoning_content=reasoning),
+                  choices=[NS(message=NS(content=content, **{field: reasoning}),
                               finish_reason=finish)])
     gemma = "<|channel>thought\nWeigh A7-01 {draft}.<channel|>" + ok
+    glimmer = (" to=self<|message|>Weigh A7-01 {draft}.<|eom|>"
+               "<|start|>assistant to=user<|message|>" + ok + "<|eot|>")
     err = InternalServerError("boom", body=None,
                               response=httpx.Response(500, request=httpx.Request("POST", "http://fake")))
     script, sent = iter([resp(ok, "I check {a} first"), resp(gemma), resp(ok, finish="length"),
-                         err, resp(gemma)]), []
+                         err, resp(ok, "old {b}", field="reasoning_content"), resp(glimmer),
+                         resp(gemma)]), []
 
     def create(**k):
         sent.append(k)
@@ -534,6 +537,10 @@ def selftest_openai(ok: str, parse) -> None:
         assert openai_compat.call(msgs, url, "m").state == odin.INCOMPLETE
         r = openai_compat.call(msgs, url, "m")
         assert r.state == odin.ERROR and r.error["status_code"] == 500
+        s = openai_compat.call(msgs, url, "m").samples[0]
+        assert (s.content, s.trace, s.split_method) == (ok, "old {b}", "reasoning_content")
+        s = openai_compat.call(msgs, url, "m").samples[0]
+        assert s.content == ok and s.split_method == "message" and "Weigh" in s.trace
         BACKEND, BASE_URL, SAMPLING, TEMPLATE_KWARGS = "openai", url, samp, None
         WINDOW = TokenWindow(0)
         with contextlib.redirect_stdout(io.StringIO()):
