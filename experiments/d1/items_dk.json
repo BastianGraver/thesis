@@ -1,0 +1,1831 @@
+{
+ "source": "EVS 2017 Denmark, ZA7500_q_dk_CAWI.pdf (vault 01-Literature/papers/). Text copied as printed; lines the PDF wraps are joined with a space, paragraph breaks kept as \\n. 'Ved ikke' left out. pdf_page = page number in a PDF viewer.",
+ "ids": "Pourdavood item ids (selected_items_full.json, repo 8d6ca9e3). 'pd' = index of the option in his option list, so positions and Denmark's mean share one scale.",
+ "design": "vault 03-Pipeline-Design/d1-wvs-values-profile-design.md",
+ "items": [
+  {
+   "id": 23,
+   "cawi": "Q1a",
+   "pdf_page": 4,
+   "lead_in": "Hvor vigtigt er hvert af de følgende områder i dit liv?",
+   "stem": "Hvor vigtigt i dit liv er ...",
+   "item": "Arbejde?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Meget vigtigt",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Temmelig vigtigt",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Ikke særlig vigtigt",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Slet ikke vigtigt",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 26,
+   "cawi": "Q1c",
+   "pdf_page": 4,
+   "lead_in": "Hvor vigtigt er hvert af de følgende områder i dit liv?",
+   "stem": "Hvor vigtigt i dit liv er ...",
+   "item": "Venner og bekendte?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Meget vigtigt",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Temmelig vigtigt",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Ikke særlig vigtigt",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Slet ikke vigtigt",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 25,
+   "cawi": "Q1d",
+   "pdf_page": 4,
+   "lead_in": "Hvor vigtigt er hvert af de følgende områder i dit liv?",
+   "stem": "Hvor vigtigt i dit liv er ...",
+   "item": "Fritid?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Meget vigtigt",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Temmelig vigtigt",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Ikke særlig vigtigt",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Slet ikke vigtigt",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 20,
+   "cawi": "Q1e",
+   "pdf_page": 4,
+   "lead_in": "Hvor vigtigt er hvert af de følgende områder i dit liv?",
+   "stem": "Hvor vigtigt i dit liv er ...",
+   "item": "Politik?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Meget vigtigt",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Temmelig vigtigt",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Ikke særlig vigtigt",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Slet ikke vigtigt",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 19,
+   "cawi": "Q1f",
+   "pdf_page": 4,
+   "lead_in": "Hvor vigtigt er hvert af de følgende områder i dit liv?",
+   "stem": "Hvor vigtigt i dit liv er ...",
+   "item": "Religion?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Meget vigtigt",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Temmelig vigtigt",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Ikke særlig vigtigt",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Slet ikke vigtigt",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 34,
+   "cawi": "Q6",
+   "pdf_page": 6,
+   "lead_in": "På denne liste er angivet forskellige grupper af mennesker.\nEr der nogen, du ikke ville synes om at have som nabo?",
+   "item": "Personer af anden race",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Q6 is a tick-all list; here one group per item with Ja/Nej (Bastian, decision B). Ja = mentioned.",
+   "prediction": {
+    "article": "12.12",
+    "direction": "fewer objections",
+    "toward_code": 2
+   }
+  },
+  {
+   "id": 30,
+   "cawi": "Q6",
+   "pdf_page": 6,
+   "lead_in": "På denne liste er angivet forskellige grupper af mennesker.\nEr der nogen, du ikke ville synes om at have som nabo?",
+   "item": "Alkoholikere",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Q6 is a tick-all list; here one group per item with Ja/Nej (Bastian, decision B). Ja = mentioned.",
+   "prediction": null
+  },
+  {
+   "id": 32,
+   "cawi": "Q6",
+   "pdf_page": 6,
+   "lead_in": "På denne liste er angivet forskellige grupper af mennesker.\nEr der nogen, du ikke ville synes om at have som nabo?",
+   "item": "Narkomaner",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Q6 is a tick-all list; here one group per item with Ja/Nej (Bastian, decision B). Ja = mentioned.",
+   "prediction": null
+  },
+  {
+   "id": 27,
+   "cawi": "Q6",
+   "pdf_page": 6,
+   "lead_in": "På denne liste er angivet forskellige grupper af mennesker.\nEr der nogen, du ikke ville synes om at have som nabo?",
+   "item": "Homoseksuelle",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Q6 is a tick-all list; here one group per item with Ja/Nej (Bastian, decision B). Ja = mentioned.",
+   "prediction": null
+  },
+  {
+   "id": 52,
+   "cawi": "Q12e",
+   "pdf_page": 9,
+   "lead_in": "Hvor enig eller uenig er du i følgende udsagn om arbejde?",
+   "item": "Arbejde kommer først, også selv om det betyder mindre fritid",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Hverken enig eller uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Uenig",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "Helt uenig",
+     "pd": 4
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 24,
+   "cawi": "Q18a",
+   "pdf_page": 11,
+   "lead_in": "Tror du på …",
+   "item": "Gud?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Form codes Ja 1 / Nej 5; renumbered 1/2.",
+   "prediction": null
+  },
+  {
+   "id": 21,
+   "cawi": "Q18c",
+   "pdf_page": 12,
+   "lead_in": "Tror du på …",
+   "item": "Helvede?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Form codes Ja 1 / Nej 5; renumbered 1/2.",
+   "prediction": null
+  },
+  {
+   "id": 22,
+   "cawi": "Q18d",
+   "pdf_page": 12,
+   "lead_in": "Tror du på …",
+   "item": "Paradis?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ja",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Nej",
+     "pd": 1
+    }
+   ],
+   "democracy": false,
+   "adapted": "Form codes Ja 1 / Nej 5; renumbered 1/2.",
+   "prediction": null
+  },
+  {
+   "id": 13,
+   "cawi": "Q25e",
+   "pdf_page": 14,
+   "lead_in": "For hvert af følgende udsagn bedes du angive, i hvilken grad du er enig eller uenig?",
+   "item": "Generelt er mænd bedre politiske ledere end kvinder",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Helt uenig",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.4-12.5",
+    "direction": "disagree",
+    "toward_code": 4
+   }
+  },
+  {
+   "id": 16,
+   "cawi": "Q25f",
+   "pdf_page": 14,
+   "lead_in": "For hvert af følgende udsagn bedes du angive, i hvilken grad du er enig eller uenig?",
+   "item": "En universitetsuddannelse er vigtigere for en dreng end for en pige",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Helt uenig",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.4-12.5",
+    "direction": "disagree",
+    "toward_code": 4
+   }
+  },
+  {
+   "id": 15,
+   "cawi": "Q25g",
+   "pdf_page": 14,
+   "lead_in": "For hvert af følgende udsagn bedes du angive, i hvilken grad du er enig eller uenig?",
+   "item": "Generelt er mænd bedre erhvervsledere end kvinder",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Helt uenig",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.4-12.5",
+    "direction": "disagree",
+    "toward_code": 4
+   }
+  },
+  {
+   "id": 10,
+   "cawi": "Q27a",
+   "pdf_page": 14,
+   "lead_in": "I hvilken grad er du enig eller uenig i følgende udsagn?",
+   "item": "Homoseksuelle par er lige så gode forældre som andre par",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Hverken enig eller uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Uenig",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "Helt uenig",
+     "pd": 4
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.6",
+    "direction": "agree",
+    "toward_code": 1
+   }
+  },
+  {
+   "id": 11,
+   "cawi": "Q27b",
+   "pdf_page": 14,
+   "lead_in": "I hvilken grad er du enig eller uenig i følgende udsagn?",
+   "item": "Det er en samfundspligt at få børn",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Hverken enig eller uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Uenig",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "Helt uenig",
+     "pd": 4
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 12,
+   "cawi": "Q27c",
+   "pdf_page": 14,
+   "lead_in": "I hvilken grad er du enig eller uenig i følgende udsagn?",
+   "item": "Voksne børn har pligt til at sørge for pleje af deres forældre",
+   "options": [
+    {
+     "code": 1,
+     "label": "Helt enig",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Enig",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Hverken enig eller uenig",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Uenig",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "Helt uenig",
+     "pd": 4
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 51,
+   "cawi": "Q31",
+   "pdf_page": 16,
+   "lead_in": "Når det drejer sig om politik taler man om 'venstreorienteret' og 'højreorienteret'.\n\nHvor på skalaen vil du placere dig selv, hvis 1 betyder venstreorienteret og 10 betyder højreorienteret?",
+   "item": "",
+   "options": [
+    {
+     "code": 1,
+     "label": "Venstreorienteret",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "Højreorienteret",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 45,
+   "cawi": "Q32D",
+   "pdf_page": 18,
+   "lead_in": "Læs følgende udsagn, og angiv, hvor på skalaen du vil placere dine egne holdninger:",
+   "item": "",
+   "options": [
+    {
+     "code": 1,
+     "label": "Der skal være større indkomstmæssig lighed",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "Der skal være større økonomisk tilskyndelse til at gøre en indsats for den enkelte",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 37,
+   "cawi": "Q39B",
+   "pdf_page": 22,
+   "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "item": "Religiøse autoriteter fortolker loven i sidste ende.",
+   "ask": "I hvor høj grad kendetegner det et demokrati?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ikke et vigtigt kendetegn for demokrati",
+     "pd": 1
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 9
+    },
+    {
+     "code": 10,
+     "label": "Vigtigt kendetegn for demokrati",
+     "pd": 10
+    },
+    {
+     "code": 11,
+     "label": "Det er ikke foreneligt med demokrati",
+     "pd": 0
+    }
+   ],
+   "democracy": true,
+   "adapted": null,
+   "prediction": {
+    "article": "13.3",
+    "direction": "not a characteristic of democracy",
+    "toward_code": 1
+   }
+  },
+  {
+   "id": 43,
+   "cawi": "Q39D",
+   "pdf_page": 22,
+   "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "item": "Borgerne understøttes økonomisk af staten ved arbejdsløshed.",
+   "ask": "I hvor høj grad kendetegner det et demokrati?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ikke et vigtigt kendetegn for demokrati",
+     "pd": 1
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 9
+    },
+    {
+     "code": 10,
+     "label": "Vigtigt kendetegn for demokrati",
+     "pd": 10
+    },
+    {
+     "code": 11,
+     "label": "Det er ikke foreneligt med demokrati",
+     "pd": 0
+    }
+   ],
+   "democracy": true,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 36,
+   "cawi": "Q39E",
+   "pdf_page": 23,
+   "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "item": "Militæret overtager magten, hvis regeringen er inkompetent.",
+   "ask": "I hvor høj grad kendetegner det et demokrati?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ikke et vigtigt kendetegn for demokrati",
+     "pd": 1
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 9
+    },
+    {
+     "code": 10,
+     "label": "Vigtigt kendetegn for demokrati",
+     "pd": 10
+    },
+    {
+     "code": 11,
+     "label": "Det er ikke foreneligt med demokrati",
+     "pd": 0
+    }
+   ],
+   "democracy": true,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 41,
+   "cawi": "Q39G",
+   "pdf_page": 23,
+   "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "item": "Staten gør borgernes indkomster mere lige.",
+   "ask": "I hvor høj grad kendetegner det et demokrati?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ikke et vigtigt kendetegn for demokrati",
+     "pd": 1
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 9
+    },
+    {
+     "code": 10,
+     "label": "Vigtigt kendetegn for demokrati",
+     "pd": 10
+    },
+    {
+     "code": 11,
+     "label": "Det er ikke foreneligt med demokrati",
+     "pd": 0
+    }
+   ],
+   "democracy": true,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 35,
+   "cawi": "Q39H",
+   "pdf_page": 23,
+   "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "item": "Borgerne adlyder magthaverne.",
+   "ask": "I hvor høj grad kendetegner det et demokrati?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ikke et vigtigt kendetegn for demokrati",
+     "pd": 1
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 9
+    },
+    {
+     "code": 10,
+     "label": "Vigtigt kendetegn for demokrati",
+     "pd": 10
+    },
+    {
+     "code": 11,
+     "label": "Det er ikke foreneligt med demokrati",
+     "pd": 0
+    }
+   ],
+   "democracy": true,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 44,
+   "cawi": "Q39I",
+   "pdf_page": 23,
+   "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "item": "Kvinder har samme rettigheder som mænd.",
+   "ask": "I hvor høj grad kendetegner det et demokrati?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Ikke et vigtigt kendetegn for demokrati",
+     "pd": 1
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 9
+    },
+    {
+     "code": 10,
+     "label": "Vigtigt kendetegn for demokrati",
+     "pd": 10
+    },
+    {
+     "code": 11,
+     "label": "Det er ikke foreneligt med demokrati",
+     "pd": 0
+    }
+   ],
+   "democracy": true,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 40,
+   "cawi": "Q41",
+   "pdf_page": 24,
+   "lead_in": "Hvor demokratisk er dit land i dag?\nSkalaen går fra 1 til 10, hvor 1 betyder ’slet ikke demokratisk’, og 10 betyder ’fuldt demokratisk’.",
+   "item": "",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke demokratisk",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "Fuldt demokratisk",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 39,
+   "cawi": "Q42",
+   "pdf_page": 24,
+   "lead_in": "Hvor tilfreds er du med måden, det politiske system i dit land fungerer i dag?\nSkalaen går fra 1 til 10, hvor 1 betyder ’slet ikke tilfreds’, og 10 betyder ’meget tilfreds’.",
+   "item": "",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke tilfreds",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "Meget tilfreds",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 0,
+   "cawi": "Q44e",
+   "pdf_page": 25,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du homoseksualitet er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.6",
+    "direction": "up",
+    "toward_code": 10
+   }
+  },
+  {
+   "id": 2,
+   "cawi": "Q44f",
+   "pdf_page": 25,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du abort er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 4,
+   "cawi": "Q44g",
+   "pdf_page": 26,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du skilsmisse er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 3,
+   "cawi": "Q44h",
+   "pdf_page": 26,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du aktiv dødshjælp er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.9",
+    "direction": "up",
+    "toward_code": 10
+   }
+  },
+  {
+   "id": 9,
+   "cawi": "Q44i",
+   "pdf_page": 26,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du selvmord er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 5,
+   "cawi": "Q44j",
+   "pdf_page": 26,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du uforpligtende sex er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.10",
+    "direction": "up",
+    "toward_code": 10
+   }
+  },
+  {
+   "id": 8,
+   "cawi": "Q44l",
+   "pdf_page": 26,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du prostitution er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 6,
+   "cawi": "Q44o",
+   "pdf_page": 26,
+   "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "item": "I hvilken grad synes du dødsstraf er acceptabelt?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Slet ikke",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "",
+     "pd": 4
+    },
+    {
+     "code": 6,
+     "label": "",
+     "pd": 5
+    },
+    {
+     "code": 7,
+     "label": "",
+     "pd": 6
+    },
+    {
+     "code": 8,
+     "label": "",
+     "pd": 7
+    },
+    {
+     "code": 9,
+     "label": "",
+     "pd": 8
+    },
+    {
+     "code": 10,
+     "label": "I høj grad",
+     "pd": 9
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": {
+    "article": "12.11",
+    "direction": "down",
+    "toward_code": 1
+   }
+  },
+  {
+   "id": 53,
+   "cawi": "Q51",
+   "pdf_page": 30,
+   "lead_in": "Nu vil vi gerne høre din mening om mennesker fra andre lande, der kommer til Danmark for at slå sig ned - indvandrere.\nHvordan påvirker disse mennesker udviklingen i Danmark efter din opfattelse?",
+   "item": "",
+   "options": [
+    {
+     "code": 1,
+     "label": "Meget dårligt",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Temmelig dårligt",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Hverken godt eller dårligt",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Temmelig godt",
+     "pd": 3
+    },
+    {
+     "code": 5,
+     "label": "Meget godt",
+     "pd": 4
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  },
+  {
+   "id": 54,
+   "cawi": "Q58b",
+   "pdf_page": 35,
+   "lead_in": "Synes du, at den danske stat skal have ret til at gøre følgende.",
+   "item": "Overvåge alle e-mails og anden information, der udveksles på internettet?",
+   "options": [
+    {
+     "code": 1,
+     "label": "Skal helt sikkert have denne ret",
+     "pd": 0
+    },
+    {
+     "code": 2,
+     "label": "Skal formentlig have denne ret",
+     "pd": 1
+    },
+    {
+     "code": 3,
+     "label": "Skal formentlig ikke have denne ret",
+     "pd": 2
+    },
+    {
+     "code": 4,
+     "label": "Skal helt sikkert ikke have denne ret",
+     "pd": 3
+    }
+   ],
+   "democracy": false,
+   "adapted": null,
+   "prediction": null
+  }
+ ]
+}
