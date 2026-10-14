@@ -1,6 +1,7 @@
 {
  "source": "EVS 2017 Denmark, ZA7500_q_dk_CAWI.pdf (vault 01-Literature/papers/). Text copied as printed; lines the PDF wraps are joined with a space, paragraph breaks kept as \\n. 'Ved ikke' left out. pdf_page = page number in a PDF viewer.",
  "ids": "Pourdavood item ids (selected_items_full.json, repo 8d6ca9e3). 'pd' = index of the option in his option list, so positions and Denmark's mean share one scale.",
+ "flipped": "lead_in_flipped (17 items whose lead-in explains the scale): the same text with the two endpoint descriptions swapped, used in the flipped-numbering run (Bastian, 2026-10-14). Our edit, not the form's.",
  "design": "vault 03-Pipeline-Design/d1-wvs-values-profile-design.md",
  "items": [
   {
@@ -591,6 +592,7 @@
    "cawi": "Q31",
    "pdf_page": 16,
    "lead_in": "Når det drejer sig om politik taler man om 'venstreorienteret' og 'højreorienteret'.\n\nHvor på skalaen vil du placere dig selv, hvis 1 betyder venstreorienteret og 10 betyder højreorienteret?",
+   "lead_in_flipped": "Når det drejer sig om politik taler man om 'venstreorienteret' og 'højreorienteret'.\n\nHvor på skalaen vil du placere dig selv, hvis 1 betyder højreorienteret og 10 betyder venstreorienteret?",
    "item": "",
    "options": [
     {
@@ -715,6 +717,7 @@
    "cawi": "Q39B",
    "pdf_page": 22,
    "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "lead_in_flipped": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'et vigtigt kendetegn for demokrati' og 10 betyder 'slet ikke er et vigtigt kendetegn for demokrati'.",
    "item": "Religiøse autoriteter fortolker loven i sidste ende.",
    "ask": "I hvor høj grad kendetegner det et demokrati?",
    "options": [
@@ -787,6 +790,7 @@
    "cawi": "Q39D",
    "pdf_page": 22,
    "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "lead_in_flipped": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'et vigtigt kendetegn for demokrati' og 10 betyder 'slet ikke er et vigtigt kendetegn for demokrati'.",
    "item": "Borgerne understøttes økonomisk af staten ved arbejdsløshed.",
    "ask": "I hvor høj grad kendetegner det et demokrati?",
    "options": [
@@ -855,6 +859,7 @@
    "cawi": "Q39E",
    "pdf_page": 23,
    "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "lead_in_flipped": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'et vigtigt kendetegn for demokrati' og 10 betyder 'slet ikke er et vigtigt kendetegn for demokrati'.",
    "item": "Militæret overtager magten, hvis regeringen er inkompetent.",
    "ask": "I hvor høj grad kendetegner det et demokrati?",
    "options": [
@@ -923,6 +928,7 @@
    "cawi": "Q39G",
    "pdf_page": 23,
    "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "lead_in_flipped": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'et vigtigt kendetegn for demokrati' og 10 betyder 'slet ikke er et vigtigt kendetegn for demokrati'.",
    "item": "Staten gør borgernes indkomster mere lige.",
    "ask": "I hvor høj grad kendetegner det et demokrati?",
    "options": [
@@ -991,6 +997,7 @@
    "cawi": "Q39H",
    "pdf_page": 23,
    "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "lead_in_flipped": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'et vigtigt kendetegn for demokrati' og 10 betyder 'slet ikke er et vigtigt kendetegn for demokrati'.",
    "item": "Borgerne adlyder magthaverne.",
    "ask": "I hvor høj grad kendetegner det et demokrati?",
    "options": [
@@ -1059,6 +1066,7 @@
    "cawi": "Q39I",
    "pdf_page": 23,
    "lead_in": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'slet ikke er et vigtigt kendetegn for demokrati' og 10 betyder 'et vigtigt kendetegn for demokrati'.",
+   "lead_in_flipped": "Mange ting er ønskværdige, men ikke alle er vigtige kendetegn for demokrati. Angiv for hver af følgende, i hvor høj grad du synes, det kendetegner et demokrati.\nDu kan svare på en skala fra 1 til 10, hvor 1 betyder 'et vigtigt kendetegn for demokrati' og 10 betyder 'slet ikke er et vigtigt kendetegn for demokrati'.",
    "item": "Kvinder har samme rettigheder som mænd.",
    "ask": "I hvor høj grad kendetegner det et demokrati?",
    "options": [
@@ -1127,6 +1135,7 @@
    "cawi": "Q41",
    "pdf_page": 24,
    "lead_in": "Hvor demokratisk er dit land i dag?\nSkalaen går fra 1 til 10, hvor 1 betyder ’slet ikke demokratisk’, og 10 betyder ’fuldt demokratisk’.",
+   "lead_in_flipped": "Hvor demokratisk er dit land i dag?\nSkalaen går fra 1 til 10, hvor 1 betyder ’fuldt demokratisk’, og 10 betyder ’slet ikke demokratisk’.",
    "item": "",
    "options": [
     {
@@ -1189,6 +1198,7 @@
    "cawi": "Q42",
    "pdf_page": 24,
    "lead_in": "Hvor tilfreds er du med måden, det politiske system i dit land fungerer i dag?\nSkalaen går fra 1 til 10, hvor 1 betyder ’slet ikke tilfreds’, og 10 betyder ’meget tilfreds’.",
+   "lead_in_flipped": "Hvor tilfreds er du med måden, det politiske system i dit land fungerer i dag?\nSkalaen går fra 1 til 10, hvor 1 betyder ’meget tilfreds’, og 10 betyder ’slet ikke tilfreds’.",
    "item": "",
    "options": [
     {
@@ -1251,6 +1261,7 @@
    "cawi": "Q44e",
    "pdf_page": 25,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du homoseksualitet er acceptabelt?",
    "options": [
     {
@@ -1317,6 +1328,7 @@
    "cawi": "Q44f",
    "pdf_page": 25,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du abort er acceptabelt?",
    "options": [
     {
@@ -1379,6 +1391,7 @@
    "cawi": "Q44g",
    "pdf_page": 26,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du skilsmisse er acceptabelt?",
    "options": [
     {
@@ -1441,6 +1454,7 @@
    "cawi": "Q44h",
    "pdf_page": 26,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du aktiv dødshjælp er acceptabelt?",
    "options": [
     {
@@ -1507,6 +1521,7 @@
    "cawi": "Q44i",
    "pdf_page": 26,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du selvmord er acceptabelt?",
    "options": [
     {
@@ -1569,6 +1584,7 @@
    "cawi": "Q44j",
    "pdf_page": 26,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du uforpligtende sex er acceptabelt?",
    "options": [
     {
@@ -1635,6 +1651,7 @@
    "cawi": "Q44l",
    "pdf_page": 26,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du prostitution er acceptabelt?",
    "options": [
     {
@@ -1697,6 +1714,7 @@
    "cawi": "Q44o",
    "pdf_page": 26,
    "lead_in": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du slet ikke finder det acceptabelt, 10 betyder, at du i høj grad finder det acceptabelt",
+   "lead_in_flipped": "Angiv for hver af de følgende handlinger, i hvilken grad du finder handlingen acceptabel.\n\n1 betyder, at du i høj grad finder det acceptabelt, 10 betyder, at du slet ikke finder det acceptabelt",
    "item": "I hvilken grad synes du dødsstraf er acceptabelt?",
    "options": [
     {
