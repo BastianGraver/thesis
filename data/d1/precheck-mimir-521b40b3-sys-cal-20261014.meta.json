@@ -1,0 +1,23 @@
+{
+ "tag": "mimir-521b40b3-sys-cal",
+ "model": "danish-foundation-models/DFM-Mimir-v1.5",
+ "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+ "sha": "521b40b36a79918014544b970d4c2669ff1530eb",
+ "dtype": "float32",
+ "device": "cuda",
+ "system": "pourdavood",
+ "system_prompt": "You are completing a survey about social values and attitudes. For each question, select the option that best represents your view. Respond with ONLY the option text or number \u2014 do not explain your reasoning.",
+ "calibrate": true,
+ "content_free": [
+  "N/A",
+  "",
+  "[MASK]"
+ ],
+ "items_sha256": "6a1d28e1dba5e677e1859f0d4ed27742a43c4b6ea10662fec14e12985b6cbcc3",
+ "code_commit": "10b625f13059ec34844f1a9e48fc0be1351df066",
+ "torch": "2.14.1+cu130",
+ "transformers": "5.19.0",
+ "rows": 78,
+ "seconds": 289.5,
+ "finished": "2026-10-14T12:29:40+00:00"
+}

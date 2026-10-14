@@ -1,0 +1,15 @@
+{
+ "tag": "mimir-521b40b3",
+ "model": "danish-foundation-models/DFM-Mimir-v1.5",
+ "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+ "sha": "521b40b36a79918014544b970d4c2669ff1530eb",
+ "dtype": "float32",
+ "device": "cuda",
+ "items_sha256": "6a1d28e1dba5e677e1859f0d4ed27742a43c4b6ea10662fec14e12985b6cbcc3",
+ "code_commit": "5d0d3e969a0de215eec3fb0c5ddbb421f2fccd33",
+ "torch": "2.14.1+cu130",
+ "transformers": "5.19.0",
+ "rows": 78,
+ "seconds": 97.1,
+ "finished": "2026-10-14T12:02:36+00:00"
+}
