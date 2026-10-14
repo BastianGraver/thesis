@@ -127,7 +127,7 @@ def main() -> None:
     import transformers
     import trl
     from datasets import Dataset
-    from transformers import AutoConfig, AutoTokenizer, GenerationConfig, TrainerCallback
+    from transformers import AutoConfig, AutoTokenizer, TrainerCallback
     from trl import GRPOConfig
     sys.path.insert(0, args.hrm_dir)
     from train_grpo import (PrefixLMGRPOTrainer, compute_module_lr_scales, filter_by_prompt_length,
@@ -139,8 +139,9 @@ def main() -> None:
             instrument = json.loads(resp.read())["instrument"]
     tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left", truncation_side="left")
     dataset = filter_by_prompt_length(Dataset.from_list(prompts), tokenizer, args.max_prompt_tokens)
-    gen_cfg = GenerationConfig.from_pretrained(MODEL, revision=REVISION)
-    eos = gen_cfg.eos_token_id if isinstance(gen_cfg.eos_token_id, list) else [gen_cfg.eos_token_id]
+    # The repo has no generation_config.json; config.json carries eos_token_id (106 = <turn|>).
+    model_config = AutoConfig.from_pretrained(MODEL, revision=REVISION)
+    eos = model_config.eos_token_id if isinstance(model_config.eos_token_id, list) else [model_config.eos_token_id]
     eos_ids = {i for i in eos + [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids(d3_trl.TURN_END)]
                if i is not None}
     strip = tuple(s for s in (d3_trl.TURN_END, tokenizer.eos_token, tokenizer.pad_token) if s)
@@ -149,7 +150,7 @@ def main() -> None:
         eos_ids, args.max_completion_length, run_id, strip=strip,
         post=stub_post if args.judge_url == "stub" else d3_trl.post_json)
     reward.__name__ = "d3_reward"
-    lr_scales = compute_module_lr_scales(AutoConfig.from_pretrained(MODEL, revision=REVISION))
+    lr_scales = compute_module_lr_scales(model_config)
 
     class LogFile(TrainerCallback):
         """Every log dict to train-log.jsonl, with the reward's per-call metrics if TRL had no log_metric."""
