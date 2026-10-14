@@ -138,11 +138,15 @@ def from_list(probs, labels: list[str]) -> dict:
     return {k: v / z for k, v in got.items()}
 
 
+def pplx_row(d: dict) -> dict:
+    """One decision as pplx-decider's DecisionInput (shared with bench_pplx and the server)."""
+    return {"state": d["state"],
+            "question": {"type": "choice", "instructions": f"{d['instructions']}\n\n{d['question']}",
+                         "criteria": dict(OPTIONS)}}
+
+
 def decide_pplx(d: dict, ctx: dict) -> tuple[dict, dict]:
-    row = {"state": d["state"],
-           "question": {"type": "choice", "instructions": f"{d['instructions']}\n\n{d['question']}",
-                        "criteria": dict(OPTIONS)}}
-    return from_list(ctx["model_obj"].predict([row])[0], LABELS), {}
+    return from_list(ctx["model_obj"].predict([pplx_row(d)])[0], LABELS), {}
 
 
 def decide_jev(d: dict, ctx: dict) -> tuple[dict, dict]:
