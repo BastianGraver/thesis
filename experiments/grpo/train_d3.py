@@ -17,6 +17,7 @@ card); vault decisions-log 2026-10-12 (R1, R11) and 2026-10-14.
 import argparse
 import hashlib
 import json
+import os
 import random
 import subprocess
 import sys
@@ -197,6 +198,7 @@ def main() -> None:
             "judge_url": args.judge_url, "judge_instrument": instrument, "args": vars(args), "batch": plan,
             "lr_scales": lr_scales, "eos_ids": sorted(eos_ids), "strip": list(strip),
             "prompts": [p["prompt_id"] for p in dataset],
+            "env": {k: os.environ.get(k) for k in ("CUDA_VISIBLE_DEVICES", "PYTORCH_CUDA_ALLOC_CONF")},
             "grpo": {k: getattr(config, k, None) for k in ("loss_type", "scale_rewards", "generation_batch_size",
                                                            "steps_per_generation", "num_iterations", "epsilon",
                                                            "mask_truncated_completions", "top_k", "top_p")}}

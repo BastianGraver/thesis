@@ -83,15 +83,20 @@ def peak_gib() -> float | None:
     return round(torch.cuda.max_memory_allocated() / 2**30, 2)
 
 
-def probe(url: str, n: int, out: Path) -> None:
-    """Send the first n bake-off answers to a running server and save its rows (test 8)."""
-    import urllib.request
+def bakeoff_records(n: int) -> list[dict]:
+    """The first n bake-off answers as /judge records."""
     from lib import paths
     from lib.analysis import load_run
     from lib.score import key
     recs = {key(r): r for r in load_run(paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl")}
     keys = [tuple(k) for k in json.loads((jj.rj.HERE / "sets/dfm-bakeoff-60.json").read_text())][:n]
-    body = {"records": [{f: recs[k][f] for f in FIELDS} | {"arm": recs[k]["arm"]} for k in keys]}
+    return [{f: recs[k][f] for f in FIELDS} | {"arm": recs[k]["arm"]} for k in keys]
+
+
+def probe(url: str, n: int, out: Path) -> None:
+    """Send the first n bake-off answers to a running server and save its rows (test 8)."""
+    import urllib.request
+    body = {"records": bakeoff_records(n)}
     req = urllib.request.Request(url.rstrip("/") + "/judge", data=json.dumps(body, ensure_ascii=False).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=1800) as resp:
@@ -187,6 +192,10 @@ def main() -> None:
     from autojev.model import DecisionModel
     ctx = make_ctx(DecisionModel(ckpt, device="cuda"), args.model, args.model_revision,
                    f"http://127.0.0.1:{args.port}")
+    # the first predict in a job compiles flash-linear-attention's Triton kernels (~1 min): pay it here
+    t0 = time.monotonic()
+    jj.judge(bakeoff_records(1)[0], ctx)
+    print(f"warm-up {time.monotonic() - t0:.1f} s", flush=True)
     print(f"ready on 127.0.0.1:{args.port}; {ctx['instrument']}", flush=True)
     serve(ctx, args.port).serve_forever()
 

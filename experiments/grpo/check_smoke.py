@@ -86,6 +86,7 @@ def check(run: Path, steps: int) -> dict:
         "rest_seconds (generation + update)": [round(x, 1) for x in rest],
         "judge_s_per_answer": round(per_answer, 2) if per_answer else None,
         "trainer_peak_gib": max((g.get("gpu/peak_gib") or 0 for g in logs), default=None),
+        "trainer_peak_reserved_gib": max((g.get("gpu/peak_reserved_gib") or 0 for g in logs), default=None),
         "server_peak_gib": max((metric(g, "d3/server_peak_gib") or 0 for g in logs), default=None),
         "projected_real_step_s": round(per_answer * REAL_STEP + st.mean(rest) * REAL_STEP / n_step, 1)
         if per_answer and rest else None,
@@ -151,6 +152,7 @@ def selftest() -> None:
             f(prompts, None, [[base + i, EOS] for i in range(15)], **kw,
               log_metric=lambda k, v: seen.__setitem__(k, v))
             logs.append({"step": step, "time": f"2026-10-14T10:0{step}:00+00:00", "gpu/peak_gib": 30.0,
+                         "gpu/peak_reserved_gib": 33.0,
                          **{f"train/{k}": v for k, v in seen.items()}})
         logs.append({"step": 2, "train_runtime": 120.0})
         (run / "train-log.jsonl").write_text("".join(json.dumps(x) + "\n" for x in logs))
@@ -163,6 +165,7 @@ def selftest() -> None:
         assert all(res[p][0] for p in ("P1", "P2", "P3", "P4")), res
         p5 = res["P5"][1]
         assert p5["step_seconds"] == [60.0, 60.0] and p5["server_peak_gib"] == 49.0 and p5["trainer_peak_gib"] == 30.0
+        assert p5["trainer_peak_reserved_gib"] == 33.0
         assert check(run, 3)["P1"][0] is False                      # a missing step fails P1 and P4
         # one deliberate error per criterion
         rolls = lines(run / "rollouts.jsonl")
