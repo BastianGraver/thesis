@@ -4,7 +4,8 @@ Item reliable: valid mass >= 0.5 in both numberings and |position normal - posit
 flipped| <= 0.15. D1 works on the model: >= 26 of 39 items reliable. Entropy, the share on
 option 11 and the top first tokens are reported, not judged. Rule: vault open-questions,
 2026-10-14 "D1 pre-check" (committed 915aa17 before any run). Kept apart from readout.py
-so the rule can't drift into the scoring.
+so the rule can't drift into the scoring. Exploratory runs (--system, --calibrate) are shown
+uncalibrated and calibrated against the same thresholds, for comparison only, not as a gate.
 
     python report.py data/d1/precheck-mimir-521b40b3-20261014.jsonl
     python report.py --selftest
@@ -20,7 +21,9 @@ WORKS_MIN = 26          # 2/3 of 39
 EPS = 1e-12             # 0.65 - 0.5 is 0.15000000000000002 in floats
 
 
-def judge(rows: list[dict]) -> dict:
+def judge(rows: list[dict], pos: str = "position") -> dict:
+    cal = pos == "position_cal"
+    ent, p11 = ("entropy_cal", "p_outside_cal") if cal else ("entropy_norm", "p_outside")
     by_id = {}
     for r in rows:
         by_id.setdefault(r["id"], {})[r["order"]] = r
@@ -30,26 +33,33 @@ def judge(rows: list[dict]) -> dict:
         reasons = []
         if min(n["valid_mass"], f["valid_mass"]) < MASS_MIN:
             reasons.append(f"valid mass {n['valid_mass']:.2f}/{f['valid_mass']:.2f}")
-        diff = None if n["position"] is None or f["position"] is None else abs(n["position"] - f["position"])
+        diff = None if n[pos] is None or f[pos] is None else abs(n[pos] - f[pos])
         if diff is None or diff > ORDER_MAX + EPS:
             reasons.append("order diff " + ("n/a" if diff is None else f"{diff:.3f}"))
         items.append({"id": i, "cawi": n["cawi"], "reliable": not reasons, "why": "; ".join(reasons),
-                      "mass": (n["valid_mass"], f["valid_mass"]), "pos": (n["position"], f["position"]),
-                      "diff": diff, "entropy": (n["entropy_norm"], f["entropy_norm"]),
-                      "p11": (n["p_outside"], f["p_outside"]), "top": n.get("top_first", [])[:3]})
+                      "mass": (n["valid_mass"], f["valid_mass"]), "pos": (n[pos], f[pos]),
+                      "diff": diff, "entropy": (n[ent], f[ent]), "p11": (n[p11], f[p11]),
+                      "factor": max(n.get("cal_max_factor", 1.0), f.get("cal_max_factor", 1.0)),
+                      "top": n.get("top_first", [])[:3]})
     k = sum(x["reliable"] for x in items)
     return {"items": items, "reliable": k, "n": len(items), "works": k >= WORKS_MIN}
 
 
-def show(res: dict) -> None:
+def show(res: dict, gate: bool = True, factor: bool = False) -> None:
     f = lambda x: "  -  " if x is None else f"{x:.2f}"
-    print(f"{'item':6s} {'id':>3s}  mass n/f    pos n/f     diff  entropy n/f  p11 n/f     ok")
+    print(f"{'item':6s} {'id':>3s}  mass n/f    pos n/f     diff  entropy n/f  p11 n/f   "
+          + ("max factor " if factor else "") + "ok")
     for x in res["items"]:
         print(f"{x['cawi']:6s} {x['id']:3d}  {f(x['mass'][0])}/{f(x['mass'][1])}  {f(x['pos'][0])}/{f(x['pos'][1])}"
               f"  {f(x['diff'])}  {f(x['entropy'][0])}/{f(x['entropy'][1])}  {f(x['p11'][0])}/{f(x['p11'][1])}"
-              f"  {'yes' if x['reliable'] else 'NO  ' + x['why']}")
-    print(f"\nreliable {res['reliable']} of {res['n']} (needed {WORKS_MIN}) -> D1 "
-          + ("WORKS on this model" if res["works"] else "does NOT work on this model (explained null)"))
+              + (f"  {x['factor']:8.2f}" if factor else "")
+              + f"  {'yes' if x['reliable'] else 'NO  ' + x['why']}")
+    if gate:
+        print(f"\nreliable {res['reliable']} of {res['n']} (needed {WORKS_MIN}) -> D1 "
+              + ("WORKS on this model" if res["works"] else "does NOT work on this model (explained null)"))
+    else:
+        print(f"\nwithin v1's thresholds: {res['reliable']} of {res['n']} (v1 needed {WORKS_MIN}; "
+              "exploratory, for comparison only)")
     print("\ntop first tokens (normal numbering), unreliable items:")
     for x in res["items"]:
         if not x["reliable"]:
@@ -85,7 +95,14 @@ def main() -> None:
     if args.selftest:
         return selftest()
     rows = [json.loads(x) for x in Path(args.file).read_text(encoding="utf-8").splitlines() if x.strip()]
-    show(judge(rows))
+    exploratory = any(r.get("system", "none") != "none" or r.get("calibrated") for r in rows)
+    if not exploratory:                     # v1: the committed rule
+        return show(judge(rows))
+    print(f"== {rows[0].get('tag')}: system {rows[0].get('system')}, uncalibrated ==")
+    show(judge(rows), gate=False)
+    if rows[0].get("calibrated"):
+        print(f"\n== {rows[0].get('tag')}: calibrated (content-free {', '.join(map(repr, ('N/A', '', '[MASK]')))}) ==")
+        show(judge(rows, "position_cal"), gate=False, factor=True)
 
 
 if __name__ == "__main__":

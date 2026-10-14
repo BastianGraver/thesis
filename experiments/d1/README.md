@@ -24,4 +24,13 @@ CUDA_VISIBLE_DEVICES=0 /work/thesis_work/venv-grpo/bin/python experiments/d1/rea
 /work/thesis_work/venv-grpo/bin/python experiments/d1/report.py data/d1/precheck-mimir-521b40b3-<date>.jsonl
 ```
 
+Exploratory variants (2026-10-14, after v1's null): `--calibrate` (contextual calibration,
+three content-free versions per item) and `--system pourdavood` (his Format A system prompt,
+verbatim). Two runs give all four combinations; `report.py` shows uncalibrated and calibrated:
+
+```
+CUDA_VISIBLE_DEVICES=0 /work/thesis_work/venv-grpo/bin/python experiments/d1/readout.py --run --calibrate
+CUDA_VISIBLE_DEVICES=0 /work/thesis_work/venv-grpo/bin/python experiments/d1/readout.py --run --calibrate --system pourdavood
+```
+
 A GRPO checkpoint: `--model <folder> --tag <name>`.
