@@ -237,6 +237,17 @@ def prompt_sha() -> str:
     return hashlib.sha256(json.dumps([FORMAT, OPTIONS, DEFINITIONS, VLLM_USER, PREFILL]).encode()).hexdigest()[:16]
 
 
+def instrument(ctx: dict, backend: str, base_url: str, model: str | None, revision: str | None,
+               setting: str) -> dict:
+    """What produced a row: instrument digests, prompt, backend, model; shared with judge_server."""
+    return {"questions_sha": rj.sha(rj.QUESTIONS["dfm"]), "rules_sha": rj.sha(rj.RULES),
+            "checks_sha": rj.sha(rj.CHECKS), "class_map_sha": rj.sha(rj.CLASS_MAP),
+            "m_sha": ctx["qfile"]["m_sha"], "doc": "dfm", "format": FORMAT,
+            "prompt_sha": prompt_sha(), "backend": backend, "base_url": base_url,
+            "model_requested": model, "model_revision": revision,
+            "draws": DRAWS, "seed": SEED, "setting": setting}
+
+
 def done_keys(out: Path, setting: str) -> set:
     done = set()
     if out.exists():
@@ -396,12 +407,7 @@ def main() -> None:
         ctx["model_obj"] = DecisionModel(ckpt, device="cuda")
         args.workers = 1          # one GPU, in-process
     setting = args.setting or f"{args.backend}-{(args.model or '').split('/')[-1]}"
-    ctx["instrument"] = {"questions_sha": rj.sha(rj.QUESTIONS["dfm"]), "rules_sha": rj.sha(rj.RULES),
-                         "checks_sha": rj.sha(rj.CHECKS), "class_map_sha": rj.sha(rj.CLASS_MAP),
-                         "m_sha": ctx["qfile"]["m_sha"], "doc": "dfm", "format": FORMAT,
-                         "prompt_sha": prompt_sha(), "backend": args.backend, "base_url": args.base_url,
-                         "model_requested": args.model, "model_revision": args.model_revision,
-                         "draws": DRAWS, "seed": SEED, "setting": setting}
+    ctx["instrument"] = instrument(ctx, args.backend, args.base_url, args.model, args.model_revision, setting)
     if args.option_order != "yes,no,na":
         ctx["instrument"]["option_order"] = args.option_order
     if args.jev_thinking:

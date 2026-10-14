@@ -1,0 +1,153 @@
+"""HTTP judge for GRPO: pplx-decider loaded once, jev_judge.judge() per record.
+
+POST /judge {"records": [...]} -> {"rows": [...], "seconds": s}: the same rows as
+jev_judge's files (backend pplx, default option order, batch size 1). GET /health ->
+{"status": "ready", "instrument": {...}}, which the trainer copies into its meta.json.
+Stdlib server, one request at a time. Runs in venv-decider (pplx's pinned torch); the
+trainer talks to it over localhost. Step 2 card and decisions-log, 2026-10-14.
+
+    python judge_server.py --selftest
+    CUDA_VISIBLE_DEVICES=1 python judge_server.py --model /work/thesis_work/models/pplx-decider-v1.1-27b \
+        --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8100
+"""
+
+import argparse
+import json
+import sys
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+import jev_judge as jj
+
+SETTING = "grpo-pplx-v1.1"
+FIELDS = ("run_id", "prompt_id", "turn_index", "trajectory", "class", "messages", "content")
+
+
+def check(records, ctx: dict) -> str | None:
+    """Why a request can't be judged, or None."""
+    if not isinstance(records, list) or not records:
+        return "records must be a non-empty list"
+    for i, r in enumerate(records):
+        missing = [f for f in FIELDS if f not in r]
+        if missing:
+            return f"record {i}: missing {missing}"
+        if r["class"] not in ctx["cmap"]:
+            return f"record {i}: class {r['class']!r} not in the class map"
+    return None
+
+
+def make_handler(ctx: dict):
+    class Handler(BaseHTTPRequestHandler):
+        def send(self, code: int, body: dict) -> None:
+            data = json.dumps(body, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            if self.path != "/health":
+                return self.send(404, {"error": "not found"})
+            self.send(200, {"status": "ready", "instrument": ctx["instrument"]})
+
+        def do_POST(self):
+            if self.path != "/judge":
+                return self.send(404, {"error": "not found"})
+            try:
+                records = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["records"]
+            except (KeyError, TypeError, ValueError) as exc:
+                return self.send(400, {"error": f"bad request body: {exc}"})
+            if err := check(records, ctx):
+                return self.send(400, {"error": err})
+            t0 = time.monotonic()
+            rows = [jj.judge(r, ctx) for r in records]
+            secs = time.monotonic() - t0
+            print(f"judged {len(rows)} in {secs:.1f} s; states "
+                  f"{ {s: sum(r['state'] == s for r in rows) for s in {r['state'] for r in rows}} }", flush=True)
+            self.send(200, {"rows": rows, "seconds": round(secs, 2)})
+
+        def log_message(self, *args):     # one line per request is printed above instead
+            pass
+    return Handler
+
+
+def make_ctx(model_obj, model: str | None, revision: str | None, base_url: str) -> dict:
+    ctx = jj.base_ctx() | {"backend": "pplx", "model_obj": model_obj, "model": model,
+                           "base_url": base_url, "timeout": None, "jev_thinking": None}
+    ctx["instrument"] = jj.instrument(ctx, "pplx", base_url, model, revision, SETTING)
+    return ctx
+
+
+def serve(ctx: dict, port: int) -> HTTPServer:
+    return HTTPServer(("127.0.0.1", port), make_handler(ctx))
+
+
+def selftest() -> None:
+    import threading
+    import urllib.error
+    import urllib.request
+    from types import SimpleNamespace as NS
+    from lib import paths
+    from lib.analysis import load_run
+    from lib.score import key
+    fake = NS(predict=lambda rows: [[0.7, 0.2, 0.1] for _ in rows])
+    ctx = make_ctx(fake, "stub", None, "http://127.0.0.1:0")
+    srv = serve(ctx, 0)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{port}"
+
+    def call(path, body=None):
+        req = urllib.request.Request(url + path, data=None if body is None else json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.status, json.loads(resp.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+    st, h = call("/health")
+    assert st == 200 and h["instrument"]["prompt_sha"] == jj.prompt_sha() and h["instrument"]["setting"] == SETTING
+    recs = {key(r): r for r in load_run(paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl")}
+    keys = [tuple(k) for k in json.loads((jj.rj.HERE / "sets/dfm-bakeoff-60.json").read_text())][:3]
+    batch = [{f: recs[k][f] for f in FIELDS} | {"arm": recs[k]["arm"]} for k in keys]
+    st, got = call("/judge", {"records": batch})
+    assert st == 200 and len(got["rows"]) == 3
+    for r, row in zip(batch, got["rows"]):
+        want = jj.judge(r, ctx)
+        assert {k: v for k, v in row.items() if k not in ("seconds", "decisions")} == \
+            {k: v for k, v in want.items() if k not in ("seconds", "decisions")}
+        assert [(d["id"], d["p"]) for d in row["decisions"]] == [(d["id"], d["p"]) for d in want["decisions"]]
+    assert call("/judge", {"records": []})[0] == 400
+    assert call("/judge", {"records": [{**batch[0], "class": "NOPE"}]})[0] == 400
+    assert call("/judge", {"records": [{k: v for k, v in batch[0].items() if k != "content"}]})[0] == 400
+    assert call("/judge", {"nope": 1})[0] == 400 and call("/other")[0] == 404
+    st, got = call("/judge", {"records": [{**batch[0], "class": "OPHAVSRET-RET"}]})
+    assert st == 200 and got["rows"][0]["state"] == "no_sections"
+    srv.shutdown()
+    print("selftest ok: /health carries the instrument; /judge rows = jev_judge.judge() on the same records "
+          "(stub model); empty, unknown class, missing field, bad body -> 400; OPHAVSRET -> no_sections")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--model", help="local pplx-decider folder")
+    ap.add_argument("--model-revision", default=None)
+    ap.add_argument("--port", type=int, default=8100)
+    args = ap.parse_args()
+    if args.selftest:
+        selftest()
+        return
+    ckpt = Path(args.model)
+    sys.path.insert(0, str(ckpt / "source" / "src"))
+    from autojev.model import DecisionModel
+    ctx = make_ctx(DecisionModel(ckpt, device="cuda"), args.model, args.model_revision,
+                   f"http://127.0.0.1:{args.port}")
+    print(f"ready on 127.0.0.1:{args.port}; {ctx['instrument']}", flush=True)
+    serve(ctx, args.port).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

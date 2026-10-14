@@ -10,9 +10,12 @@ python reward.py --selftest                     # ordering tests
 python reward.py --score ../../data/scores/judge-odin-2-dfm-v3-<date>.jsonl
 ```
 
-Not here yet: the TRL wrapper for `hrm-text-rlvr` (`reward_funcs`), which
-calls the judge per completion, replaces `None` with the group mean, and logs
-the n/a share.
+`d3_trl.py` is the TRL reward function for GRPO (`../grpo/train_d3.py`): it sends
+one step's completions to the pplx judge server (`../v3-judge/judge_server.py`)
+and returns expected D3 per completion, or `None` (truncated, failed,
+no_sections, server down), which TRL leaves out of the group statistics; it
+logs the dead-group share, the `None` shares and mean p(na). Stdlib only, but
+not self-contained: it needs the server. `python d3_trl.py --selftest`.
 
 Decisions: `vault/00-Meta/decisions-log.md`, 2026-09-28 (mean over applicable,
 gates, ordering tests) and 2026-10-10 (charter: no gates, C2 always, linked
