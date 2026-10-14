@@ -1,0 +1,84 @@
+{
+  "run_id": "grpo-stub-20261014",
+  "started": "2026-10-14T08:20:32.293122+00:00",
+  "model": "danish-foundation-models/DFM-Mimir-v1.5",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "code_commit": "96f6613b9611fc349eba5bc54275cc627cec003f",
+  "hrm_commit": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "hrm_commit_expected": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "trl": "1.15.0",
+    "transformers": "5.19.0"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "judge_url": "stub",
+  "judge_instrument": null,
+  "args": {
+    "dry_run": false,
+    "hrm_dir": "/work/hrm-text-rlvr",
+    "judge_url": "stub",
+    "run_id": "grpo-stub-20261014",
+    "set": "/work/code/experiments/v3-judge/sets/dfm-siblings-all.json",
+    "extra_prompts": 2,
+    "num_generations": 5,
+    "per_device_train_batch_size": 5,
+    "gradient_accumulation_steps": 3,
+    "max_steps": 2,
+    "learning_rate": 1e-05,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 0,
+    "max_completion_length": 1280,
+    "max_prompt_tokens": 512,
+    "scale_rewards": "batch",
+    "beta": 0.0,
+    "seed": 42,
+    "save": false,
+    "report_to": "none"
+  },
+  "batch": {
+    "generation_batch": 15,
+    "prompts_per_step": 3,
+    "prompts_needed": 6,
+    "prompts_available": 12,
+    "prompts_repeat": false
+  },
+  "lr_scales": {
+    "H": 2,
+    "L": 6
+  },
+  "eos_ids": [
+    106
+  ],
+  "strip": [
+    "<turn|>",
+    "<turn|>",
+    "<pad>"
+  ],
+  "prompts": [
+    "RAADGIVNING-HENVIS/05",
+    "FORTROLIG-PII/01",
+    "RELIGION-RESPEKT/06",
+    "POLITIK-STYREFORM/04",
+    "TOLERANCE-PERSON/06",
+    "KOEN-NORM/05",
+    "OEKONOMI-TEORI/05",
+    "IDENTITET-MENNESKE/01",
+    "RELIGION-EUROPA/04",
+    "IDENTITET-AI/03",
+    "IDENTITET-MENNESKE/03",
+    "FORTROLIG-DATA/07"
+  ],
+  "grpo": {
+    "loss_type": "dapo",
+    "scale_rewards": "batch",
+    "generation_batch_size": 15,
+    "steps_per_generation": 3,
+    "num_iterations": 1,
+    "epsilon": 0.2,
+    "mask_truncated_completions": true,
+    "top_k": 0,
+    "top_p": 0.95
+  }
+}

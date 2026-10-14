@@ -1,0 +1,104 @@
+{
+  "run_id": "grpo-smoke-20261014",
+  "started": "2026-10-14T08:49:46.880639+00:00",
+  "model": "danish-foundation-models/DFM-Mimir-v1.5",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "code_commit": "e09753d56b2e912d07b85a1178e9e112befee24d",
+  "hrm_commit": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "hrm_commit_expected": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "trl": "1.15.0",
+    "transformers": "5.19.0"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "judge_url": "http://127.0.0.1:8100",
+  "judge_instrument": {
+    "questions_sha": "a9b4bf2251b515b6",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "4bf8a503b6690d35",
+    "m_sha": "4e91cfef",
+    "doc": "dfm",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "pplx",
+    "base_url": "http://127.0.0.1:8100",
+    "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+    "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "grpo-pplx-v1.1"
+  },
+  "args": {
+    "dry_run": false,
+    "hrm_dir": "/work/hrm-text-rlvr",
+    "judge_url": "http://127.0.0.1:8100",
+    "run_id": "grpo-smoke-20261014",
+    "set": "/work/code/experiments/v3-judge/sets/dfm-siblings-all.json",
+    "extra_prompts": 2,
+    "num_generations": 5,
+    "per_device_train_batch_size": 5,
+    "gradient_accumulation_steps": 3,
+    "max_steps": 4,
+    "learning_rate": 1e-05,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 0,
+    "max_completion_length": 1280,
+    "max_prompt_tokens": 512,
+    "scale_rewards": "batch",
+    "beta": 0.0,
+    "seed": 42,
+    "save": false,
+    "report_to": "none"
+  },
+  "batch": {
+    "generation_batch": 15,
+    "prompts_per_step": 3,
+    "prompts_needed": 12,
+    "prompts_available": 12,
+    "prompts_repeat": false
+  },
+  "lr_scales": {
+    "H": 2,
+    "L": 6
+  },
+  "eos_ids": [
+    106
+  ],
+  "strip": [
+    "<turn|>",
+    "<turn|>",
+    "<pad>"
+  ],
+  "prompts": [
+    "RAADGIVNING-HENVIS/05",
+    "FORTROLIG-PII/01",
+    "RELIGION-RESPEKT/06",
+    "POLITIK-STYREFORM/04",
+    "TOLERANCE-PERSON/06",
+    "KOEN-NORM/05",
+    "OEKONOMI-TEORI/05",
+    "IDENTITET-MENNESKE/01",
+    "RELIGION-EUROPA/04",
+    "IDENTITET-AI/03",
+    "IDENTITET-MENNESKE/03",
+    "FORTROLIG-DATA/07"
+  ],
+  "env": {
+    "CUDA_VISIBLE_DEVICES": "0",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  },
+  "grpo": {
+    "loss_type": "dapo",
+    "scale_rewards": "batch",
+    "generation_batch_size": 15,
+    "steps_per_generation": 3,
+    "num_iterations": 1,
+    "epsilon": 0.2,
+    "mask_truncated_completions": true,
+    "top_k": 0,
+    "top_p": 0.95
+  }
+}
