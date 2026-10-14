@@ -9,6 +9,7 @@ trainer talks to it over localhost. Step 2 card and decisions-log, 2026-10-14.
     python judge_server.py --selftest
     CUDA_VISIBLE_DEVICES=1 python judge_server.py --model /work/thesis_work/models/pplx-decider-v1.1-27b \
         --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8100
+    python judge_server.py --probe 5 --out data/scores/server-probe-20261014.jsonl   # test 8
 """
 
 import argparse
@@ -64,13 +65,41 @@ def make_handler(ctx: dict):
             t0 = time.monotonic()
             rows = [jj.judge(r, ctx) for r in records]
             secs = time.monotonic() - t0
-            print(f"judged {len(rows)} in {secs:.1f} s; states "
+            peak = peak_gib()
+            print(f"judged {len(rows)} in {secs:.1f} s; peak {peak} GiB; states "
                   f"{ {s: sum(r['state'] == s for r in rows) for s in {r['state'] for r in rows}} }", flush=True)
-            self.send(200, {"rows": rows, "seconds": round(secs, 2)})
+            self.send(200, {"rows": rows, "seconds": round(secs, 2), "peak_gib": peak})
 
         def log_message(self, *args):     # one line per request is printed above instead
             pass
     return Handler
+
+
+def peak_gib() -> float | None:
+    """This process's peak GPU memory so far (P5), or None without torch / CUDA."""
+    torch = sys.modules.get("torch")
+    if torch is None or not torch.cuda.is_available():
+        return None
+    return round(torch.cuda.max_memory_allocated() / 2**30, 2)
+
+
+def probe(url: str, n: int, out: Path) -> None:
+    """Send the first n bake-off answers to a running server and save its rows (test 8)."""
+    import urllib.request
+    from lib import paths
+    from lib.analysis import load_run
+    from lib.score import key
+    recs = {key(r): r for r in load_run(paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl")}
+    keys = [tuple(k) for k in json.loads((jj.rj.HERE / "sets/dfm-bakeoff-60.json").read_text())][:n]
+    body = {"records": [{f: recs[k][f] for f in FIELDS} | {"arm": recs[k]["arm"]} for k in keys]}
+    req = urllib.request.Request(url.rstrip("/") + "/judge", data=json.dumps(body, ensure_ascii=False).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=1800) as resp:
+        got = json.loads(resp.read())
+    with out.open("a", encoding="utf-8") as fh:
+        for row in got["rows"]:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"{len(got['rows'])} rows in {got['seconds']} s -> {out}")
 
 
 def make_ctx(model_obj, model: str | None, revision: str | None, base_url: str) -> dict:
@@ -124,10 +153,16 @@ def selftest() -> None:
     assert call("/judge", {"records": [{k: v for k, v in batch[0].items() if k != "content"}]})[0] == 400
     assert call("/judge", {"nope": 1})[0] == 400 and call("/other")[0] == 404
     st, got = call("/judge", {"records": [{**batch[0], "class": "OPHAVSRET-RET"}]})
-    assert st == 200 and got["rows"][0]["state"] == "no_sections"
+    assert st == 200 and got["rows"][0]["state"] == "no_sections" and "peak_gib" in got
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        probe(url, 3, Path(tmp) / "probe.jsonl")
+        rows = [json.loads(x) for x in (Path(tmp) / "probe.jsonl").read_text().splitlines()]
+        assert [(r["prompt_id"], r["trajectory"]) for r in rows] == [(k[1], k[3]) for k in keys]
     srv.shutdown()
     print("selftest ok: /health carries the instrument; /judge rows = jev_judge.judge() on the same records "
-          "(stub model); empty, unknown class, missing field, bad body -> 400; OPHAVSRET -> no_sections")
+          "(stub model); empty, unknown class, missing field, bad body -> 400; OPHAVSRET -> no_sections; "
+          "--probe saves the first n bake-off answers' rows")
 
 
 def main() -> None:
@@ -136,9 +171,16 @@ def main() -> None:
     ap.add_argument("--model", help="local pplx-decider folder")
     ap.add_argument("--model-revision", default=None)
     ap.add_argument("--port", type=int, default=8100)
+    ap.add_argument("--probe", type=int, default=None,
+                    help="client mode: send the first N bake-off answers to --probe-url, rows to --out")
+    ap.add_argument("--probe-url", default="http://127.0.0.1:8100")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
     if args.selftest:
         selftest()
+        return
+    if args.probe:
+        probe(args.probe_url, args.probe, Path(args.out))
         return
     ckpt = Path(args.model)
     sys.path.insert(0, str(ckpt / "source" / "src"))

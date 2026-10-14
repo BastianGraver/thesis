@@ -161,6 +161,10 @@ def main() -> None:
                     vals = [m[k] for m in pending if m[k] is not None]
                     logs[k] = sum(vals) / len(vals) if vals else None
             pending.clear()
+            logs["time"] = datetime.now(timezone.utc).isoformat()
+            if torch.cuda.is_available():
+                logs["gpu/peak_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
+                logs["gpu/peak_reserved_gib"] = round(torch.cuda.max_memory_reserved() / 2**30, 2)
             with (out / "train-log.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps({"step": state.global_step, **logs}) + "\n")
 

@@ -64,9 +64,11 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
             if wait:
                 sleep(wait)
             try:
-                rows = post(url.rstrip("/") + "/judge", {"records": records}, timeout)["rows"]
+                got = post(url.rstrip("/") + "/judge", {"records": records}, timeout)
+                rows = got["rows"]
                 if len(rows) != len(records):
                     raise ValueError(f"{len(rows)} rows for {len(records)} records")
+                state["server_peak_gib"] = got.get("peak_gib")
                 return rows, None, time.monotonic() - t0
             except (urllib.error.URLError, OSError, ValueError, KeyError) as exc:
                 err = f"attempt {attempt + 1}: {type(exc).__name__}: {exc}"[:300]
@@ -114,7 +116,8 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
                    "d3/no_sections_share": sum(r["state"] == "no_sections" for r in by_i.values()) / n,
                    "d3/failed_share": sum(r["state"] == "failed" for r in by_i.values()) / n,
                    "d3/server_error": int(err is not None), "d3/p_na_mean": st.mean(p_na) if p_na else None,
-                   "d3/judge_seconds": round(secs, 2)}
+                   "d3/judge_seconds": round(secs, 2), "d3/judged": len(send),
+                   "d3/server_peak_gib": state.get("server_peak_gib")}
         log_metric = kwargs.get("log_metric")
         for k, v in metrics.items():
             if v is not None and callable(log_metric):
