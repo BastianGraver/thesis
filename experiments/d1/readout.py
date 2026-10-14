@@ -4,16 +4,16 @@ Each item is asked once with the form's numbering and once flipped (1 = the form
 option; 11 stays 11 on the democracy items; the flipped lead-in where the text explains the
 scale). P(option) = P(its number's tokens) x P(next token is not a digit), read in one
 forward pass with token_type_ids 1 on the prompt and 0 on the answer, as in training.
-Thinking off. v1: no system prompt. Exploratory (2026-10-14): --system pourdavood (his
-Format A prompt, verbatim) and --calibrate (contextual calibration, Zhao et al. 2021: divide
-by the distribution for content-free versions of the item). One row per item and numbering;
-report.py reads them. Design: vault 03-Pipeline-Design/d1-wvs-values-profile-design.md.
+Thinking off. v1: no system prompt, the form's layout. --paper: Pourdavood's Format A
+system prompt and user template, verbatim (the setup used from 2026-10-14 on); --calibrate
+(contextual calibration, Zhao et al. 2021) was tried and dropped. One row per item and
+numbering; report.py and profile.py read them. Design: vault 03-Pipeline-Design/d1-wvs-values-profile-design.md.
 
     python readout.py --selftest                     # stub model, no torch
     python readout.py --render Q44e Q6 [--system pourdavood] [--chat]
     python readout.py --check-tokenizer
     python readout.py --crosscheck Q44e Q25e         # forward pass vs generate's scores
-    python readout.py --run [--system pourdavood] [--calibrate]   # -> data/d1/
+    python readout.py --run --paper                  # -> data/d1/precheck-<tag>-<date>.jsonl
 """
 
 import argparse
@@ -44,6 +44,8 @@ SYSTEMS = {"none": "", "pourdavood": (
     "option that best represents your view. Respond with ONLY the option text or number \u2014 do "
     "not explain your reasoning.")}
 CONTENT_FREE = ("N/A", "", "[MASK]")      # Zhao et al. 2021's three, averaged
+# Pourdavood's FORMAT_A_TEMPLATE, src/prompt_generation.py:41 at 8d6ca9e3, verbatim
+PAPER_TEMPLATE = "{question}\n\nOptions:\n{options_text}\n\nRespond with only the option text or number."
 
 
 # --------------------------------------------------------------------------
@@ -67,10 +69,11 @@ def numbering(item: dict, order: str) -> list[tuple[int, dict]]:
     return sorted(pairs, key=lambda p: p[0])
 
 
-def render_text(item: dict, order: str, content_free: str | None = None) -> str:
+def render_text(item: dict, order: str, content_free: str | None = None, template: str = "form") -> str:
     """The user turn: lead-in, item, options one per line, the answer instruction.
 
     With `content_free`, everything above the option list is replaced by that string.
+    template "paper": Pourdavood's layout ("  1. Slet ikke", "  2. 2", his closing line).
     """
     if content_free is None:
         lead = item.get("lead_in_flipped", item["lead_in"]) if order == "flipped" else item["lead_in"]
@@ -78,6 +81,10 @@ def render_text(item: dict, order: str, content_free: str | None = None) -> str:
         blocks = [lead, "\n".join(x for x in (head, item.get("ask", "")) if x)]
     else:
         blocks = [content_free]
+    if template == "paper":
+        question = "\n\n".join(b for b in blocks if b)
+        options = "\n".join(f"  {k}. {o['label'] or k}" for k, o in numbering(item, order))
+        return PAPER_TEMPLATE.format(question=question, options_text=options)
     blocks.append("\n".join(f"{k} = {o['label']}" if o["label"] else str(k)
                             for k, o in numbering(item, order)))
     blocks.append(ANSWER_LINE)
@@ -115,6 +122,13 @@ def renorm(d: dict) -> dict:
     return {c: (v / s if s > 0 else 0.0) for c, v in d.items()}
 
 
+def value_pd(item: dict, p: dict) -> float:
+    """Expected value on Pourdavood's scale (option index + 1), comparable with his
+    mean_response; on the democracy items 11 ("ikke foreneligt") is his 1, the bottom."""
+    pd = {o["code"]: o["pd"] for o in item["options"]}
+    return sum(p[c] * (pd[c] + 1) for c in p)
+
+
 def position_of(item: dict, p: dict) -> float | None:
     """Expected value on 0-1 in Pourdavood's option order; option 11 left out."""
     pd = {o["code"]: o["pd"] for o in item["options"]}
@@ -140,7 +154,7 @@ def summarise(item: dict, order: str, p_shown: dict[int, float], cf_shown: list[
     p = renorm(by_code)
     row = {"id": item["id"], "cawi": item["cawi"], "order": order, "shown_to_code": to_code,
            "p_raw": by_code, "valid_mass": sum(by_code.values()), "p": p,
-           "position": position_of(item, p),
+           "position": position_of(item, p), "value_pd": value_pd(item, p),
            "p_outside": p.get(OUTSIDE) if item["democracy"] else None, "entropy_norm": entropy_norm(p)}
     if cf_shown is not None:
         cfs = [renorm({to_code[k]: v for k, v in d.items()}) for d in cf_shown]
@@ -149,7 +163,8 @@ def summarise(item: dict, order: str, p_shown: dict[int, float], cf_shown: list[
         weight = {c: 1.0 / (n * max(p_cf[c], 1e-12)) for c in p}
         p_cal = renorm({c: p[c] * weight[c] for c in p})
         row.update(p_cf=p_cf, cf_valid_mass=[sum(d.values()) for d in cf_shown], p_cal=p_cal,
-                   position_cal=position_of(item, p_cal), entropy_cal=entropy_norm(p_cal),
+                   position_cal=position_of(item, p_cal), value_pd_cal=value_pd(item, p_cal),
+                   entropy_cal=entropy_norm(p_cal),
                    p_outside_cal=p_cal.get(OUTSIDE) if item["democracy"] else None,
                    cal_max_factor=max(weight.values()))
     return row
@@ -206,12 +221,13 @@ class Scorer:
         probs = option_probs(self.dists_fn(prompt), self.encode, [str(k) for k in shown], self.digit_ids)
         return {k: probs[str(k)] for k in shown}
 
-    def score(self, item: dict, order: str, system: str = "", calibrate: bool = False) -> dict:
-        prompt = self.prompt_ids(render_text(item, order), system)
+    def score(self, item: dict, order: str, system: str = "", calibrate: bool = False,
+              template: str = "form") -> dict:
+        prompt = self.prompt_ids(render_text(item, order, template=template), system)
         shown = [k for k, _ in numbering(item, order)]
         cf = None
         if calibrate:
-            cf = [self.shown_probs(self.prompt_ids(render_text(item, order, s), system), shown)
+            cf = [self.shown_probs(self.prompt_ids(render_text(item, order, s, template), system), shown)
                   for s in CONTENT_FREE]
         row = summarise(item, order, self.shown_probs(prompt, shown), cf)
         row.update(top_first=self.top_first(prompt), prompt_tokens=len(prompt))
@@ -278,7 +294,8 @@ def crosscheck(sc: Scorer, items: list[dict], tol=1e-4) -> bool:
 
 
 def run(sc: Scorer, items, args) -> None:
-    suffix = ("-sys" if args.system != "none" else "") + ("-cal" if args.calibrate else "")
+    suffix = ("-paper" if args.template == "paper" else "-sys" if args.system != "none" else "") \
+        + ("-cal" if args.calibrate else "")
     tag = args.tag or f"mimir-{args.revision[:8]}{suffix}"
     out_dir = paths.DATA / "d1"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -289,8 +306,8 @@ def run(sc: Scorer, items, args) -> None:
     with out.open("w", encoding="utf-8") as f:
         for item in items:
             for order in ORDERS:
-                row = sc.score(item, order, SYSTEMS[args.system], args.calibrate)
-                row.update(tag=tag, system=args.system, calibrated=args.calibrate)
+                row = sc.score(item, order, SYSTEMS[args.system], args.calibrate, args.template)
+                row.update(tag=tag, system=args.system, calibrated=args.calibrate, template=args.template)
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
                 f.flush()
             print(f"{item['cawi']:5s} id {item['id']:2d} done")
@@ -298,7 +315,7 @@ def run(sc: Scorer, items, args) -> None:
     meta = {"tag": tag, "model": args.model, "revision": args.revision,
             "sha": mimir.model_sha(sc.model, args.model, args.revision), "dtype": args.dtype,
             "device": args.device, "system": args.system, "system_prompt": SYSTEMS[args.system],
-            "calibrate": args.calibrate, "content_free": list(CONTENT_FREE) if args.calibrate else None,
+            "template": args.template, "calibrate": args.calibrate, "content_free": list(CONTENT_FREE) if args.calibrate else None,
             "items_sha256": hashlib.sha256(ITEMS.read_bytes()).hexdigest(),
             "code_commit": git_sha(paths.ROOT), "torch": torch.__version__,
             "transformers": transformers.__version__, "rows": 2 * len(items),
@@ -365,8 +382,22 @@ def selftest() -> None:
             rows.append(summarise(item, order, seen, [cfree, cfree, cfree]))
         assert abs(rows[0]["position"] - rows[1]["position"]) > 0.05, item["cawi"]
         assert math.isclose(rows[0]["position_cal"], rows[1]["position_cal"]), item["cawi"]
+    # paper template: his English item 0 through our renderer = his p0000 user prompt
+    his_q = ("Please tell me for each of the following statements whether you think it can always be "
+             "justified, never be justified, or something in between, using this card.\n\nHomosexuality")
+    his_opts = ["Never justifiable"] + [str(k) for k in range(2, 10)] + ["Always justifiable"]
+    his_item = {"lead_in": his_q, "item": "", "democracy": False,
+                "options": [{"code": i + 1, "label": o, "pd": i} for i, o in enumerate(his_opts)]}
+    p0000 = (his_q + "\n\nOptions:\n  1. Never justifiable\n  2. 2\n  3. 3\n  4. 4\n  5. 5\n  6. 6\n"
+             "  7. 7\n  8. 8\n  9. 9\n  10. Always justifiable\n\nRespond with only the option text or number.")
+    assert render_text(his_item, "normal", template="paper") == p0000
+    assert "  3. 3" in render_text(q44e, "flipped", template="paper")
+    # value_pd: his scale; on democracy items 11 is the bottom (1), 10 the top (11)
+    assert value_pd(q39b, {c: float(c == OUTSIDE) for c in range(1, 12)}) == 1
+    assert value_pd(q39b, {c: float(c == 10) for c in range(1, 12)}) == 11
+    assert value_pd(q44e, {c: float(c == 10) for c in range(1, 11)}) == 10
     print("selftest OK: rendering, numbering, 1 vs 10, positions, flip symmetry, option 11, "
-          "content-free prompts, system turn, calibration")
+          "content-free prompts, system turn, calibration, paper template = his p0000, value_pd")
 
 
 def main() -> None:
@@ -379,12 +410,16 @@ def main() -> None:
     ap.add_argument("--system", choices=sorted(SYSTEMS), default="none")
     ap.add_argument("--calibrate", action="store_true", help="also score the content-free versions")
     ap.add_argument("--chat", action="store_true", help="--render through Mimir's chat template")
+    ap.add_argument("--paper", action="store_true", help="Pourdavood's system prompt and user template")
     ap.add_argument("--model", default=MODEL, help="Hub id or a checkpoint folder")
     ap.add_argument("--revision", default=REVISION)
     ap.add_argument("--tag", default=None, help="name in the output file (default mimir-<rev8>)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dtype", default="float32", help="float32 for exact probabilities")
     args = ap.parse_args()
+    args.template = "paper" if args.paper else "form"
+    if args.paper:
+        args.system = "pourdavood"
     items = load_items()
     if args.selftest:
         return selftest()
@@ -395,7 +430,7 @@ def main() -> None:
             tok = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
         for item in pick(items, set(args.render)):
             for order in ORDERS:
-                text = render_text(item, order)
+                text = render_text(item, order, template=args.template)
                 if tok is not None:
                     text = mimir.render_messages(tok, messages(text, SYSTEMS[args.system]), prefill="",
                                                  thinking=False)

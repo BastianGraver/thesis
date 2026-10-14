@@ -7,6 +7,7 @@ dependencies = [
     "openai",
     "pandas",
     "numpy",
+    "scipy",
     "python-dotenv",
 ]
 
