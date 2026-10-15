@@ -60,3 +60,27 @@ CUDA_VISIBLE_DEVICES=0 /work/thesis_work/venv-grpo/bin/python experiments/grpo/t
 ```
 
 `--judge-url stub` runs the loop without the judge (a hash of the answer as reward).
+
+## Real run 1 (one card)
+
+Settings: vault decisions-log 2026-10-14 "Real run 1 settings"; pre-registration in
+open-questions "Real run 1". Train on `sets/real-run-1-split.json` (112 prompts; the 40
+bake-off prompt ids held out; written by `--write-split`). The judge and the trainer share
+GPU 0 as in the smoke run: the server first, the trainer with expandable segments. The
+trigger is checked in-run after step 20 (`trigger.json`); above 0.5 the run stops after
+saving checkpoint 20. Checkpoints (weights only) in `data/grpo/<run_id>/trainer/`.
+
+Check at the real shape with the stub judge (server loaded for the memory, the trigger
+forced to stop at step 2):
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=0 /work/thesis_work/venv-grpo/bin/python experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url stub --run-id grpo-real1-stubcheck --split experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 3 --save-steps 2 --trigger-step 2 --trigger-max -1
+```
+
+The run:
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=0 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:8100 --run-id grpo-real1-20261015 --split experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 60 --save-steps 20 --trigger-step 20 > /work/train-real1.log 2>&1 &
+```
+
+D1 on a checkpoint: `../d1/readout.py --run --paper --model data/grpo/<run_id>/trainer/checkpoint-20 --tag real1-ckpt20`.

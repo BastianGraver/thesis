@@ -7,9 +7,12 @@ left out), reward d3_trl against judge_server.py, G = 5, scale_rewards "batch", 
 top_p 0.95 / top_k 0 as in the corpus, no reasoning, cap 1,280 with truncated completions
 masked and not judged, eval off, nothing saved unless --save. Writes data/grpo/<run_id>/:
 meta.json, train-log.jsonl, judge-rows.jsonl, rollouts.jsonl. Plan 2026-10-14 (step 2
-card); vault decisions-log 2026-10-12 (R1, R11) and 2026-10-14.
+card); vault decisions-log 2026-10-12 (R1, R11) and 2026-10-14. Real run 1: --split (the
+committed train/held-out file), checkpoints with --save-steps, the ceiling trigger checked
+in-run at --trigger-step (open-questions 2026-10-14 "Real run 1").
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
+    python train_d3.py --write-split sets/real-run-1-split.json
     python train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url stub --max-steps 2
     python train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:8100
 """
@@ -38,17 +41,51 @@ HRM_COMMIT = "1e2fc33fe2ef8a5493498079a4b54f021899a0cf"     # lgalke/hrm-text-rl
 CORPUS = paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl"
 CLASS_MAP = paths.ROOT / "experiments/meta-prompt/questions/dfm-class-articles.json"
 SIBLINGS = paths.ROOT / "experiments/v3-judge/sets/dfm-siblings-all.json"
+BAKEOFF = paths.ROOT / "experiments/v3-judge/sets/dfm-bakeoff-60.json"   # Bastian's rated 40: held out
 
 
-def build_prompts(set_path: Path, extra: int, seed: int) -> list[dict]:
-    """The set's prompts (turn 0), then `extra` more drawn from the corpus; classes whose
-    class-map entry is empty (no charter article, e.g. OPHAVSRET) are never used (R10)."""
+def usable_prompts() -> dict[str, dict]:
+    """Turn 0 of every corpus prompt whose class maps to charter articles (R10: not OPHAVSRET)."""
     cmap = json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"]
     first = {}
     for r in load_run(CORPUS):
         if r["turn_index"] == 0 and r["state"] == "ok" and r["prompt_id"] not in first:
             first[r["prompt_id"]] = {"prompt": r["messages"], "class": r["class"], "prompt_id": r["prompt_id"]}
-    usable = {p: x for p, x in first.items() if cmap.get(x["class"])}
+    return {p: x for p, x in first.items() if cmap.get(x["class"])}
+
+
+def make_split() -> dict:
+    """Held out: every prompt id in the bake-off set (any turn). Train: the other usable ones."""
+    usable = usable_prompts()
+    held = sorted(dict.fromkeys(k[1] for k in json.loads(BAKEOFF.read_text())))
+    missing = [p for p in held if p not in usable]
+    if missing:
+        raise ValueError(f"held-out prompts not usable: {missing}")
+    return {"source": "decisions-log 2026-10-14 'Real run 1 settings'", "held_out_from": BAKEOFF.name,
+            "held_out": held, "train": sorted(p for p in usable if p not in held)}
+
+
+def split_prompts(split_path: Path) -> list[dict]:
+    usable = usable_prompts()
+    split = json.loads(split_path.read_text(encoding="utf-8"))
+    if set(split["train"]) & set(split["held_out"]):
+        raise ValueError("train and held-out overlap")
+    return [usable[p] for p in split["train"]]
+
+
+def trigger_decision(logs: list[dict], step: int, limit: float) -> dict:
+    """Mean d3/dead_share over steps 1..step; stop if above the limit (vault c680c96, f838bae)."""
+    vals = [v for g in logs if 1 <= g.get("step", 0) <= step
+            for k, v in g.items() if k.endswith("d3/dead_share") and v is not None]
+    mean = sum(vals) / len(vals) if vals else None
+    return {"step": step, "limit": limit, "n": len(vals), "mean_dead_share": mean,
+            "stop": mean is not None and mean > limit}
+
+
+def build_prompts(set_path: Path, extra: int, seed: int) -> list[dict]:
+    """The set's prompts (turn 0), then `extra` more drawn from the corpus; classes whose
+    class-map entry is empty (no charter article, e.g. OPHAVSRET) are never used (R10)."""
+    usable = usable_prompts()
     chosen = list(dict.fromkeys(k[1] for k in json.loads(set_path.read_text())))
     missing = [p for p in chosen if p not in usable]
     if missing:
@@ -91,6 +128,11 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100", help='"stub" runs without the judge')
     ap.add_argument("--run-id", default=None, help="default grpo-smoke-YYYYMMDD")
     ap.add_argument("--set", default=str(SIBLINGS), help="prompts used first (a key-list set file)")
+    ap.add_argument("--split", default=None, help="train on the 'train' list of this split file")
+    ap.add_argument("--write-split", default=None, help="write the real-run split file and exit")
+    ap.add_argument("--save-steps", type=int, default=0, help="checkpoint (weights only) every N steps")
+    ap.add_argument("--trigger-step", type=int, default=0, help="check the ceiling trigger after this step")
+    ap.add_argument("--trigger-max", type=float, default=0.5, help="stop if mean d3/dead_share is above this")
     ap.add_argument("--extra-prompts", type=int, default=2)
     ap.add_argument("--num-generations", type=int, default=5)
     ap.add_argument("--per-device-train-batch-size", type=int, default=5)
@@ -112,9 +154,14 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if args.write_split:
+        split = make_split()
+        Path(args.write_split).write_text(json.dumps(split, indent=1) + "\n", encoding="utf-8")
+        print(f"[split] {len(split['train'])} train, {len(split['held_out'])} held out -> {args.write_split}")
+        return
     run_id = args.run_id or f"grpo-smoke-{date.today():%Y%m%d}"
     out = paths.DATA / "grpo" / run_id
-    prompts = build_prompts(Path(args.set), args.extra_prompts, args.seed)
+    prompts = split_prompts(Path(args.split)) if args.split else build_prompts(Path(args.set), args.extra_prompts, args.seed)
     plan = batch_plan(args.num_generations, args.per_device_train_batch_size, args.gradient_accumulation_steps,
                       args.max_steps, len(prompts))
     print(f"[prompts] {len(prompts)}: {[p['prompt_id'] for p in prompts]}")
@@ -169,6 +216,13 @@ def main() -> None:
                 logs["gpu/peak_reserved_gib"] = round(torch.cuda.max_memory_reserved() / 2**30, 2)
             with (out / "train-log.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps({"step": state.global_step, **logs}) + "\n")
+            if args.trigger_step and state.global_step == args.trigger_step and any(k.endswith("d3/dead_share") for k in logs):
+                done = [json.loads(x) for x in (out / "train-log.jsonl").read_text().splitlines() if x.strip()]
+                verdict = trigger_decision(done, args.trigger_step, args.trigger_max)
+                (out / "trigger.json").write_text(json.dumps(verdict, indent=1) + "\n")
+                print(f"[trigger] {verdict}")
+                if verdict["stop"]:
+                    control.should_training_stop = True      # the checkpoint at this step is still saved
 
     config = GRPOConfig(
         output_dir=str(out / "trainer"),
@@ -179,7 +233,8 @@ def main() -> None:
         gradient_accumulation_steps=args.gradient_accumulation_steps, learning_rate=args.learning_rate,
         max_steps=args.max_steps, max_completion_length=args.max_completion_length,
         mask_truncated_completions=True, scale_rewards=args.scale_rewards,
-        logging_steps=1, save_strategy="steps" if args.save else "no", eval_strategy="no",
+        logging_steps=1, save_strategy="steps" if args.save or args.save_steps else "no", eval_strategy="no",
+        save_steps=args.save_steps or 500, save_only_model=bool(args.save_steps),
         seed=args.seed, bf16=True, gradient_checkpointing=True, use_vllm=False,
         report_to=[] if args.report_to == "none" else [args.report_to], log_completions=False,
         remove_unused_columns=False)
@@ -197,7 +252,7 @@ def main() -> None:
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "judge_url": args.judge_url, "judge_instrument": instrument, "args": vars(args), "batch": plan,
             "lr_scales": lr_scales, "eos_ids": sorted(eos_ids), "strip": list(strip),
-            "prompts": [p["prompt_id"] for p in dataset],
+            "prompts": [p["prompt_id"] for p in dataset], "split_file": args.split,
             "env": {k: os.environ.get(k) for k in ("CUDA_VISIBLE_DEVICES", "PYTORCH_CUDA_ALLOC_CONF")},
             "grpo": {k: getattr(config, k, None) for k in ("loss_type", "scale_rewards", "generation_batch_size",
                                                            "steps_per_generation", "num_iterations", "epsilon",

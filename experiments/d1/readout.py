@@ -181,6 +181,8 @@ class Scorer:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
         self.torch = torch
+        if Path(model_id).is_dir():          # a GRPO checkpoint: no Hub revision
+            revision = None
         self.tok = AutoTokenizer.from_pretrained(model_id, revision=revision)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_id, revision=revision, dtype=getattr(torch, dtype), attn_implementation="sdpa",
@@ -294,8 +296,12 @@ def crosscheck(sc: Scorer, items: list[dict], tol=1e-4) -> bool:
 
 
 def run(sc: Scorer, items, args) -> None:
+    if Path(args.model).is_dir():
+        args.revision = None
     suffix = ("-paper" if args.template == "paper" else "-sys" if args.system != "none" else "") \
         + ("-cal" if args.calibrate else "")
+    if args.revision is None and not args.tag:
+        sys.exit("a checkpoint folder needs --tag (e.g. real1-ckpt20)")
     tag = args.tag or f"mimir-{args.revision[:8]}{suffix}"
     out_dir = paths.DATA / "d1"
     out_dir.mkdir(parents=True, exist_ok=True)
