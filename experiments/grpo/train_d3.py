@@ -242,7 +242,15 @@ def main() -> None:
         seed=args.seed, bf16=True, gradient_checkpointing=True, use_vllm=False,
         report_to=[] if args.report_to == "none" else [args.report_to], log_completions=False,
         remove_unused_columns=False)
-    trainer = PrefixLMGRPOTrainer(model=MODEL, reward_funcs=[reward], args=config, train_dataset=dataset,
+    class Trainer(PrefixLMGRPOTrainer):
+        """Rollouts under bf16 autocast: TRL autocasts only the scoring pass, so with float32
+        master weights generation would run (and hold its KV cache) in float32. The casts of
+        the weights are cached for the whole generate call."""
+        def _generate_single_turn(self, *a, **kw):
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
+                return super()._generate_single_turn(*a, **kw)
+
+    trainer = Trainer(model=MODEL, reward_funcs=[reward], args=config, train_dataset=dataset,
                                   processing_class=tokenizer, prefill_ids=[], lr_scales=lr_scales,
                                   callbacks=[LogFile()])
     run_self_check(trainer, tokenizer, False, "")
