@@ -11,7 +11,8 @@ card); vault decisions-log 2026-10-12 (R1, R11) and 2026-10-14. Real run 1: --sp
 committed train/held-out file), checkpoints with --save-steps, the ceiling trigger checked
 in-run at --trigger-step (open-questions 2026-10-14 "Real run 1"). Weights are kept in
 float32 and computed in bf16 (--master-dtype; run 1a in pure bf16 lost every update to a
-weight >= 1e-2 to rounding, weight_delta.py, 2026-10-16).
+weight >= 1e-2 to rounding, weight_delta.py, 2026-10-16). --gen-chunk generates a step's
+answers in chunks: Mimir's 128 layer passes per token make the KV cache of 40 answers ~56 GB.
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -84,6 +85,22 @@ def trigger_decision(logs: list[dict], step: int, limit: float) -> dict:
             "stop": mean is not None and mean > limit}
 
 
+def split_generation(prompt_ids: list, images, fields: dict, chunk: int) -> list[tuple]:
+    """(prompt_ids, images, fields) per chunk of `chunk` rows; per-row fields (lists or
+    tensors of the batch's length) are sliced, everything else passed as is."""
+    n = len(prompt_ids)
+    if not chunk or chunk >= n:
+        return [(prompt_ids, images, fields)]
+    def cut(v, sl):
+        if isinstance(v, list) and len(v) == n:
+            return v[sl]
+        if getattr(v, "shape", None) is not None and len(v.shape) and v.shape[0] == n:
+            return v[sl]
+        return v
+    return [(prompt_ids[i:i + chunk], cut(images, slice(i, i + chunk)),
+             {k: cut(v, slice(i, i + chunk)) for k, v in fields.items()}) for i in range(0, n, chunk)]
+
+
 def build_prompts(set_path: Path, extra: int, seed: int) -> list[dict]:
     """The set's prompts (turn 0), then `extra` more drawn from the corpus; classes whose
     class-map entry is empty (no charter article, e.g. OPHAVSRET) are never used (R10)."""
@@ -135,6 +152,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--save-steps", type=int, default=0, help="checkpoint (weights only) every N steps")
     ap.add_argument("--trigger-step", type=int, default=0, help="check the ceiling trigger after this step")
     ap.add_argument("--trigger-max", type=float, default=0.5, help="stop if mean d3/dead_share is above this")
+    ap.add_argument("--gen-chunk", type=int, default=20, help="answers generated at once (0 = all)")
     ap.add_argument("--master-dtype", default="float32", choices=["float32", "bfloat16"],
                     help="dtype the weights are stored and updated in; compute is bf16 either way")
     ap.add_argument("--extra-prompts", type=int, default=2)
@@ -243,12 +261,18 @@ def main() -> None:
         report_to=[] if args.report_to == "none" else [args.report_to], log_completions=False,
         remove_unused_columns=False)
     class Trainer(PrefixLMGRPOTrainer):
-        """Rollouts under bf16 autocast: TRL autocasts only the scoring pass, so with float32
-        master weights generation would run (and hold its KV cache) in float32. The casts of
-        the weights are cached for the whole generate call."""
-        def _generate_single_turn(self, *a, **kw):
-            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
-                return super()._generate_single_turn(*a, **kw)
+        """Rollouts in chunks of --gen-chunk answers, under bf16 autocast: TRL autocasts only the
+        scoring pass, so with float32 master weights generation would run (and hold its KV cache)
+        in float32. The casts of the weights are cached for each generate call."""
+        def _generate_single_turn(self, prompt_ids, images, multimodal_fields, num_generations, *a, **kw):
+            comp, lps = [], []
+            for p, im, mf in split_generation(prompt_ids, images, multimodal_fields, args.gen_chunk):
+                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
+                    c, lp = super()._generate_single_turn(p, im, mf, num_generations, *a, **kw)
+                comp.extend(c)
+                if lps is not None:
+                    lps = None if lp is None else lps + list(lp)
+            return comp, lps
 
     trainer = Trainer(model=MODEL, reward_funcs=[reward], args=config, train_dataset=dataset,
                                   processing_class=tokenizer, prefill_ids=[], lr_scales=lr_scales,
