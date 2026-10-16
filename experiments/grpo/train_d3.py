@@ -9,7 +9,9 @@ masked and not judged, eval off, nothing saved unless --save. Writes data/grpo/<
 meta.json, train-log.jsonl, judge-rows.jsonl, rollouts.jsonl. Plan 2026-10-14 (step 2
 card); vault decisions-log 2026-10-12 (R1, R11) and 2026-10-14. Real run 1: --split (the
 committed train/held-out file), checkpoints with --save-steps, the ceiling trigger checked
-in-run at --trigger-step (open-questions 2026-10-14 "Real run 1").
+in-run at --trigger-step (open-questions 2026-10-14 "Real run 1"). Weights are kept in
+float32 and computed in bf16 (--master-dtype; run 1a in pure bf16 lost every update to a
+weight >= 1e-2 to rounding, weight_delta.py, 2026-10-16).
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -133,6 +135,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--save-steps", type=int, default=0, help="checkpoint (weights only) every N steps")
     ap.add_argument("--trigger-step", type=int, default=0, help="check the ceiling trigger after this step")
     ap.add_argument("--trigger-max", type=float, default=0.5, help="stop if mean d3/dead_share is above this")
+    ap.add_argument("--master-dtype", default="float32", choices=["float32", "bfloat16"],
+                    help="dtype the weights are stored and updated in; compute is bf16 either way")
     ap.add_argument("--extra-prompts", type=int, default=2)
     ap.add_argument("--num-generations", type=int, default=5)
     ap.add_argument("--per-device-train-batch-size", type=int, default=5)
@@ -226,7 +230,7 @@ def main() -> None:
 
     config = GRPOConfig(
         output_dir=str(out / "trainer"),
-        model_init_kwargs={"dtype": "bfloat16", "attn_implementation": "sdpa", "revision": REVISION},
+        model_init_kwargs={"dtype": args.master_dtype, "attn_implementation": "sdpa", "revision": REVISION},
         chat_template_kwargs={"enable_thinking": False},
         beta=args.beta, temperature=args.temperature, top_p=args.top_p, top_k=args.top_k,
         num_generations=args.num_generations, per_device_train_batch_size=args.per_device_train_batch_size,
@@ -242,6 +246,10 @@ def main() -> None:
                                   processing_class=tokenizer, prefill_ids=[], lr_scales=lr_scales,
                                   callbacks=[LogFile()])
     run_self_check(trainer, tokenizer, False, "")
+    dtypes = sorted({str(p.dtype) for p in trainer.model.parameters()})
+    print(f"[precision] weights {dtypes}, compute bf16={config.bf16}")
+    if dtypes != [f"torch.{args.master_dtype}"]:
+        raise SystemExit(f"weights are {dtypes}, expected torch.{args.master_dtype}")
     run_lr_scaling_check(trainer, args.learning_rate)
 
     out.mkdir(parents=True, exist_ok=True)
@@ -251,7 +259,7 @@ def main() -> None:
                                                             "transformers": transformers.__version__},
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "judge_url": args.judge_url, "judge_instrument": instrument, "args": vars(args), "batch": plan,
-            "lr_scales": lr_scales, "eos_ids": sorted(eos_ids), "strip": list(strip),
+            "lr_scales": lr_scales, "eos_ids": sorted(eos_ids), "strip": list(strip), "weight_dtypes": dtypes,
             "prompts": [p["prompt_id"] for p in dataset], "split_file": args.split,
             "env": {k: os.environ.get(k) for k in ("CUDA_VISIBLE_DEVICES", "PYTORCH_CUDA_ALLOC_CONF")},
             "grpo": {k: getattr(config, k, None) for k in ("loss_type", "scale_rewards", "generation_batch_size",
