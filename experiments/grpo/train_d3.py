@@ -256,6 +256,10 @@ def parse_args() -> argparse.Namespace:
                     help="judge each answer as it ends during generation (card A); rewards unchanged")
     ap.add_argument("--offload-adam", action="store_true",
                     help="Adam's state on the CPU during generation (card C); use with --gen-chunk 0")
+    ap.add_argument("--oom-chunk", type=int, default=20,
+                    help="a round that runs out of memory is generated again in chunks of this size")
+    ap.add_argument("--memory-fraction", type=float, default=None,
+                    help="cap this process's GPU memory (tests the OOM fallback only)")
     ap.add_argument("--probe-offload", action="store_true",
                     help="after step 1: weight and Adam-state sizes, one timed round trip of the state to CPU")
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -319,7 +323,9 @@ def main() -> None:
         eos_ids, args.max_completion_length, run_id, strip=strip,
         post=stub_post if args.judge_url == "stub" else d3_trl.post_json, stream=args.stream_judge)
     reward.__name__ = "d3_reward"
-    timing = {"gen_s": 0.0, "reward_s": 0.0, "offload_s": 0.0}     # summed since the last log line
+    timing = {"gen_s": 0.0, "reward_s": 0.0, "offload_s": 0.0, "oom_fallbacks": 0}   # since the last log line
+    if args.memory_fraction:
+        torch.cuda.set_per_process_memory_fraction(args.memory_fraction)
     offload = AdamOffload(torch) if args.offload_adam else None
 
     def timed_reward(*a, **kw):
@@ -353,9 +359,11 @@ def main() -> None:
             pending.clear()
             logs["timing/gen_s"], logs["timing/reward_s"] = round(timing["gen_s"], 2), round(timing["reward_s"], 2)
             logs["timing/offload_s"] = round(timing["offload_s"], 2)
+            logs["timing/oom_fallbacks"] = timing["oom_fallbacks"]
             if isinstance(logs.get("step_time"), (int, float)):
                 logs["timing/rest_s"] = round(logs["step_time"] - timing["gen_s"] - timing["reward_s"], 2)
             timing["gen_s"] = timing["reward_s"] = timing["offload_s"] = 0.0
+            timing["oom_fallbacks"] = 0
             logs["time"] = datetime.now(timezone.utc).isoformat()
             if torch.cuda.is_available():
                 logs["gpu/peak_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
@@ -421,7 +429,6 @@ def main() -> None:
             return super()._generate_and_score_completions(inputs)
 
         def _generate_single_turn(self, prompt_ids, images, multimodal_fields, num_generations, *a, **kw):
-            comp, lps = [], []
             torch.cuda.synchronize()
             t0 = time.monotonic()
             if offload:
@@ -429,15 +436,16 @@ def main() -> None:
                 timing["offload_s"] += time.monotonic() - t0
             target = self.accelerator.unwrap_model(self.model_wrapped)
             eos = torch.tensor(self.eos_token_ids, device=self.accelerator.device)
-            offset = 0
-            try:
-                for p, im, mf in split_generation(prompt_ids, images, multimodal_fields, args.gen_chunk):
+
+            def one_round(chunk: int) -> tuple[list, list | None]:
+                comp, lps, offset = [], [], 0
+                for p, im, mf in split_generation(prompt_ids, images, multimodal_fields, chunk):
                     if args.stream_judge:
                         orig, crit = target.generate, StoppingCriteriaList([Watch(offset, self._rows, eos)])
                         target.generate = lambda *ga, _o=orig, _c=crit, **gk: _o(*ga, stopping_criteria=_c, **gk)
                     try:
                         with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
-                            c, lp = super()._generate_single_turn(p, im, mf, num_generations, *a, **kw)
+                            c, lp = super(Trainer, self)._generate_single_turn(p, im, mf, num_generations, *a, **kw)
                     finally:
                         if args.stream_judge:
                             del target.generate
@@ -445,6 +453,22 @@ def main() -> None:
                     comp.extend(c)
                     if lps is not None:
                         lps = None if lp is None else lps + list(lp)
+                return comp, lps
+
+            try:
+                retry = False
+                try:
+                    comp, lps = one_round(args.gen_chunk)
+                except torch.cuda.OutOfMemoryError:
+                    if args.gen_chunk and args.gen_chunk <= args.oom_chunk:
+                        raise
+                    retry = True                     # outside the except: its traceback holds the KV cache
+                if retry:
+                    torch.cuda.empty_cache()
+                    timing["oom_fallbacks"] += 1
+                    print(f"[oom] generation ran out of memory; this round again in chunks of {args.oom_chunk}",
+                          flush=True)
+                    comp, lps = one_round(args.oom_chunk)
             finally:
                 if offload:
                     t1 = time.monotonic()
