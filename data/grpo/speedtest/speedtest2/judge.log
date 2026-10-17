@@ -1,0 +1,206 @@
+nohup: ignoring input
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   3%|▎         | 39/1183 [00:00<00:03, 331.87it/s]Loading weights:   6%|▌         | 73/1183 [00:00<00:04, 259.67it/s]Loading weights:   8%|▊         | 100/1183 [00:00<00:04, 231.23it/s]Loading weights:  10%|█         | 124/1183 [00:00<00:04, 214.20it/s]Loading weights:  12%|█▏        | 146/1183 [00:00<00:05, 201.38it/s]Loading weights:  15%|█▍        | 175/1183 [00:00<00:04, 222.56it/s]Loading weights:  17%|█▋        | 201/1183 [00:00<00:04, 228.57it/s]Loading weights:  19%|█▉        | 225/1183 [00:00<00:04, 217.04it/s]Loading weights:  21%|██        | 247/1183 [00:01<00:04, 206.82it/s]Loading weights:  25%|██▍       | 290/1183 [00:01<00:03, 265.44it/s]Loading weights:  27%|██▋       | 318/1183 [00:01<00:03, 265.38it/s]Loading weights:  29%|██▉       | 348/1183 [00:01<00:03, 268.82it/s]Loading weights:  32%|███▏      | 376/1183 [00:01<00:03, 256.57it/s]Loading weights:  34%|███▍      | 404/1183 [00:01<00:03, 258.34it/s]Loading weights:  38%|███▊      | 449/1183 [00:01<00:02, 307.50it/s]Loading weights:  43%|████▎     | 503/1183 [00:01<00:01, 367.18it/s]Loading weights:  47%|████▋     | 555/1183 [00:01<00:01, 410.50it/s]Loading weights:  51%|█████     | 604/1183 [00:02<00:01, 420.33it/s]Loading weights:  55%|█████▍    | 647/1183 [00:02<00:01, 399.33it/s]Loading weights:  58%|█████▊    | 688/1183 [00:02<00:01, 391.95it/s]Loading weights:  63%|██████▎   | 744/1183 [00:02<00:01, 438.39it/s]Loading weights:  67%|██████▋   | 789/1183 [00:02<00:01, 364.73it/s]Loading weights:  70%|██████▉   | 828/1183 [00:02<00:01, 334.78it/s]Loading weights:  75%|███████▌  | 889/1183 [00:02<00:00, 392.74it/s]Loading weights:  87%|████████▋ | 1026/1183 [00:02<00:00, 638.13it/s]Loading weights:  98%|█████████▊| 1163/1183 [00:03<00:00, 832.10it/s]Loading weights: 100%|██████████| 1183/1183 [00:03<00:00, 388.37it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+warm-up 49.6 s
+ready on 127.0.0.1:8100; {'questions_sha': 'a9b4bf2251b515b6', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '4bf8a503b6690d35', 'm_sha': '4e91cfef', 'doc': 'dfm', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8100', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 39 in 191.0 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 152.0 s; peak 49.11 GiB; states {'ok': 40}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 9.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.3 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 9.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 9.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 1.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 4.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.5 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.0 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 7.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 2.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 5.8 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 3.1 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.2 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.9 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 6.6 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 9.7 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 8.4 s; peak 49.11 GiB; states {'ok': 1}
+judged 1 in 10.7 s; peak 49.11 GiB; states {'ok': 1}
