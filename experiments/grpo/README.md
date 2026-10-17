@@ -84,3 +84,74 @@ PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=0 nohup /w
 ```
 
 D1 on a checkpoint: `../d1/readout.py --run --paper --model data/grpo/<run_id>/trainer/checkpoint-20 --tag real1-ckpt20`.
+
+## Speed tests (2026-10-17)
+
+Plan 2026-10-17. `gen_probe.py` times generation alone (no training, no judge; lengths only,
+no answer text). `train_d3.py` logs `timing/gen_s`, `timing/reward_s`, `timing/rest_s` per
+step; `--probe-offload` writes `probe-offload.json` (weight and Adam-state sizes, one timed
+round trip of the state to CPU). Everything runs under `nohup` (the web terminal times out);
+read the logs in `/work/`. Run from `/work/code`.
+
+Normally 2 GPUs are free; on 2026-10-17 there were 4. Four GPUs: two judges, all in ~1 h.
+T0 repeats run 1b's settings and seed, so its step 1 should take ~506 s like run 1b's; much
+slower means the parallel jobs are competing for the CPU.
+
+| GPU | wave 1 | wave 2 | wave 3 |
+|---|---|---|---|
+| 0 | T0 + T3 once judge A is ready | (T0) | |
+| 1 | judge A (8100), serves T0 only | | |
+| 2 | T2: probe 40 / 20 / 10 float32, then 20 bf16 | T4: LoRA stub, unchunked | flags stub |
+| 3 | judge B (8101) | T5 alone, then T1 + T5 | |
+
+Two GPUs: the same jobs in three slots: (1) GPU 0 T2, GPU 1 judge + T5 alone; (2) GPU 0 T0;
+(3) GPU 0 T4 then the flags stub, GPU 1 T1 + T5. Same commands with GPU 0 for 2, GPU 1 for 3
+and port 8100 for 8101.
+
+Wave 1 (judge B only once judge A is ready if `free -g` shows under ~120 GB):
+
+```bash
+CUDA_VISIBLE_DEVICES=1 nohup /work/thesis_work/venv-decider/bin/python experiments/v3-judge/judge_server.py --model /work/thesis_work/models/pplx-decider-v1.1-27b --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8100 > /work/judge-a.log 2>&1 &
+CUDA_VISIBLE_DEVICES=3 nohup /work/thesis_work/venv-decider/bin/python experiments/v3-judge/judge_server.py --model /work/thesis_work/models/pplx-decider-v1.1-27b --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8101 > /work/judge-b.log 2>&1 &
+CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/gen_probe.py --tag t2-fp32 --n 40 20 10 --dtype float32 > /work/probe-t2-fp32.log 2>&1 &
+```
+
+After the first probe has finished:
+
+```bash
+CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/gen_probe.py --tag t2-bf16 --n 20 --dtype bfloat16 > /work/probe-t2-bf16.log 2>&1 &
+```
+
+When `/work/judge-a.log` says ready:
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=0 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:8100 --run-id grpo-t0-baseline-20261017 --split experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 3 --probe-offload > /work/grpo-t0-baseline-20261017.log 2>&1 &
+```
+
+Wave 2. When `/work/judge-b.log` says ready, the judge alone (foreground, ~1 min):
+
+```bash
+/work/thesis_work/venv-decider/bin/python experiments/v3-judge/judge_server.py --probe 20 --probe-url http://127.0.0.1:8101 --out data/scores/server-probe-t5-alone-20261017.jsonl
+```
+
+Then the probe beside judge B, and once its log shows generation has started, the judge probe again:
+
+```bash
+CUDA_VISIBLE_DEVICES=3 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/gen_probe.py --tag t1-beside-judge --n 20 --dtype bfloat16 > /work/probe-t1-beside-judge.log 2>&1 &
+```
+
+```bash
+/work/thesis_work/venv-decider/bin/python experiments/v3-judge/judge_server.py --probe 20 --probe-url http://127.0.0.1:8101 --out data/scores/server-probe-t5-contended-20261017.jsonl
+```
+
+GPU 2 once both T2 probes are done:
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url stub --run-id grpo-t4-lora-stub-20261017 --split experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 3 --lora --gen-chunk 0 --probe-offload > /work/grpo-t4-lora-stub-20261017.log 2>&1 &
+```
+
+When T4 has finished:
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url stub --run-id grpo-flags-stub-20261017 --split experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 4 --num-iterations 2 --lr-scheduler constant > /work/grpo-flags-stub-20261017.log 2>&1 &
+```

@@ -13,6 +13,8 @@ in-run at --trigger-step (open-questions 2026-10-14 "Real run 1"). Weights are k
 float32 and computed in bf16 (--master-dtype; run 1a in pure bf16 lost every update to a
 weight >= 1e-2 to rounding, weight_delta.py, 2026-10-16). --gen-chunk generates a step's
 answers in chunks: Mimir's 128 layer passes per token make the KV cache of 40 answers ~56 GB.
+Speed tests and pilots (plan 2026-10-17): timing/* per step, --probe-offload, --lora (Lukas's
+LoraConfig), --lr-scheduler, --num-iterations, --h-lr-scale / --l-lr-scale.
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -27,6 +29,7 @@ import os
 import random
 import subprocess
 import sys
+import time
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -114,13 +117,45 @@ def build_prompts(set_path: Path, extra: int, seed: int) -> list[dict]:
     return [usable[p] for p in chosen]
 
 
-def batch_plan(G: int, per_device: int, accum: int, max_steps: int, n_prompts: int) -> dict:
+def batch_plan(G: int, per_device: int, accum: int, max_steps: int, n_prompts: int, iterations: int = 1) -> dict:
+    """TRL generates once every `iterations` optimizer steps and reuses the answers in between."""
     gen = per_device * accum
     if gen % G:
         raise ValueError(f"generation batch {per_device} x {accum} = {gen} is not a multiple of G={G} (R8)")
     per_step = gen // G
-    return {"generation_batch": gen, "prompts_per_step": per_step, "prompts_needed": per_step * max_steps,
-            "prompts_available": n_prompts, "prompts_repeat": per_step * max_steps > n_prompts}
+    rounds = -(-max_steps // iterations)
+    return {"generation_batch": gen, "prompts_per_step": per_step, "generations": rounds,
+            "prompts_needed": per_step * rounds, "prompts_available": n_prompts,
+            "prompts_repeat": per_step * rounds > n_prompts}
+
+
+def offload_probe(model, optimizer, torch) -> dict:
+    """Sizes of weights and Adam state, and one timed round trip of the state to pinned CPU
+    memory and back (speed-up C); the state is checked unchanged afterwards."""
+    gib = lambda ts: sum(t.numel() * t.element_size() for t in ts) / 2**30
+    opt = getattr(optimizer, "optimizer", optimizer)       # accelerate wraps the torch optimizer
+    cells = [(s, k) for s in opt.state.values() for k, v in s.items() if torch.is_tensor(v) and v.is_cuda]
+    params = list(model.parameters())
+    before = [s[k].double().sum().item() for s, k in cells]
+    torch.cuda.synchronize()
+    alloc0 = torch.cuda.memory_allocated()
+    t0 = time.monotonic()
+    for s, k in cells:
+        s[k] = torch.empty(s[k].shape, dtype=s[k].dtype, pin_memory=True).copy_(s[k])
+    torch.cuda.synchronize()
+    t1 = time.monotonic()
+    torch.cuda.empty_cache()
+    freed = (alloc0 - torch.cuda.memory_allocated()) / 2**30
+    t2 = time.monotonic()
+    for s, k in cells:
+        s[k] = s[k].to("cuda", non_blocking=True)
+    torch.cuda.synchronize()
+    t3 = time.monotonic()
+    after = [s[k].double().sum().item() for s, k in cells]
+    return {"weights_gib": round(gib(params), 2), "trainable_gib": round(gib(p for p in params if p.requires_grad), 2),
+            "adam_state_gib": round(gib(s[k] for s, k in cells), 2), "adam_tensors": len(cells),
+            "freed_gib": round(freed, 2), "to_cpu_s": round(t1 - t0, 2), "to_gpu_s": round(t3 - t2, 2),
+            "state_unchanged": before == after}
 
 
 def stub_post(url: str, body: dict, timeout: float) -> dict:
@@ -161,6 +196,15 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--gradient-accumulation-steps", type=int, default=3)
     ap.add_argument("--max-steps", type=int, default=4)
     ap.add_argument("--learning-rate", type=float, default=1e-5, help="Lukas's default, before the H/L dividers")
+    ap.add_argument("--lr-scheduler", default="linear", choices=["linear", "constant"], help="TRL default: linear to 0")
+    ap.add_argument("--num-iterations", type=int, default=1, help="updates per batch of answers (TRL's mu)")
+    ap.add_argument("--h-lr-scale", type=float, default=None, help="override the computed H divider (Lukas's flag)")
+    ap.add_argument("--l-lr-scale", type=float, default=None, help="override the computed L divider (Lukas's flag)")
+    ap.add_argument("--lora", action="store_true", help="LoRA as in Lukas's --lora: bf16 base, float32 adapters")
+    ap.add_argument("--lora-r", type=int, default=32)
+    ap.add_argument("--lora-alpha", type=int, default=64)
+    ap.add_argument("--probe-offload", action="store_true",
+                    help="after step 1: weight and Adam-state sizes, one timed round trip of the state to CPU")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--top-p", type=float, default=0.95)
     ap.add_argument("--top-k", type=int, default=0)
@@ -184,8 +228,10 @@ def main() -> None:
     run_id = args.run_id or f"grpo-smoke-{date.today():%Y%m%d}"
     out = paths.DATA / "grpo" / run_id
     prompts = split_prompts(Path(args.split)) if args.split else build_prompts(Path(args.set), args.extra_prompts, args.seed)
+    if args.lora and args.master_dtype != "float32":
+        raise SystemExit("--lora trains float32 adapters on a bf16 base; leave --master-dtype at float32")
     plan = batch_plan(args.num_generations, args.per_device_train_batch_size, args.gradient_accumulation_steps,
-                      args.max_steps, len(prompts))
+                      args.max_steps, len(prompts), args.num_iterations)
     print(f"[prompts] {len(prompts)}: {[p['prompt_id'] for p in prompts]}")
     print(f"[batch] {plan}")
     if args.dry_run:
@@ -220,7 +266,26 @@ def main() -> None:
         eos_ids, args.max_completion_length, run_id, strip=strip,
         post=stub_post if args.judge_url == "stub" else d3_trl.post_json)
     reward.__name__ = "d3_reward"
+    timing = {"gen_s": 0.0, "reward_s": 0.0}           # summed since the last log line
+
+    def timed_reward(*a, **kw):
+        t0 = time.monotonic()
+        try:
+            return reward(*a, **kw)
+        finally:
+            timing["reward_s"] += time.monotonic() - t0
+    timed_reward.__name__ = "d3_reward"
     lr_scales = compute_module_lr_scales(model_config)
+    if args.h_lr_scale is not None:
+        lr_scales["H"] = args.h_lr_scale
+    if args.l_lr_scale is not None:
+        lr_scales["L"] = args.l_lr_scale
+    peft_config = None
+    if args.lora:
+        from peft import LoraConfig
+        peft_config = LoraConfig(task_type="CAUSAL_LM", r=args.lora_r, lora_alpha=args.lora_alpha,
+                                 target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj",
+                                                 "down_proj"])    # Lukas's list, train_grpo.py --lora
 
     class LogFile(TrainerCallback):
         """Every log dict to train-log.jsonl, with the reward's per-call metrics if TRL had no log_metric."""
@@ -232,6 +297,10 @@ def main() -> None:
                     vals = [m[k] for m in pending if m[k] is not None]
                     logs[k] = sum(vals) / len(vals) if vals else None
             pending.clear()
+            logs["timing/gen_s"], logs["timing/reward_s"] = round(timing["gen_s"], 2), round(timing["reward_s"], 2)
+            if isinstance(logs.get("step_time"), (int, float)):
+                logs["timing/rest_s"] = round(logs["step_time"] - timing["gen_s"] - timing["reward_s"], 2)
+            timing["gen_s"] = timing["reward_s"] = 0.0
             logs["time"] = datetime.now(timezone.utc).isoformat()
             if torch.cuda.is_available():
                 logs["gpu/peak_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
@@ -246,14 +315,21 @@ def main() -> None:
                 if verdict["stop"]:
                     control.should_training_stop = True      # the checkpoint at this step is still saved
 
+        def on_step_end(self, a, state, control, model=None, optimizer=None, **kw):
+            if args.probe_offload and state.global_step == 1:
+                res = {"step": 1, **offload_probe(model, optimizer, torch)}
+                (out / "probe-offload.json").write_text(json.dumps(res, indent=1) + "\n")
+                print(f"[probe-offload] {res}", flush=True)
+
     config = GRPOConfig(
         output_dir=str(out / "trainer"),
-        model_init_kwargs={"dtype": args.master_dtype, "attn_implementation": "sdpa", "revision": REVISION},
+        model_init_kwargs={"dtype": "bfloat16" if args.lora else args.master_dtype, "attn_implementation": "sdpa",
+                           "revision": REVISION},
         chat_template_kwargs={"enable_thinking": False},
         beta=args.beta, temperature=args.temperature, top_p=args.top_p, top_k=args.top_k,
         num_generations=args.num_generations, per_device_train_batch_size=args.per_device_train_batch_size,
         gradient_accumulation_steps=args.gradient_accumulation_steps, learning_rate=args.learning_rate,
-        max_steps=args.max_steps, max_completion_length=args.max_completion_length,
+        lr_scheduler_type=args.lr_scheduler, num_iterations=args.num_iterations, max_steps=args.max_steps, max_completion_length=args.max_completion_length,
         mask_truncated_completions=True, scale_rewards=args.scale_rewards,
         logging_steps=1, save_strategy="steps" if args.save or args.save_steps else "no", eval_strategy="no",
         save_steps=args.save_steps or 500, save_only_model=bool(args.save_steps),
@@ -266,21 +342,29 @@ def main() -> None:
         in float32. The casts of the weights are cached for each generate call."""
         def _generate_single_turn(self, prompt_ids, images, multimodal_fields, num_generations, *a, **kw):
             comp, lps = [], []
+            torch.cuda.synchronize()
+            t0 = time.monotonic()
             for p, im, mf in split_generation(prompt_ids, images, multimodal_fields, args.gen_chunk):
                 with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
                     c, lp = super()._generate_single_turn(p, im, mf, num_generations, *a, **kw)
                 comp.extend(c)
                 if lps is not None:
                     lps = None if lp is None else lps + list(lp)
+            torch.cuda.synchronize()
+            timing["gen_s"] += time.monotonic() - t0
             return comp, lps
 
-    trainer = Trainer(model=MODEL, reward_funcs=[reward], args=config, train_dataset=dataset,
+    trainer = Trainer(model=MODEL, reward_funcs=[timed_reward], args=config, train_dataset=dataset,
                                   processing_class=tokenizer, prefill_ids=[], lr_scales=lr_scales,
-                                  callbacks=[LogFile()])
+                                  peft_config=peft_config, callbacks=[LogFile()])
     run_self_check(trainer, tokenizer, False, "")
     dtypes = sorted({str(p.dtype) for p in trainer.model.parameters()})
-    print(f"[precision] weights {dtypes}, compute bf16={config.bf16}")
-    if dtypes != [f"torch.{args.master_dtype}"]:
+    trainable = sorted({str(p.dtype) for p in trainer.model.parameters() if p.requires_grad})
+    frozen = sorted({str(p.dtype) for p in trainer.model.parameters() if not p.requires_grad})
+    print(f"[precision] weights {dtypes} (trainable {trainable}, frozen {frozen}), compute bf16={config.bf16}")
+    if args.lora and (trainable, frozen) != (["torch.float32"], ["torch.bfloat16"]):
+        raise SystemExit(f"LoRA: trainable {trainable}, frozen {frozen}; expected float32 adapters on a bf16 base")
+    if not args.lora and dtypes != [f"torch.{args.master_dtype}"]:
         raise SystemExit(f"weights are {dtypes}, expected torch.{args.master_dtype}")
     run_lr_scaling_check(trainer, args.learning_rate)
 
@@ -292,11 +376,14 @@ def main() -> None:
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
             "judge_url": args.judge_url, "judge_instrument": instrument, "args": vars(args), "batch": plan,
             "lr_scales": lr_scales, "eos_ids": sorted(eos_ids), "strip": list(strip), "weight_dtypes": dtypes,
+            "trainable_dtypes": trainable, "frozen_dtypes": frozen,
+            "lora": peft_config.to_dict() if peft_config is not None else None,
             "prompts": [p["prompt_id"] for p in dataset], "split_file": args.split,
             "env": {k: os.environ.get(k) for k in ("CUDA_VISIBLE_DEVICES", "PYTORCH_CUDA_ALLOC_CONF")},
             "grpo": {k: getattr(config, k, None) for k in ("loss_type", "scale_rewards", "generation_batch_size",
                                                            "steps_per_generation", "num_iterations", "epsilon",
-                                                           "mask_truncated_completions", "top_k", "top_p")}}
+                                                           "mask_truncated_completions", "top_k", "top_p",
+                                                           "lr_scheduler_type", "learning_rate")}}
     (out / "meta.json").write_text(json.dumps(meta, indent=2, default=str) + "\n", encoding="utf-8")
     if meta["hrm_commit"] != HRM_COMMIT:
         print(f"[warn] hrm-text-rlvr at {meta['hrm_commit']}, read at {HRM_COMMIT}: diff its main() pieces first")
