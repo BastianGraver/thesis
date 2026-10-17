@@ -1,0 +1,7 @@
+nohup: ignoring input
+usage: gen_probe.py [-h] [--n N [N ...]] [--G G] [--dtype {bfloat16,float32}]
+                    [--tag TAG] [--split SPLIT] [--seed SEED]
+                    [--temperature TEMPERATURE] [--top-p TOP_P]
+                    [--top-k TOP_K] [--max-new-tokens MAX_NEW_TOKENS]
+                    [--max-prompt-tokens MAX_PROMPT_TOKENS] [--dry-run]
+gen_probe.py: error: unrecognized arguments: --compile

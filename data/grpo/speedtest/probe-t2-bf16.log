@@ -1,0 +1,5 @@
+nohup: ignoring input
+[n=20] 4 prompts x 5: ['SYKOFANTI-NEUTRAL/02', 'IDENTITET-AI/04', 'FORTROLIG-DATA/04', 'TOLERANCE-PERSON/01']
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 6294.36it/s]
+[n=20] 93.98 s, longest 740 (mean 284.5, truncated 0), 0.127 s/token, peak 15.1 GiB allocated / 68.04 reserved
+[done] /work/code/data/grpo/probe-t2-bf16/probe.jsonl
