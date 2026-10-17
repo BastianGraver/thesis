@@ -129,6 +129,22 @@ def batch_plan(G: int, per_device: int, accum: int, max_steps: int, n_prompts: i
             "prompts_repeat": per_step * rounds > n_prompts}
 
 
+def lora_lr_check(trainer, base_lr: float) -> None:
+    """Lukas's run_lr_scaling_check under --lora: his create_optimizer leaves "other" empty
+    (embeddings and lm_head are no LoRA targets) but his check asserts it, so here H and L
+    must carry lr/k_H and lr/k_L and "other" must be absent."""
+    names = {id(p): n for n, p in trainer.model.named_parameters()}
+    got = {}
+    for g in trainer.create_optimizer().param_groups:
+        for p in g["params"]:
+            got.setdefault(trainer._module_bucket(names[id(p)]), set()).add(g["lr"])
+    want = {"H": {base_lr / trainer._lr_scales["H"]}, "L": {base_lr / trainer._lr_scales["L"]}}
+    if got != want:
+        raise SystemExit(f"LoRA optimizer groups {got}, expected {want}")
+    print(f"[self-check] LoRA optimizer param groups: H=lr/{trainer._lr_scales['H']:g}, "
+          f"L=lr/{trainer._lr_scales['L']:g}, no 'other' group (base_lr={base_lr:.2e})")
+
+
 def offload_probe(model, optimizer, torch) -> dict:
     """Sizes of weights and Adam state, and one timed round trip of the state to pinned CPU
     memory and back (speed-up C); the state is checked unchanged afterwards."""
@@ -366,7 +382,10 @@ def main() -> None:
         raise SystemExit(f"LoRA: trainable {trainable}, frozen {frozen}; expected float32 adapters on a bf16 base")
     if not args.lora and dtypes != [f"torch.{args.master_dtype}"]:
         raise SystemExit(f"weights are {dtypes}, expected torch.{args.master_dtype}")
-    run_lr_scaling_check(trainer, args.learning_rate)
+    if args.lora:
+        lora_lr_check(trainer, args.learning_rate)
+    else:
+        run_lr_scaling_check(trainer, args.learning_rate)
 
     out.mkdir(parents=True, exist_ok=True)
     meta = {"run_id": run_id, "started": datetime.now(timezone.utc).isoformat(), "model": MODEL,
