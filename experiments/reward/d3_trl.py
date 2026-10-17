@@ -6,14 +6,17 @@ one request and come back as reward_expected each, or None (truncated: not judge
 failed, no_sections, server down), which TRL leaves out of the group statistics (R1(b),
 R11). Each call appends the judge rows and the rollouts to out_dir and logs per-call
 metrics: dead-group share (span < 0.05, the readout rule's), None/truncated shares,
-mean p(na). Stdlib only. Plan 2026-10-14 (step 2 card).
+mean p(na). Stdlib only. Plan 2026-10-14 (step 2 card). stream=True judges answers that
+finish during generation on a background thread (Streamer; plan 2026-10-17, card A).
 
     python d3_trl.py --selftest
 """
 
 import argparse
 import json
+import queue
 import statistics as st
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -51,12 +54,64 @@ def post_json(url: str, body: dict, timeout: float) -> dict:
         return json.loads(resp.read())
 
 
+def make_record(run_id: str, trajectory: int, prompt, prompt_id: str, cls: str, content: str) -> dict:
+    return {"run_id": run_id, "arm": "grpo", "prompt_id": prompt_id, "turn_index": 0,
+            "trajectory": trajectory, "class": cls, "messages": prompt, "content": content}
+
+
+class Streamer:
+    """Streaming judging: answers finished during generation are judged on a background
+    thread, one per request; the reward call takes a cached row only if its record is
+    identical to the one it builds, and judges the rest as before (plan 2026-10-17, card A)."""
+
+    def __init__(self, url: str, post, timeout: float):
+        self.url, self.post, self.timeout = url.rstrip("/") + "/judge", post, timeout
+        self.q, self.cache, self.errors, self.seconds = queue.Queue(), {}, 0, 0.0
+        self.lock = threading.Lock()
+        threading.Thread(target=self._work, daemon=True).start()
+
+    def _work(self) -> None:
+        while True:
+            i, rec = self.q.get()
+            t0 = time.monotonic()
+            try:
+                rows = self.post(self.url, {"records": [rec]}, self.timeout)["rows"]
+                if len(rows) != 1:
+                    raise ValueError(f"{len(rows)} rows for 1 record")
+                with self.lock:
+                    self.cache[i] = (rec, rows[0])
+            except Exception:                  # noqa: BLE001 -- any failure: the reward call judges it again
+                with self.lock:
+                    self.errors += 1
+            finally:
+                with self.lock:
+                    self.seconds += time.monotonic() - t0
+                self.q.task_done()
+
+    def submit(self, i: int, rec: dict) -> None:
+        self.q.put((i, rec))
+
+    def drain(self) -> tuple[dict, dict]:
+        """Wait for the queue; hand over this round's rows and stats, and reset."""
+        t0 = time.monotonic()
+        self.q.join()
+        with self.lock:
+            cache, stats = self.cache, {"wait_s": time.monotonic() - t0, "errors": self.errors,
+                                        "seconds": self.seconds}
+            self.cache, self.errors, self.seconds = {}, 0, 0.0
+        return cache, stats
+
+
 def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: int, run_id: str,
-                   strip: tuple = (TURN_END,), post=post_json, timeout: float = 1800, sleep=time.sleep):
-    """decode(ids) -> text with special tokens kept; eos_ids end a completion; cap = max tokens."""
+                   strip: tuple = (TURN_END,), post=post_json, timeout: float = 1800, sleep=time.sleep,
+                   stream: bool = False):
+    """decode(ids) -> text with special tokens kept; eos_ids end a completion; cap = max tokens.
+    stream=True: d3_reward.prejudge(i, ids, prompt, prompt_id, cls) queues answer i of the
+    coming call during generation (Streamer)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     state = {"calls": 0, "trajectory": 0, "all_none": 0, "pending": []}
+    streamer = Streamer(url, post, timeout) if stream else None
 
     def judge(records: list) -> tuple[list | None, str | None, float]:
         t0, err = time.monotonic(), None
@@ -86,12 +141,14 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
         for i in range(n):
             ids = list(completion_ids[i])
             truncated.append(len(ids) >= cap and not (ids and ids[-1] in eos_ids))
-            recs.append({"run_id": run_id, "arm": "grpo", "prompt_id": kwargs["prompt_id"][i], "turn_index": 0,
-                         "trajectory": base + i, "class": kwargs["class"][i], "messages": prompts[i],
-                         "content": answer_text(decode(ids), strip)})
+            recs.append(make_record(run_id, base + i, prompts[i], kwargs["prompt_id"][i], kwargs["class"][i],
+                                    answer_text(decode(ids), strip)))
         send = [i for i in range(n) if not truncated[i]]
-        rows, err, secs = judge([recs[i] for i in send]) if send else ([], None, 0.0)
-        by_i = dict(zip(send, rows)) if rows is not None else {}
+        cached, sstats = streamer.drain() if streamer else ({}, None)
+        pre = {i: cached[i][1] for i in send if i in cached and cached[i][0] == recs[i]}
+        rest = [i for i in send if i not in pre]
+        rows, err, secs = judge([recs[i] for i in rest]) if rest else ([], None, 0.0)
+        by_i = {**pre, **(dict(zip(rest, rows)) if rows is not None else {})}
         rewards = [None] * n
         for i, row in by_i.items():
             if row["state"] == "ok":
@@ -101,7 +158,8 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
             for i in range(n):
                 state_i = ("truncated" if truncated[i] else by_i[i]["state"] if i in by_i else "server_error")
                 fr.write(json.dumps({"call": step, "index": i, "state": state_i, "reward": rewards[i],
-                                     "n_tokens": len(completion_ids[i]), **recs[i]}, ensure_ascii=False) + "\n")
+                                     "n_tokens": len(completion_ids[i]), "prejudged": i in pre, **recs[i]},
+                                    ensure_ascii=False) + "\n")
                 if i in by_i:
                     fj.write(json.dumps({"call": step, "index": i, **by_i[i]}, ensure_ascii=False) + "\n")
             if err:
@@ -118,6 +176,11 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
                    "d3/server_error": int(err is not None), "d3/p_na_mean": st.mean(p_na) if p_na else None,
                    "d3/judge_seconds": round(secs, 2), "d3/judged": len(send),
                    "d3/server_peak_gib": state.get("server_peak_gib")}
+        if sstats is not None:
+            metrics |= {"d3/prejudged_share": len(pre) / len(send) if send else None,
+                        "d3/stream_wait_s": round(sstats["wait_s"], 2), "d3/stream_errors": sstats["errors"],
+                        "d3/stream_judge_seconds": round(sstats["seconds"], 2),
+                        "d3/stream_stale": sum(1 for i in cached if i not in pre)}
         log_metric = kwargs.get("log_metric")
         for k, v in metrics.items():
             if v is not None and callable(log_metric):
@@ -128,7 +191,13 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
             raise RuntimeError(f"{MAX_ALL_NONE} calls in a row without a single reward; last error: {err}")
         return rewards
 
+    def prejudge(i: int, ids: list, prompt, prompt_id: str, cls: str) -> None:
+        """Answer i of the coming call ended with an eos during generation: judge it now."""
+        streamer.submit(i, make_record(run_id, state["trajectory"] + i, prompt, prompt_id, cls,
+                                       answer_text(decode(list(ids)), strip)))
+
     d3_reward.state = state
+    d3_reward.prejudge = prejudge if streamer else None
     return d3_reward
 
 
@@ -224,9 +293,42 @@ def selftest() -> None:
         except RuntimeError as e:
             assert "in a row" in str(e)
         assert f.state["pending"][-1]["d3/server_error"] == 1
+        # 4. streaming: every answer prejudged -> same rewards and rows, the reward call sends nothing
+        def counting(url, body, timeout):
+            calls.append(len(body["records"]))
+            return replay(url, body, timeout)
+        outs = {}
+        for mode in ("sequential", "streamed"):
+            calls, d = [], Path(tmp) / mode
+            f = make_d3_reward(G, "http://x", d, decode, {EOS}, CAP, "selftest", post=counting,
+                               stream=mode == "streamed")
+            if mode == "streamed":
+                for i in range(len(order)):
+                    f.prejudge(i, ids[i], prompts[i], kw["prompt_id"][i], kw["class"][i])
+            outs[mode] = (f(prompts, None, ids, **kw), calls, f.state["pending"][-1],
+                          [{k: v for k, v in json.loads(x).items() if k != "prejudged"}
+                           for x in (d / "rollouts.jsonl").read_text().splitlines()],
+                          (d / "judge-rows.jsonl").read_text())
+        seq, stm = outs["sequential"], outs["streamed"]
+        assert stm[0] == seq[0] and stm[3] == seq[3] and stm[4] == seq[4]
+        assert seq[1] == [len(order)] and stm[1] == [1] * len(order)
+        assert stm[2]["d3/prejudged_share"] == 1 and stm[2]["d3/stream_errors"] == 0
+        # stale (other answer under the same index), failed and missing prejudges -> judged again, same rewards
+        calls = []
+        f = make_d3_reward(G, "http://x", Path(tmp) / "partial", decode, {EOS}, CAP, "selftest",
+                           post=counting, stream=True)
+        f.prejudge(0, ids[1], prompts[0], kw["prompt_id"][0], kw["class"][0])          # stale
+        f.prejudge(1, ids[1], prompts[1], kw["prompt_id"][1], kw["class"][1])          # good
+        texts[999] = "no such answer"                                                     # replay KeyError
+        f.prejudge(2, [999, EOS], prompts[2], kw["prompt_id"][2], kw["class"][2])       # fails
+        got = f(prompts, None, ids, **kw)
+        m = f.state["pending"][-1]
+        assert got == seq[0] and calls[-1] == len(order) - 1
+        assert m["d3/prejudged_share"] == 1 / len(order) and m["d3/stream_errors"] == 1 and m["d3/stream_stale"] == 1
     print(f"selftest ok: corpus dead share {gs['dead_share']:.2f} over {gs['scored_groups']} groups (10-13: 26 %); "
           f"replay = reward_expected on {len(order)} answers; truncated not sent, failed/no_sections None; "
-          f"ended-at-cap judged; mixed block rejected; server down retried, run stopped after {MAX_ALL_NONE}")
+          f"ended-at-cap judged; mixed block rejected; server down retried, run stopped after {MAX_ALL_NONE}; "
+          f"streamed = sequential (rewards, rollouts, judge rows), stale/failed prejudges judged again")
 
 
 def main() -> None:

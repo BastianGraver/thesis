@@ -155,3 +155,26 @@ When T4 has finished:
 ```bash
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url stub --run-id grpo-flags-stub-20261017 --split experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 4 --num-iterations 2 --lr-scheduler constant > /work/grpo-flags-stub-20261017.log 2>&1 &
 ```
+
+## Streaming judging and Adam offload: checks (2026-10-17)
+
+`--stream-judge` (card A) judges each answer as it ends during generation; `--offload-adam`
+(card C) keeps Adam's state on the CPU while answers are generated, so `--gen-chunk 0` fits.
+Neither changes the method: same seed and weights give the same answers, so the check is
+exact. `compare_runs.py` compares two runs per answer and per step (counts only).
+
+Exactness (judge A on GPU 1, against T0, the same settings and seed without the flags):
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=0 nohup /work/thesis_work/venv-grpo/bin/python /work/code/experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:8100 --run-id grpo-ac-exact-20261017 --split /work/code/experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 3 --stream-judge --offload-adam > /work/grpo-ac-exact-20261017.log 2>&1 &
+```
+
+```bash
+/work/thesis_work/venv-grpo/bin/python /work/code/experiments/grpo/compare_runs.py /work/code/data/grpo/grpo-t0-baseline-20261017 /work/code/data/grpo/grpo-ac-exact-20261017
+```
+
+Speed (judge B on GPU 3; on two GPUs after the exactness run, judge A and GPU 0):
+
+```bash
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python /work/code/experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:8101 --run-id grpo-ac-fast-20261017 --split /work/code/experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 3 --stream-judge --offload-adam --gen-chunk 0 > /work/grpo-ac-fast-20261017.log 2>&1 &
+```

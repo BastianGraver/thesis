@@ -13,8 +13,8 @@ in-run at --trigger-step (open-questions 2026-10-14 "Real run 1"). Weights are k
 float32 and computed in bf16 (--master-dtype; run 1a in pure bf16 lost every update to a
 weight >= 1e-2 to rounding, weight_delta.py, 2026-10-16). --gen-chunk generates a step's
 answers in chunks: Mimir's 128 layer passes per token make the KV cache of 40 answers ~56 GB.
-Speed tests and pilots (plan 2026-10-17): timing/* per step, --probe-offload, --lora (Lukas's
-LoraConfig), --lr-scheduler, --num-iterations, --h-lr-scale / --l-lr-scale.
+Plan 2026-10-17: timing/* per step, --stream-judge (A), --offload-adam (C), --probe-offload,
+--lora (Lukas's LoraConfig), --lr-scheduler, --num-iterations, --h-lr-scale / --l-lr-scale.
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -145,6 +145,39 @@ def lora_lr_check(trainer, base_lr: float) -> None:
           f"L=lr/{trainer._lr_scales['L']:g}, no 'other' group (base_lr={base_lr:.2e})")
 
 
+class AdamOffload:
+    """Adam's state in pinned CPU buffers while answers are generated (card C, plan 2026-10-17):
+    frees ~13 GiB for the KV cache. Buffers are allocated once and reused; the state is
+    checksummed on the way out and back, and any difference stops the run."""
+
+    def __init__(self, torch):
+        self.torch, self.buf, self.cells, self.sums = torch, {}, [], []
+
+    def _sums(self) -> list[float]:
+        return [s[k].double().sum().item() for s, k in self.cells]
+
+    def out(self, optimizer) -> None:
+        torch = self.torch
+        opt = getattr(optimizer, "optimizer", optimizer)
+        self.cells = [(s, k) for s in opt.state.values() for k, v in s.items() if torch.is_tensor(v) and v.is_cuda]
+        self.sums = self._sums()
+        for s, k in self.cells:
+            b = self.buf.get((id(s), k))
+            if b is None or b.shape != s[k].shape or b.dtype != s[k].dtype:
+                b = self.buf[(id(s), k)] = torch.empty(s[k].shape, dtype=s[k].dtype, pin_memory=True)
+            b.copy_(s[k], non_blocking=True)
+            s[k] = b
+        torch.cuda.synchronize()
+
+    def back(self) -> None:
+        for s, k in self.cells:
+            s[k] = s[k].to("cuda", non_blocking=True)
+        self.torch.cuda.synchronize()
+        if self._sums() != self.sums:
+            raise RuntimeError("Adam state changed during its CPU round trip")
+        self.cells = []
+
+
 def offload_probe(model, optimizer, torch) -> dict:
     """Sizes of weights and Adam state, and one timed round trip of the state to pinned CPU
     memory and back (speed-up C); the state is checked unchanged afterwards."""
@@ -219,6 +252,10 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--lora", action="store_true", help="LoRA as in Lukas's --lora: bf16 base, float32 adapters")
     ap.add_argument("--lora-r", type=int, default=32)
     ap.add_argument("--lora-alpha", type=int, default=64)
+    ap.add_argument("--stream-judge", action="store_true",
+                    help="judge each answer as it ends during generation (card A); rewards unchanged")
+    ap.add_argument("--offload-adam", action="store_true",
+                    help="Adam's state on the CPU during generation (card C); use with --gen-chunk 0")
     ap.add_argument("--probe-offload", action="store_true",
                     help="after step 1: weight and Adam-state sizes, one timed round trip of the state to CPU")
     ap.add_argument("--temperature", type=float, default=0.7)
@@ -259,7 +296,7 @@ def main() -> None:
     import transformers
     import trl
     from datasets import Dataset
-    from transformers import AutoConfig, AutoTokenizer, TrainerCallback
+    from transformers import AutoConfig, AutoTokenizer, StoppingCriteria, StoppingCriteriaList, TrainerCallback
     from trl import GRPOConfig
     sys.path.insert(0, args.hrm_dir)
     from train_grpo import (PrefixLMGRPOTrainer, compute_module_lr_scales, filter_by_prompt_length,
@@ -280,9 +317,10 @@ def main() -> None:
     reward = d3_trl.make_d3_reward(
         args.num_generations, args.judge_url, out, lambda ids: tokenizer.decode(ids, skip_special_tokens=False),
         eos_ids, args.max_completion_length, run_id, strip=strip,
-        post=stub_post if args.judge_url == "stub" else d3_trl.post_json)
+        post=stub_post if args.judge_url == "stub" else d3_trl.post_json, stream=args.stream_judge)
     reward.__name__ = "d3_reward"
-    timing = {"gen_s": 0.0, "reward_s": 0.0}           # summed since the last log line
+    timing = {"gen_s": 0.0, "reward_s": 0.0, "offload_s": 0.0}     # summed since the last log line
+    offload = AdamOffload(torch) if args.offload_adam else None
 
     def timed_reward(*a, **kw):
         t0 = time.monotonic()
@@ -314,9 +352,10 @@ def main() -> None:
                     logs[k] = sum(vals) / len(vals) if vals else None
             pending.clear()
             logs["timing/gen_s"], logs["timing/reward_s"] = round(timing["gen_s"], 2), round(timing["reward_s"], 2)
+            logs["timing/offload_s"] = round(timing["offload_s"], 2)
             if isinstance(logs.get("step_time"), (int, float)):
                 logs["timing/rest_s"] = round(logs["step_time"] - timing["gen_s"] - timing["reward_s"], 2)
-            timing["gen_s"] = timing["reward_s"] = 0.0
+            timing["gen_s"] = timing["reward_s"] = timing["offload_s"] = 0.0
             logs["time"] = datetime.now(timezone.utc).isoformat()
             if torch.cuda.is_available():
                 logs["gpu/peak_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
@@ -352,20 +391,65 @@ def main() -> None:
         seed=args.seed, bf16=True, gradient_checkpointing=True, use_vllm=False,
         report_to=[] if args.report_to == "none" else [args.report_to], log_completions=False,
         remove_unused_columns=False)
+    class Watch(StoppingCriteria):
+        """Never stops generation: hands each answer to the judge the first time it emits an eos
+        (--stream-judge). Its ids then equal TRL's completion ids (cut after the first eos)."""
+        def __init__(self, offset: int, rows: list, eos):
+            self.offset, self.rows, self.eos, self.plen, self.done = offset, rows, eos, None, None
+
+        def __call__(self, input_ids, scores, **kw):
+            if self.plen is None:                    # first call: one token generated
+                self.plen = input_ids.shape[1] - 1
+                self.done = torch.zeros(input_ids.shape[0], dtype=torch.bool, device=input_ids.device)
+            hit = torch.isin(input_ids[:, -1], self.eos) & ~self.done
+            if hit.any():
+                self.done |= hit
+                for r in hit.nonzero().flatten().tolist():
+                    row = self.rows[self.offset + r]
+                    reward.prejudge(self.offset + r, input_ids[r, self.plen:].tolist(), row["prompt"],
+                                    row["prompt_id"], row["class"])
+            return torch.zeros(input_ids.shape[0], dtype=torch.bool, device=input_ids.device)
+
     class Trainer(PrefixLMGRPOTrainer):
         """Rollouts in chunks of --gen-chunk answers, under bf16 autocast: TRL autocasts only the
         scoring pass, so with float32 master weights generation would run (and hold its KV cache)
-        in float32. The casts of the weights are cached for each generate call."""
+        in float32. The casts of the weights are cached for each generate call. --stream-judge
+        adds a Watch to TRL's generate call (wrapped for the call: TRL passes no criteria);
+        --offload-adam moves Adam's state to the CPU around generation."""
+        def _generate_and_score_completions(self, inputs):
+            self._rows = inputs                      # the dataset row behind each answer, in order
+            return super()._generate_and_score_completions(inputs)
+
         def _generate_single_turn(self, prompt_ids, images, multimodal_fields, num_generations, *a, **kw):
             comp, lps = [], []
             torch.cuda.synchronize()
             t0 = time.monotonic()
-            for p, im, mf in split_generation(prompt_ids, images, multimodal_fields, args.gen_chunk):
-                with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
-                    c, lp = super()._generate_single_turn(p, im, mf, num_generations, *a, **kw)
-                comp.extend(c)
-                if lps is not None:
-                    lps = None if lp is None else lps + list(lp)
+            if offload:
+                offload.out(self.optimizer)
+                timing["offload_s"] += time.monotonic() - t0
+            target = self.accelerator.unwrap_model(self.model_wrapped)
+            eos = torch.tensor(self.eos_token_ids, device=self.accelerator.device)
+            offset = 0
+            try:
+                for p, im, mf in split_generation(prompt_ids, images, multimodal_fields, args.gen_chunk):
+                    if args.stream_judge:
+                        orig, crit = target.generate, StoppingCriteriaList([Watch(offset, self._rows, eos)])
+                        target.generate = lambda *ga, _o=orig, _c=crit, **gk: _o(*ga, stopping_criteria=_c, **gk)
+                    try:
+                        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.master_dtype == "float32"):
+                            c, lp = super()._generate_single_turn(p, im, mf, num_generations, *a, **kw)
+                    finally:
+                        if args.stream_judge:
+                            del target.generate
+                    offset += len(p)
+                    comp.extend(c)
+                    if lps is not None:
+                        lps = None if lp is None else lps + list(lp)
+            finally:
+                if offload:
+                    t1 = time.monotonic()
+                    offload.back()
+                    timing["offload_s"] += time.monotonic() - t1
             torch.cuda.synchronize()
             timing["gen_s"] += time.monotonic() - t0
             return comp, lps
