@@ -1,0 +1,33 @@
+nohup: ignoring input
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   2%|▏         | 29/1183 [00:00<00:05, 225.58it/s]Loading weights:   4%|▍         | 52/1183 [00:00<00:06, 168.39it/s]Loading weights:   6%|▌         | 70/1183 [00:00<00:06, 161.03it/s]Loading weights:   8%|▊         | 96/1183 [00:00<00:05, 192.48it/s]Loading weights:  10%|█         | 119/1183 [00:00<00:05, 199.45it/s]Loading weights:  14%|█▍        | 167/1183 [00:00<00:03, 265.82it/s]Loading weights:  16%|█▋        | 194/1183 [00:00<00:04, 244.83it/s]Loading weights:  19%|█▊        | 220/1183 [00:00<00:03, 246.20it/s]Loading weights:  21%|██        | 245/1183 [00:01<00:04, 223.29it/s]Loading weights:  23%|██▎       | 268/1183 [00:01<00:04, 185.13it/s]Loading weights:  26%|██▌       | 308/1183 [00:01<00:03, 231.81it/s]Loading weights:  29%|██▉       | 347/1183 [00:01<00:03, 266.78it/s]Loading weights:  32%|███▏      | 382/1183 [00:01<00:02, 282.18it/s]Loading weights:  35%|███▍      | 412/1183 [00:01<00:02, 285.76it/s]Loading weights:  37%|███▋      | 442/1183 [00:01<00:03, 228.65it/s]Loading weights:  40%|███▉      | 468/1183 [00:02<00:03, 212.95it/s]Loading weights:  42%|████▏     | 496/1183 [00:02<00:03, 228.11it/s]Loading weights:  45%|████▌     | 538/1183 [00:02<00:02, 274.49it/s]Loading weights:  48%|████▊     | 568/1183 [00:02<00:02, 225.94it/s]Loading weights:  50%|█████     | 596/1183 [00:02<00:02, 238.06it/s]Loading weights:  54%|█████▎    | 635/1183 [00:02<00:02, 271.44it/s]Loading weights:  65%|██████▌   | 771/1183 [00:02<00:00, 548.03it/s]Loading weights:  73%|███████▎  | 858/1183 [00:02<00:00, 634.08it/s]Loading weights: 100%|██████████| 1183/1183 [00:02<00:00, 406.39it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+warm-up 49.9 s
+ready on 127.0.0.1:8100; {'questions_sha': 'a9b4bf2251b515b6', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '4bf8a503b6690d35', 'm_sha': '4e91cfef', 'doc': 'dfm', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8100', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 39 in 190.2 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 151.3 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 192.1 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 176.3 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 161.8 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 214.4 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 215.7 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 228.2 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 235.4 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 190.3 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 165.2 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 228.3 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 142.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 196.8 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 169.2 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 182.2 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 193.5 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 232.4 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 214.1 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 198.1 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 199.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 38 in 180.4 s; peak 49.11 GiB; states {'ok': 38}
+judged 40 in 216.0 s; peak 49.11 GiB; states {'ok': 40}
+judged 38 in 141.9 s; peak 49.11 GiB; states {'ok': 38}
+judged 40 in 199.8 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 162.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 166.9 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 202.3 s; peak 49.11 GiB; states {'ok': 40}

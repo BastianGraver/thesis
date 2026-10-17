@@ -1,0 +1,7 @@
+{
+ "step": 2,
+ "limit": -1.0,
+ "n": 2,
+ "mean_dead_share": 0.0,
+ "stop": true
+}
