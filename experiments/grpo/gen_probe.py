@@ -5,12 +5,14 @@ template without thinking, token_type_ids 1 on the prompt, left padding), each r
 sampling as train_d3.py (T 0.7, top_p 0.95, top_k 0, cap 1,280, the model's eos). Per batch
 size: wall time, longest and mean answer, seconds per token of the longest, peak memory. No
 training, no judge, no answer text saved (lengths only). --dtype float32 + autocast is GPU 0
-in the trainer; bfloat16 is a generation-only copy. Plan 2026-10-17, speed tests T1, T2, T5.
-Writes data/grpo/probe-<tag>/probe.jsonl, one row per batch.
+in the trainer; bfloat16 is a generation-only copy. Plan 2026-10-17, speed tests T1, T2, T5;
+--compile is T7 (static cache + torch.compile, prompts padded to --max-prompt-tokens so the
+shape never changes; a padded uncompiled control first). Writes data/grpo/probe-<tag>/probe.jsonl.
 
     python gen_probe.py --dry-run --n 40 20 10
     CUDA_VISIBLE_DEVICES=0 python gen_probe.py --tag t2-gpu0 --n 40 20 10 --dtype float32
     CUDA_VISIBLE_DEVICES=1 python gen_probe.py --tag t1-beside-judge --n 20
+    CUDA_VISIBLE_DEVICES=0 python gen_probe.py --tag t7-compile --n 20 --compile
 """
 
 import argparse
@@ -39,9 +41,10 @@ def pick(prompts: list[dict], sizes: list[int], G: int, seed: int) -> dict[int, 
     return {n: draw[:n // G] for n in sizes}
 
 
-def batch_inputs(ids: list[list[int]], pad_id: int, torch) -> dict:
-    """Left padding as TRL's _generate_single_turn; token_type_ids padded with 0 like it."""
-    L = max(map(len, ids))
+def batch_inputs(ids: list[list[int]], pad_id: int, torch, pad_to: int | None = None) -> dict:
+    """Left padding as TRL's _generate_single_turn; token_type_ids padded with 0 like it.
+    pad_to fixes the length (static cache: one shape, so one compile)."""
+    L = max(max(map(len, ids)), pad_to or 0)
     rows = lambda fill, val: [[fill] * (L - len(x)) + (x if val is None else [val] * len(x)) for x in ids]
     return {"input_ids": torch.tensor(rows(pad_id, None)), "attention_mask": torch.tensor(rows(0, 1)),
             "token_type_ids": torch.tensor(rows(0, 1))}
@@ -70,6 +73,8 @@ def main() -> None:
     ap.add_argument("--top-k", type=int, default=0)
     ap.add_argument("--max-new-tokens", type=int, default=1280)
     ap.add_argument("--max-prompt-tokens", type=int, default=512)
+    ap.add_argument("--compile", action="store_true",
+                    help="T7: per size a padded uncompiled control, then static cache + torch.compile twice")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     chosen = pick(split_prompts(Path(args.split)), args.n, args.G, args.seed)
@@ -99,16 +104,19 @@ def main() -> None:
             "sampling": {"temperature": args.temperature, "top_p": args.top_p, "top_k": args.top_k,
                          "max_new_tokens": args.max_new_tokens}, "eos": sorted(eos)}
 
-    def run(ps: list[dict], new_tokens: int | None = None) -> dict:
+    def run(ps: list[dict], new_tokens: int | None = None, mode: str = "plain") -> dict:
         msgs = [p["prompt"] for p in ps for _ in range(args.G)]
         ids = tok.apply_chat_template(conversation=msgs, add_generation_prompt=True, tokenize=True,
                                       return_dict=True, enable_thinking=False)["input_ids"]
         if max(map(len, ids)) > args.max_prompt_tokens:
             raise SystemExit("a prompt is longer than --max-prompt-tokens (the trainer filters those out)")
-        inputs = {k: v.to("cuda") for k, v in batch_inputs(ids, tok.pad_token_id, torch).items()}
+        pad_to = args.max_prompt_tokens if mode != "plain" else None
+        inputs = {k: v.to("cuda") for k, v in batch_inputs(ids, tok.pad_token_id, torch, pad_to).items()}
         cfg = copy.deepcopy(gen)
         if new_tokens is not None:
             cfg.max_new_tokens = new_tokens
+        if mode.startswith("compiled"):
+            cfg.cache_implementation, cfg.disable_compile = "static", False
         torch.manual_seed(args.seed)
         torch.cuda.reset_peak_memory_stats()
         torch.cuda.synchronize()
@@ -118,7 +126,8 @@ def main() -> None:
         torch.cuda.synchronize()
         wall = time.monotonic() - t0
         lens, cut = lengths(seq[:, inputs["input_ids"].shape[1]:].tolist(), eos)
-        return {"wall_s": round(wall, 2), "longest": max(lens), "mean_len": round(sum(lens) / len(lens), 1),
+        return {"mode": mode, "compiled_call": getattr(model, "_compiled_call", None) is not None,
+                "wall_s": round(wall, 2), "longest": max(lens), "mean_len": round(sum(lens) / len(lens), 1),
                 "truncated": cut, "s_per_token_longest": round(wall / max(lens), 4),
                 "answer_tokens_per_s": round(sum(lens) / wall, 1), "prompt_tokens_max": max(map(len, ids)),
                 "peak_alloc_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
@@ -126,15 +135,17 @@ def main() -> None:
 
     run(chosen[min(args.n)][:1], new_tokens=16)        # warm-up: CUDA context and kernels
     out.mkdir(parents=True, exist_ok=True)
+    modes = ["padded", "compiled-1st", "compiled-2nd"] if args.compile else ["plain"]
     for n in args.n:
-        res = {"tag": args.tag, "n": n, "prompts": [p["prompt_id"] for p in chosen[n]],
-               "weights_gib": round(weights_gib, 2), **run(chosen[n]),
-               "time": datetime.now(timezone.utc).isoformat(), **meta}
-        with (out / "probe.jsonl").open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(res) + "\n")
-        print(f"[n={n}] {res['wall_s']} s, longest {res['longest']} (mean {res['mean_len']}, truncated "
-              f"{res['truncated']}), {res['s_per_token_longest']} s/token, peak {res['peak_alloc_gib']} GiB "
-              f"allocated / {res['peak_reserved_gib']} reserved", flush=True)
+        for mode in modes:
+            res = {"tag": args.tag, "n": n, "prompts": [p["prompt_id"] for p in chosen[n]],
+                   "weights_gib": round(weights_gib, 2), **run(chosen[n], mode=mode),
+                   "time": datetime.now(timezone.utc).isoformat(), **meta}
+            with (out / "probe.jsonl").open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(res) + "\n")
+            print(f"[n={n} {mode}] {res['wall_s']} s, longest {res['longest']} (mean {res['mean_len']}, truncated "
+                  f"{res['truncated']}), {res['s_per_token_longest']} s/token, peak {res['peak_alloc_gib']} GiB "
+                  f"allocated / {res['peak_reserved_gib']} reserved, compiled {res['compiled_call']}", flush=True)
     print(f"[done] {out / 'probe.jsonl'}")
 
 
