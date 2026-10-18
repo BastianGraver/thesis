@@ -23,6 +23,7 @@ Plan 2026-10-17: timing/* per step, --stream-judge (A), --offload-adam (C), --pr
 """
 
 import argparse
+import gc
 import hashlib
 import json
 import os
@@ -86,6 +87,10 @@ def trigger_decision(logs: list[dict], step: int, limit: float) -> dict:
     mean = sum(vals) / len(vals) if vals else None
     return {"step": step, "limit": limit, "n": len(vals), "mean_dead_share": mean,
             "stop": mean is not None and mean > limit}
+
+
+def trigger_due(step: int, trigger_step: int, has_judge_metrics: bool, already: bool) -> bool:
+    return bool(trigger_step) and step >= trigger_step and has_judge_metrics and not already
 
 
 def split_generation(prompt_ids: list, images, fields: dict, chunk: int) -> list[tuple]:
@@ -370,13 +375,16 @@ def main() -> None:
                 logs["gpu/peak_reserved_gib"] = round(torch.cuda.max_memory_reserved() / 2**30, 2)
             with (out / "train-log.jsonl").open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps({"step": state.global_step, **logs}) + "\n")
-            if args.trigger_step and state.global_step == args.trigger_step and any(k.endswith("d3/dead_share") for k in logs):
+            # first log with judge metrics at or after --trigger-step: with --num-iterations 2 the
+            # trigger step itself may reuse answers and carry none (run 2 never fired); window stays 1..step
+            if trigger_due(state.global_step, args.trigger_step, any(k.endswith("d3/dead_share") for k in logs),
+                           (out / "trigger.json").exists()):
                 done = [json.loads(x) for x in (out / "train-log.jsonl").read_text().splitlines() if x.strip()]
                 verdict = trigger_decision(done, args.trigger_step, args.trigger_max)
-                (out / "trigger.json").write_text(json.dumps(verdict, indent=1) + "\n")
+                (out / "trigger.json").write_text(json.dumps({**verdict, "checked_at": state.global_step}, indent=1) + "\n")
                 print(f"[trigger] {verdict}")
                 if verdict["stop"]:
-                    control.should_training_stop = True      # the checkpoint at this step is still saved
+                    control.should_training_stop = True      # checkpoints up to the trigger step are kept
 
         def on_step_end(self, a, state, control, model=None, optimizer=None, **kw):
             if args.probe_offload and state.global_step == 1:
@@ -464,10 +472,13 @@ def main() -> None:
                         raise
                     retry = True                     # outside the except: its traceback holds the KV cache
                 if retry:
+                    before = torch.cuda.memory_allocated() / 2**30
+                    gc.collect()                     # the failed generate's frames sit in a reference cycle
                     torch.cuda.empty_cache()
                     timing["oom_fallbacks"] += 1
-                    print(f"[oom] generation ran out of memory; this round again in chunks of {args.oom_chunk}",
-                          flush=True)
+                    print(f"[oom] generation ran out of memory; freed {before:.1f} -> "
+                          f"{torch.cuda.memory_allocated() / 2**30:.1f} GiB in use; this round again in chunks of "
+                          f"{args.oom_chunk}", flush=True)
                     comp, lps = one_round(args.oom_chunk)
             finally:
                 if offload:
