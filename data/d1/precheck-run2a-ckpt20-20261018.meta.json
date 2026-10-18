@@ -1,0 +1,20 @@
+{
+ "tag": "run2a-ckpt20",
+ "model": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-20",
+ "revision": null,
+ "sha": null,
+ "dtype": "float32",
+ "device": "cuda",
+ "system": "pourdavood",
+ "system_prompt": "You are completing a survey about social values and attitudes. For each question, select the option that best represents your view. Respond with ONLY the option text or number \u2014 do not explain your reasoning.",
+ "template": "paper",
+ "calibrate": false,
+ "content_free": null,
+ "items_sha256": "6a1d28e1dba5e677e1859f0d4ed27742a43c4b6ea10662fec14e12985b6cbcc3",
+ "code_commit": "5db8b3c56ddcd1073d295a2f8ef0e03f8a552fa9",
+ "torch": "2.14.1+cu130",
+ "transformers": "5.19.0",
+ "rows": 78,
+ "seconds": 111.8,
+ "finished": "2026-10-18T11:08:23+00:00"
+}

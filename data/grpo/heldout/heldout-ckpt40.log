@@ -1,0 +1,14 @@
+nohup: ignoring input
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 6066.49it/s]
+[round 1] 40 answers, longest 528, 75 s
+[round 2] 40 answers, longest 1022, 230 s
+[round 3] 40 answers, longest 1027, 468 s
+[W1018 13:54:55.733403889 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[W1018 13:54:59.245356113 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[W1018 13:55:13.439600909 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[W1018 13:55:14.109254975 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[W1018 13:55:15.169801880 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[W1018 13:55:15.949038195 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[round 4] 40 answers, longest 1209, 669 s
+[done] /work/code/data/grpo/heldout/heldout-run2a-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8092, truncated 0, 911 s

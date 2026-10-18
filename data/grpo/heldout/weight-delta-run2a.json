@@ -1,0 +1,435 @@
+{
+ "base": "danish-foundation-models/DFM-Mimir-v1.5@521b40b36a79918014544b970d4c2669ff1530eb",
+ "pairs": [
+  {
+   "from": "/home/ucloud/.cache/huggingface/hub/models--danish-foundation-models--DFM-Mimir-v1.5/snapshots/521b40b36a79918014544b970d4c2669ff1530eb",
+   "to": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-20",
+   "dtypes_from": [
+    "torch.bfloat16"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999879201253256,
+     "relative_change": 0.00202364788073547,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.999999545175159,
+      "1e-3..1e-2": 0.9999947830415434,
+      ">=1e-2": 0.9999815762715322
+     },
+     "elements_by_size": {
+      "<1e-4": 2431480,
+      "1e-4..1e-3": 21986486,
+      "1e-3..1e-2": 202416793,
+      ">=1e-2": 263898809
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.999954904246534,
+     "relative_change": 0.0005422588738721603,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.99999902676278,
+      "1e-3..1e-2": 0.9999841029328327,
+      ">=1e-2": 0.9999346430783392
+     },
+     "elements_by_size": {
+      "<1e-4": 2048443,
+      "1e-4..1e-3": 18494977,
+      "1e-3..1e-2": 174245977,
+      ">=1e-2": 295944171
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.501668032258749,
+     "relative_change": 0.0004120359744965574,
+     "share_changed_by_size": {
+      "<1e-4": 0.06806887405180065,
+      "1e-4..1e-3": 0.22649802896603444,
+      "1e-3..1e-2": 0.4073296452205139,
+      ">=1e-2": 0.712823752203743
+     },
+     "elements_by_size": {
+      "<1e-4": 27109542,
+      "1e-4..1e-3": 70448304,
+      "1e-3..1e-2": 387258580,
+      ">=1e-2": 320489942
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  },
+  {
+   "from": "/home/ucloud/.cache/huggingface/hub/models--danish-foundation-models--DFM-Mimir-v1.5/snapshots/521b40b36a79918014544b970d4c2669ff1530eb",
+   "to": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-40",
+   "dtypes_from": [
+    "torch.bfloat16"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999905468052269,
+     "relative_change": 0.0027273435122773925,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999996361401272,
+      "1e-3..1e-2": 0.9999959884751262,
+      ">=1e-2": 0.999985528544011
+     },
+     "elements_by_size": {
+      "<1e-4": 2431480,
+      "1e-4..1e-3": 21986486,
+      "1e-3..1e-2": 202416793,
+      ">=1e-2": 263898809
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999651745853261,
+     "relative_change": 0.0007341221096956374,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999987023503732,
+      "1e-3..1e-2": 0.9999873397364003,
+      ">=1e-2": 0.9999497878267046
+     },
+     "elements_by_size": {
+      "<1e-4": 2048443,
+      "1e-4..1e-3": 18494977,
+      "1e-3..1e-2": 174245977,
+      ">=1e-2": 295944171
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.5089296102523804,
+     "relative_change": 0.0005870430124839227,
+     "share_changed_by_size": {
+      "<1e-4": 0.06835309132112966,
+      "1e-4..1e-3": 0.2275316237563363,
+      "1e-3..1e-2": 0.40962005799845674,
+      ">=1e-2": 0.7280513533245296
+     },
+     "elements_by_size": {
+      "<1e-4": 27109542,
+      "1e-4..1e-3": 70448304,
+      "1e-3..1e-2": 387258580,
+      ">=1e-2": 320489942
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  },
+  {
+   "from": "/home/ucloud/.cache/huggingface/hub/models--danish-foundation-models--DFM-Mimir-v1.5/snapshots/521b40b36a79918014544b970d4c2669ff1530eb",
+   "to": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-60",
+   "dtypes_from": [
+    "torch.bfloat16"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999918876550137,
+     "relative_change": 0.003211879881271394,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999997271050953,
+      "1e-3..1e-2": 0.9999966554158379,
+      ">=1e-2": 0.9999875027855848
+     },
+     "elements_by_size": {
+      "<1e-4": 2431480,
+      "1e-4..1e-3": 21986486,
+      "1e-3..1e-2": 202416793,
+      ">=1e-2": 263898809
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999700346563616,
+     "relative_change": 0.0008644958342186758,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999989726940455,
+      "1e-3..1e-2": 0.9999888031848219,
+      ">=1e-2": 0.9999569682350662
+     },
+     "elements_by_size": {
+      "<1e-4": 2048443,
+      "1e-4..1e-3": 18494977,
+      "1e-3..1e-2": 174245977,
+      ">=1e-2": 295944171
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.5099923871457577,
+     "relative_change": 0.0007100610642966944,
+     "share_changed_by_size": {
+      "<1e-4": 0.06852306837201455,
+      "1e-4..1e-3": 0.2281148173560005,
+      "1e-3..1e-2": 0.410647810566263,
+      ">=1e-2": 0.7293373905631023
+     },
+     "elements_by_size": {
+      "<1e-4": 27109542,
+      "1e-4..1e-3": 70448304,
+      "1e-3..1e-2": 387258580,
+      ">=1e-2": 320489942
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  },
+  {
+   "from": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-20",
+   "to": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-40",
+   "dtypes_from": [
+    "torch.float32"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.999981554145487,
+     "relative_change": 0.0013979767716576644,
+     "share_changed_by_size": {
+      "<1e-4": 0.9999995890689041,
+      "1e-4..1e-3": 0.9999994522122022,
+      "1e-3..1e-2": 0.9999926219433813,
+      ">=1e-2": 0.9999713770463168
+     },
+     "elements_by_size": {
+      "<1e-4": 2433498,
+      "1e-4..1e-3": 21906293,
+      "1e-3..1e-2": 202898958,
+      ">=1e-2": 263494819
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999319264012524,
+     "relative_change": 0.0003753435304651083,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999977205649222,
+      "1e-3..1e-2": 0.9999754138672367,
+      ">=1e-2": 0.9999016901067721
+     },
+     "elements_by_size": {
+      "<1e-4": 2050551,
+      "1e-4..1e-3": 18425618,
+      "1e-3..1e-2": 174529278,
+      ">=1e-2": 295728121
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.5062758860488733,
+     "relative_change": 0.0003208141661535492,
+     "share_changed_by_size": {
+      "<1e-4": 0.06837911480908923,
+      "1e-4..1e-3": 0.22740981781160402,
+      "1e-3..1e-2": 0.40957936256288596,
+      ">=1e-2": 0.7214714726849677
+     },
+     "elements_by_size": {
+      "<1e-4": 27110310,
+      "1e-4..1e-3": 70437856,
+      "1e-3..1e-2": 387288400,
+      ">=1e-2": 320469802
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  },
+  {
+   "from": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-40",
+   "to": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-60",
+   "dtypes_from": [
+    "torch.float32"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999791312421489,
+     "relative_change": 0.0012691147020056082,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999987218131847,
+      "1e-3..1e-2": 0.9999916117060506,
+      ">=1e-2": 0.9999676993115668
+     },
+     "elements_by_size": {
+      "<1e-4": 2432894,
+      "1e-4..1e-3": 21906031,
+      "1e-3..1e-2": 202901807,
+      ">=1e-2": 263492836
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999199524903909,
+     "relative_change": 0.00033706245113073195,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999971235389545,
+      "1e-3..1e-2": 0.9999711330550805,
+      ">=1e-2": 0.9998843651733418
+     },
+     "elements_by_size": {
+      "<1e-4": 2050468,
+      "1e-4..1e-3": 18425419,
+      "1e-3..1e-2": 174594160,
+      ">=1e-2": 295663521
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.49125828966498375,
+     "relative_change": 0.0002994736845242974,
+     "share_changed_by_size": {
+      "<1e-4": 0.068587318938351,
+      "1e-4..1e-3": 0.22789228846832255,
+      "1e-3..1e-2": 0.408828521874245,
+      ">=1e-2": 0.6845185371279118
+     },
+     "elements_by_size": {
+      "<1e-4": 27111484,
+      "1e-4..1e-3": 70433647,
+      "1e-3..1e-2": 387293847,
+      ">=1e-2": 320467390
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  }
+ ]
+}
