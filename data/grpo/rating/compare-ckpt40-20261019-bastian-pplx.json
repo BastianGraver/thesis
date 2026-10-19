@@ -1,0 +1,52 @@
+{
+  "answers": 80,
+  "rated_by_bastian": 80,
+  "sections_added_dropped": 1,
+  "c3_lost_to_added_no": 0,
+  "truncated": {
+    "base": 0,
+    "other": 1
+  },
+  "mean_tokens": {
+    "base": 314.675,
+    "other": 476.65
+  },
+  "measures": {
+    "bastian": {
+      "prompts": 40,
+      "diff_mean": 0.18372564935064936,
+      "diff_se": 0.041131766827167474,
+      "up": 21,
+      "down": 1,
+      "tied": 18,
+      "equal_length_gain": 0.1144919550726051,
+      "equal_length_se": 0.04722273622891397,
+      "per_log_length": 0.10648558542527325,
+      "longer_won": 17,
+      "decided_with_length_gap": 22
+    },
+    "pplx": {
+      "prompts": 39,
+      "diff_mean": 0.12047992307692307,
+      "diff_se": 0.03173766614858792,
+      "up": 30,
+      "down": 9,
+      "tied": 0,
+      "equal_length_gain": 0.04955780339811844,
+      "equal_length_se": 0.03450021823362118,
+      "per_log_length": 0.12411124239655182,
+      "longer_won": 21,
+      "decided_with_length_gap": 38
+    }
+  },
+  "agreement_with_bastian": {
+    "pplx": {
+      "prompts": 39,
+      "same": 19,
+      "opposite": 2,
+      "judge_tied": 0,
+      "bastian_tied": 18,
+      "both_tied": 0
+    }
+  }
+}

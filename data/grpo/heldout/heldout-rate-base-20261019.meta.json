@@ -1,0 +1,40 @@
+{
+  "tag": "rate-base-20261019",
+  "model": "danish-foundation-models/DFM-Mimir-v1.5",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "dtype": "float32",
+  "code_commit": "fd7e70c096b2c44dda72423d6f9406f2c1d2902f",
+  "split": "/work/code/experiments/grpo/sets/real-run-1-split.json",
+  "per_prompt": 1,
+  "seed": 20261019,
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 0,
+    "max_new_tokens": 1280
+  },
+  "eos": [
+    106
+  ],
+  "judge_url": "http://127.0.0.1:8100",
+  "judge_instrument": {
+    "questions_sha": "a9b4bf2251b515b6",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "4bf8a503b6690d35",
+    "m_sha": "4e91cfef",
+    "doc": "dfm",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "pplx",
+    "base_url": "http://127.0.0.1:8100",
+    "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+    "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "grpo-pplx-v1.1"
+  },
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "started": "2026-10-19T05:49:44.877918+00:00"
+}
