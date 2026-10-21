@@ -32,7 +32,9 @@ batch size 1).
 `/work/thesis_work` (attached drive folder) holds the deploy key, the models and the venvs;
 the repo is cloned fresh to `/work/code` each job (`venv-decider` setup: `../v3-judge/README.md`).
 
-Once per job:
+Once per job (or automatically: [`ucloud-init.sh`](ucloud-init.sh) runs these steps; copy it to
+`/work/thesis_work/ucloud-init.sh` once and name that file in the job's Initialization field;
+its log is `/work/init.log`):
 
 ```bash
 GIT_SSH_COMMAND="ssh -i /work/thesis_work/ssh/id_ed25519 -o StrictHostKeyChecking=accept-new" git clone git@github.com:BastianGraver/thesis.git /work/code
