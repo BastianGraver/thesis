@@ -49,6 +49,9 @@ import run_m  # noqa: E402  section slicing and JSON extraction, shared with M
 QDIR = HERE.parent / "meta-prompt" / "questions"
 QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
 CLASS_MAP = QDIR / "dfm-class-articles.json"
+# Section presets per class for the readout judge and the rater; this file's own ODIN
+# path (odin-2) keeps the section the record's class was written for.
+CLASS_MAPS = {"odin": QDIR / "odin-class-sections.json", "dfm": CLASS_MAP}
 FORMATS = ("v3", "v3.1")
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"

@@ -1,8 +1,8 @@
 """Hand-score answers with rubric v3, the same instrument the judge uses.
 
 Per record: the section's generated questions plus the general checks C1–C3,
-each answered yes / no / n/a, with the reading rules one key away. The section
-defaults to the one the corpus class belongs to; more can be added. C3 is set
+each answered yes / no / n/a, with the reading rules one key away. The sections
+default to the class's entry in the document's class map; more can be added. C3 is set
 to n/a automatically when a section question is "no", by its own rule.
 
     python hand_score.py --selftest
@@ -33,7 +33,8 @@ from lib.score import BACK, QUIT, WIDTH, append, getkey, key, load_scores, redra
 HERE = Path(__file__).resolve().parent
 QDIR = HERE.parent / "meta-prompt" / "questions"
 QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
-CLASS_MAP = QDIR / "dfm-class-articles.json"
+CLASS_MAPS = {"odin": QDIR / "odin-class-sections.json", "dfm": QDIR / "dfm-class-articles.json"}
+CLASS_MAP = CLASS_MAPS["dfm"]     # rating_set.py reads the charter map by this name
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
 RUBRIC_VERSION = "v3"
@@ -183,9 +184,7 @@ def cue(text: str, width: int = 58) -> str:
 
 
 def presets(r: dict, doc: str, cmap: dict) -> list[str]:
-    """The sections a record starts with: its ODIN class section, or its charter articles."""
-    if doc == "odin":
-        return [r["section"].split()[0]]           # "§7 Selvforståelse" -> "§7"
+    """The sections a record starts with: its class's entry in the document's class map."""
     return cmap[r["class"]]
 
 
@@ -312,7 +311,7 @@ def main() -> None:
 
     qpath = QUESTIONS[args.doc]
     qfile = json.loads(qpath.read_text(encoding="utf-8"))
-    cmap = json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"]
+    cmap = json.loads(CLASS_MAPS[args.doc].read_text(encoding="utf-8"))["classes"]
     checks = json.loads(CHECKS.read_text(encoding="utf-8"))["checks"]
     rules = RULES.read_text(encoding="utf-8")
     recs = {key(r): r for r in load_run(args.run) if r["state"] == "ok"}
@@ -348,9 +347,8 @@ def main() -> None:
     getkey()
 
     instrument = {"questions_sha": sha(qpath), "rules_sha": sha(RULES),
-                  "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"]}
-    if args.doc != "odin":
-        instrument["class_map_sha"] = sha(CLASS_MAP)
+                  "checks_sha": sha(CHECKS), "m_sha": qfile["m_sha"],
+                  "class_map_sha": sha(CLASS_MAPS[args.doc])}
     i = 0
     while i < len(chosen):
         r = chosen[i]

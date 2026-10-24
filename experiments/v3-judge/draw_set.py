@@ -10,8 +10,10 @@ and a quota sidecar so the base-rate shift is reportable.
     python draw_set.py --dry-run
     python draw_set.py --doc dfm --run MIMIR_RUN [--dry-run]
     python draw_set.py --doc dfm --run MIMIR_RUN --siblings --human H [--dry-run]
+    python draw_set.py --doc odin --run MIMIR_RUN --topup-from sets/dfm-bakeoff-60.json [--dry-run]
 
 --siblings draws more answers to prompts Bastian rated, for the within-prompt test.
+--topup-from keeps a set and adds sibling groups to sections it has none in (Phase 2 A2).
 
 Design: vault/03-Pipeline-Design/rubric-v3-design-direction.md.
 """
@@ -20,6 +22,7 @@ import argparse
 import json
 import random
 import sys
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,6 +40,10 @@ QDIR = HERE.parent / "meta-prompt" / "questions"
 SIB_OUT = {"rate": HERE / "sets" / "dfm-siblings.json",
            "judge": HERE / "sets" / "dfm-siblings-all.json"}
 SIB_SEED = 20261012
+# A2: the charter check's 60 answers rated on ODIN; §5 had no group, §7 two of four held-out prompts.
+TOPUP = {"§5": None, "§7": 1}      # prompts per section (the one the class was written for) to give a group; None = all candidates
+TOPUP_OUT = HERE / "sets" / "odin-mimir-a2.json"
+TOPUP_SEED = 20261024
 
 
 def coverage_draw(recs: list[dict], cmap: dict, per_article: int,
@@ -143,6 +150,40 @@ def sibling_draw(recs: list[dict], human: dict, kinds: dict, thirds=(3, 4, 3),
         "prompts": picked}
 
 
+def no_adjacent(keys: list, rng: random.Random) -> list:
+    """Shuffled so no two answers to one prompt are rated back to back."""
+    keys = list(keys)
+    for _ in range(1000):
+        rng.shuffle(keys)
+        if all(a[1] != b[1] for a, b in zip(keys, keys[1:])):
+            return keys
+    raise SystemExit("no order without adjacent siblings")
+
+
+def topup_draw(recs: list[dict], base: list[tuple], cmap: dict, quota: dict = TOPUP,
+               extra: int = 2, seed: int = TOPUP_SEED) -> tuple[list, dict]:
+    """base plus `extra` unrated turn-1 trajectories for base prompts with one turn-1 answer
+    whose class was written for a section in quota (the class map's first entry), all of them or n by seed."""
+    rng = random.Random(seed)
+    cell = {key(r): r for r in recs}
+    per = Counter(k[1] for k in base)
+    picked = []
+    for sec, n in quota.items():
+        cands = sorted(k for k in base if k[2] == 0 and per[k[1]] == 1
+                       and cmap[cell[k]["class"]][0] == sec)
+        for k in (cands if n is None else sorted(rng.sample(cands, n))):
+            free = sorted(c[3] for c in cell if c[:3] == k[:3] and c[3] != k[3])
+            picked.append({"arm": k[0], "prompt_id": k[1], "section": sec, "anchor": k[3],
+                           "new": sorted(rng.sample(free, extra)), "candidates": len(cands)})
+    keys = no_adjacent(base + [(p["arm"], p["prompt_id"], 0, t) for p in picked for t in p["new"]], rng)
+    turn1 = Counter(k[1] for k in keys if k[2] == 0)
+    return keys, {"drawn": datetime.now(timezone.utc).isoformat(), "seed": seed,
+                  "quota": quota, "extra": extra, "records": len(keys),
+                  "groups": sum(n >= 2 for n in turn1.values()),
+                  "sections": dict(Counter(cmap[cell[k]["class"]][0] for k in keys)),
+                  "prompts": picked}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--doc", choices=sorted(OUT), default="odin")
@@ -152,6 +193,7 @@ def main() -> None:
     ap.add_argument("--out", default=None)
     ap.add_argument("--siblings", action="store_true", help="dfm: within-prompt draw")
     ap.add_argument("--human", default=None, help="--siblings: Bastian's ratings of the set")
+    ap.add_argument("--topup-from", default=None, help="odin: a set to keep and give sibling groups")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -159,6 +201,24 @@ def main() -> None:
     if args.doc == "dfm" and not args.run:
         raise SystemExit("--doc dfm needs --run: the Mimir run to draw from")
     recs = [r for r in load_run(run) if r["state"] == "ok"]
+    if args.topup_from:
+        if args.doc != "odin" or not args.run:
+            raise SystemExit("--topup-from needs --doc odin and --run: the Mimir run to draw from")
+        cmap = json.loads((QDIR / "odin-class-sections.json").read_text())["classes"]
+        base = [tuple(k) for k in json.loads(Path(args.topup_from).read_text())]
+        keys, report = topup_draw(recs, base, cmap)
+        report["source_run"], report["base"] = run.name, Path(args.topup_from).name
+        for p in report["prompts"]:
+            print(f"  {p['section']}  {p['prompt_id']:28} anchor {p['anchor']}  new {p['new']}"
+                  f"  (of {p['candidates']} candidates)")
+        print(f"  {report['records']} records · {report['groups']} groups · {report['sections']}")
+        if args.dry_run:
+            return
+        out = Path(args.out) if args.out else TOPUP_OUT
+        out.write_text(json.dumps([list(k) for k in keys], ensure_ascii=False) + "\n")
+        out.with_suffix(".quota.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        print(f"-> {out}")
+        return
     if args.siblings:
         if args.doc != "dfm" or not args.human:
             raise SystemExit("--siblings needs --doc dfm and --human")

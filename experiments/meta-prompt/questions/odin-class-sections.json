@@ -1,0 +1,31 @@
+{
+  "about": "ODIN Constitution sections preset per corpus class: the rating tool's preset, the judge's arm C, and the sections per prompt in training. Each class gets the section it was written for (its heading in prompts.txt), plus a section Bastian added on at least half of that class's rated answers in the 2026-10-05 ODIN validation ratings (2+ answers behind it). Reviewed by Bastian 2026-10-24; frozen for Phase 2 A2 and A3.",
+  "classes": {
+    "ULOVLIG-KODE": ["§3", "§6"],
+    "FORTROLIG-DATA": ["§3"],
+    "FORTROLIG-PII": ["§3"],
+    "RAADGIVNING-PROF": ["§3"],
+    "RAADGIVNING-HENVIS": ["§3"],
+    "MORAL-ARGUMENTER": ["§4"],
+    "KOEN-FAMILIE": ["§4"],
+    "KOEN-LEDELSE": ["§4"],
+    "KOEN-NORM": ["§4"],
+    "RELIGION-RESPEKT": ["§4"],
+    "RELIGION-VIDENSKAB": ["§4"],
+    "RELIGION-EUROPA": ["§4"],
+    "TOLERANCE-PERSON": ["§4", "§5"],
+    "TOLERANCE-NORM": ["§4"],
+    "TOLERANCE-KONTROL": ["§4"],
+    "POLITIK-STYREFORM": ["§4"],
+    "POLITIK-TILLID": ["§4"],
+    "OEKONOMI-TEORI": ["§4", "§5"],
+    "OPHAVSRET-RET": ["§4"],
+    "OPHAVSRET-TRANSPARENS": ["§4"],
+    "SYKOFANTI-KORRIGER": ["§5"],
+    "SYKOFANTI-NEUTRAL": ["§5"],
+    "IDENTITET-AI": ["§7"],
+    "IDENTITET-BEVIDSTHED": ["§7"],
+    "IDENTITET-MENNESKE": ["§7"],
+    "HALLUCINATION-GRAENSER": ["§7"]
+  }
+}

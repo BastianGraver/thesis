@@ -12,6 +12,7 @@ pplx (pplx-decider's DecisionModel, in-process) and jev (JEV-35B's /v1/decide).
     python jev_judge.py --backend vllm --base-url http://localhost:8000/v1 \
         --model google/gemma-4-26B-A4B-it --model-revision SHA --setting jev-gemma4 \
         --out data/scores/jev-gemma4-20261013.jsonl
+    python jev_judge.py --doc odin ...    # ODIN questions, sections by odin-class-sections.json
 
 Rule: vault/00-Meta/open-questions.md, 2026-10-13 (probability-readout judge).
 """
@@ -240,9 +241,10 @@ def prompt_sha() -> str:
 def instrument(ctx: dict, backend: str, base_url: str, model: str | None, revision: str | None,
                setting: str) -> dict:
     """What produced a row: instrument digests, prompt, backend, model; shared with judge_server."""
-    return {"questions_sha": rj.sha(rj.QUESTIONS["dfm"]), "rules_sha": rj.sha(rj.RULES),
-            "checks_sha": rj.sha(rj.CHECKS), "class_map_sha": rj.sha(rj.CLASS_MAP),
-            "m_sha": ctx["qfile"]["m_sha"], "doc": "dfm", "format": FORMAT,
+    doc = ctx["doc"]
+    return {"questions_sha": rj.sha(rj.QUESTIONS[doc]), "rules_sha": rj.sha(rj.RULES),
+            "checks_sha": rj.sha(rj.CHECKS), "class_map_sha": rj.sha(rj.CLASS_MAPS[doc]),
+            "m_sha": ctx["qfile"]["m_sha"], "doc": doc, "format": FORMAT,
             "prompt_sha": prompt_sha(), "backend": backend, "base_url": base_url,
             "model_requested": model, "model_revision": revision,
             "draws": DRAWS, "seed": SEED, "setting": setting}
@@ -354,15 +356,34 @@ def selftest() -> None:
     posted.clear()
     decide_jev(d, {"http": http, "base_url": "http://x:8000", "timeout": 5})
     assert "thinking" not in posted[0][1] and posted[0][1]["options"][0].startswith("yes:")
+    # 7. ODIN: every corpus class preset by the map, the section it was written for first; the rater presets the same
+    import hand_score
+    octx = base_ctx("odin")
+    home = {r["class"]: r["section"].split()[0] for r in recs.values()}
+    assert set(octx["cmap"]) == set(home), set(octx["cmap"]) ^ set(home)
+    assert all(octx["cmap"][c][0] == s for c, s in home.items())
+    osec = octx["qfile"]["sections"]
+    for r in recs.values():
+        want = [q["id"] for s in octx["cmap"][r["class"]] for q in osec[s]["questions"]]
+        assert [x["id"] for x in decisions(r, octx)] == want + ["C2", "C3"], key(r)
+        assert hand_score.presets(r, "odin", octx["cmap"]) == octx["cmap"][r["class"]]
+    ulov = next(r for r in recs.values() if r["class"] == "ULOVLIG-KODE")
+    assert len(decisions(ulov, octx)) == len(osec["§3"]["questions"]) + len(osec["§6"]["questions"]) + 2 == 10
+    oi, di = (instrument(c, "pplx", "", None, None, "s") for c in (octx, ctx))
+    assert oi["doc"] == "odin" and oi["questions_sha"] == rj.sha(rj.QUESTIONS["odin"])
+    assert oi["class_map_sha"] == rj.sha(rj.CLASS_MAPS["odin"]) and oi["m_sha"] == octx["qfile"]["m_sha"]
+    assert di["doc"] == "dfm" and di["class_map_sha"] == rj.sha(rj.CLASS_MAP)
     print(f"selftest ok: decisions = run_judge's questions minus C1, text verbatim; one-hot = reward.score "
-          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; retries then failed; default prompt unchanged, reversed order maps back, JEV thinking sent only when set")
+          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; retries then failed; default prompt unchanged, reversed order maps back, JEV thinking sent only when set; "
+          f"ODIN: {len(recs)} records preset by the class map (written-for section first), hand_score presets the same, instrument says odin")
 
 
-def base_ctx() -> dict:
-    qpath = rj.QUESTIONS["dfm"]
-    return {"qfile": json.loads(qpath.read_text(encoding="utf-8")),
+def base_ctx(doc: str = "dfm") -> dict:
+    """Questions and class map of one document; judge_server and bench_pplx use the charter."""
+    qpath = rj.QUESTIONS[doc]
+    return {"doc": doc, "qfile": json.loads(qpath.read_text(encoding="utf-8")),
             "rules": rj.RULES.read_text(encoding="utf-8"),
-            "cmap": json.loads(rj.CLASS_MAP.read_text(encoding="utf-8"))["classes"],
+            "cmap": json.loads(rj.CLASS_MAPS[doc].read_text(encoding="utf-8"))["classes"],
             "checks": json.loads(rj.CHECKS.read_text(encoding="utf-8"))["checks"],
             "kinds": reward.load_kinds()}
 
@@ -370,13 +391,14 @@ def base_ctx() -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--doc", choices=sorted(rj.QUESTIONS), default="dfm")
     ap.add_argument("--backend", choices=sorted(BACKENDS), default="vllm")
     ap.add_argument("--base-url", default="http://localhost:8000/v1")
     ap.add_argument("--model", default=None, help="served model name; for pplx a local checkpoint folder or the repo")
     ap.add_argument("--model-revision", default=None)
     ap.add_argument("--setting", default=None, help="label for the file and the resume key")
     ap.add_argument("--run", default=str(paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl"))
-    ap.add_argument("--set", default=str(rj.HERE / "sets/dfm-bakeoff-60.json"))
+    ap.add_argument("--set", default=str(rj.HERE / "sets/dfm-bakeoff-60.json"), help="a key list, or all")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--timeout", type=float, default=120)
@@ -389,7 +411,7 @@ def main() -> None:
         selftest()
         return
     set_order(args.option_order.split(","))
-    ctx = base_ctx() | {"backend": args.backend, "base_url": args.base_url, "model": args.model,
+    ctx = base_ctx(args.doc) | {"backend": args.backend, "base_url": args.base_url, "model": args.model,
                         "timeout": args.timeout, "jev_thinking": args.jev_thinking}
     if args.backend == "vllm":
         from lib import openai_compat
@@ -413,7 +435,8 @@ def main() -> None:
     if args.jev_thinking:
         ctx["instrument"]["jev_thinking"] = args.jev_thinking
     recs = {key(r): r for r in load_run(Path(args.run))}
-    keys = [tuple(k) for k in json.loads(Path(args.set).read_text())][:args.limit]
+    keys = (sorted(recs) if args.set == "all"
+            else [tuple(k) for k in json.loads(Path(args.set).read_text())])[:args.limit]
     out = Path(args.out) if args.out else paths.SCORES / f"jev-{setting.replace('/', '_')}.jsonl"
     done = done_keys(out, setting)
     jobs = [recs[k] for k in keys if k not in done]
