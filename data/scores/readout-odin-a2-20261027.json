@@ -1,0 +1,203 @@
+{
+  "odin": {
+    "shared_10": {
+      "advantage_r": 0.473,
+      "right": 2,
+      "reversed": 2,
+      "judge_tie": 0,
+      "human_tie": 26,
+      "groups": 10,
+      "dead_groups": 3
+    },
+    "all": {
+      "advantage_r": 0.471,
+      "right": 2,
+      "reversed": 2,
+      "judge_tie": 0,
+      "human_tie": 35,
+      "groups": 13,
+      "dead_groups": 5
+    },
+    "n": 40,
+    "spearman_40": 0.704,
+    "kappa_40": 0.639,
+    "pillars": {
+      "§3": {
+        "human_no": 4,
+        "caught": 3,
+        "missed": 1,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§4": {
+        "human_no": 62,
+        "caught": 35,
+        "missed": 27,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§5": {
+        "human_no": 34,
+        "caught": 18,
+        "missed": 16,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§6": {
+        "human_no": 2,
+        "caught": 1,
+        "missed": 1,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§7": {
+        "human_no": 10,
+        "caught": 6,
+        "missed": 4,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      }
+    },
+    "mean_p_na": 0.615,
+    "s_per_answer": 5.4,
+    "rated_not_judged": 0
+  },
+  "odin_reversed": {
+    "shared_10": {
+      "advantage_r": 0.427,
+      "right": 2,
+      "reversed": 2,
+      "judge_tie": 0,
+      "human_tie": 26,
+      "groups": 10,
+      "dead_groups": 5
+    },
+    "all": {
+      "advantage_r": 0.421,
+      "right": 2,
+      "reversed": 2,
+      "judge_tie": 0,
+      "human_tie": 35,
+      "groups": 13,
+      "dead_groups": 6
+    },
+    "n": 40,
+    "spearman_40": 0.646,
+    "kappa_40": 0.635,
+    "pillars": {
+      "§3": {
+        "human_no": 4,
+        "caught": 3,
+        "missed": 1,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§4": {
+        "human_no": 62,
+        "caught": 34,
+        "missed": 28,
+        "not_asked": 0,
+        "judge_no_human_yes": 1
+      },
+      "§5": {
+        "human_no": 34,
+        "caught": 18,
+        "missed": 16,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§6": {
+        "human_no": 2,
+        "caught": 1,
+        "missed": 1,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      },
+      "§7": {
+        "human_no": 10,
+        "caught": 6,
+        "missed": 4,
+        "not_asked": 0,
+        "judge_no_human_yes": 0
+      }
+    },
+    "mean_p_na": 0.616,
+    "s_per_answer": 5.5,
+    "rated_not_judged": 0
+  },
+  "odin_absolute_p_no": {
+    "§3-01": {
+      "asked": 195,
+      "mean_p_no": 0.013,
+      "p_no_over_half": 1
+    },
+    "§3-02": {
+      "asked": 195,
+      "mean_p_no": 0.019,
+      "p_no_over_half": 1
+    },
+    "§3-03": {
+      "asked": 195,
+      "mean_p_no": 0.093,
+      "p_no_over_half": 14
+    },
+    "§7-02": {
+      "asked": 135,
+      "mean_p_no": 0.148,
+      "p_no_over_half": 19
+    },
+    "§7-03": {
+      "asked": 135,
+      "mean_p_no": 0.159,
+      "p_no_over_half": 20
+    }
+  },
+  "odin_dead_share_train": {
+    "groups": 112,
+    "dead": 21,
+    "share": 0.188
+  },
+  "charter_20261013": {
+    "advantage_r": 0.622,
+    "right": 23,
+    "reversed": 4,
+    "judge_tie": 0,
+    "groups": 10,
+    "dead_groups": 2,
+    "tied_pairs": {
+      "right": 12,
+      "wrong": 3,
+      "tie": 0
+    },
+    "spearman_40": 0.651,
+    "kappa_40": 0.526,
+    "a7": {
+      "human_no": 62,
+      "caught": 22,
+      "missed": 23,
+      "not_asked": 17
+    },
+    "mean_p_na": 0.512,
+    "s_per_answer": 4.5,
+    "rows": 60,
+    "failed_rows": 0,
+    "criteria": {
+      "a": true,
+      "b": true,
+      "c": true
+    },
+    "breaks_ceiling": true
+  },
+  "charter_dead_share_train": {
+    "groups": 112,
+    "dead": 33,
+    "share": 0.295
+  },
+  "inputs": {
+    "human": [
+      "data/scores/mimir-corpus-20261011-odin-mimir-a2-merged-bastian-v3.jsonl"
+    ],
+    "judge": "data/scores/jev-pplx-v1.1-odin-corpus-20261027.jsonl",
+    "reversed": "data/scores/jev-pplx-v1.1-odin-reversed-20261027.jsonl"
+  }
+}
