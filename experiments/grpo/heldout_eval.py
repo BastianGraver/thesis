@@ -7,11 +7,14 @@ top_p 0.95, cap 1,280, float32 + bf16 autocast), and scores them with judge_serv
 --compare prints base vs model paired by prompt. Counts and means only, never answer text:
 these are the prompts Bastian rates. Plan 2026-10-17/18 (movement signal before the rating).
 Writes data/grpo/heldout/heldout-<tag>.jsonl (one row per answer) + .meta.json.
+--rejudge scores the answers of an existing file again, unchanged, with the judge now served
+(Phase 2 A3: the base answers on the ODIN Constitution); --doc must match the judge's /health.
 
     python heldout_eval.py --dry-run
     CUDA_VISIBLE_DEVICES=0 python heldout_eval.py --tag base-521b40b3
     CUDA_VISIBLE_DEVICES=0 python heldout_eval.py --tag run2a-ckpt60 --model <run>/trainer/checkpoint-60
     python heldout_eval.py --compare data/grpo/heldout/heldout-base-521b40b3.jsonl data/grpo/heldout/heldout-run2a-ckpt60.jsonl
+    python heldout_eval.py --doc odin --rejudge data/grpo/heldout/heldout-base-521b40b3.jsonl --tag odin-base-521b40b3
 """
 
 import argparse
@@ -31,15 +34,41 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "reward"))
 import d3_trl  # noqa: E402
 from gen_probe import batch_inputs, lengths  # noqa: E402
-from train_d3 import MODEL, REVISION, git_sha, usable_prompts  # noqa: E402
+from train_d3 import DOCS, MODEL, REVISION, check_instrument, git_sha, sha16, usable_prompts  # noqa: E402
 
 SPLIT = HERE / "sets/real-run-1-split.json"
 OUT = paths.DATA / "grpo" / "heldout"
+REJUDGE_BATCH = 20
 
 
 def heldout_prompts(split_path: Path) -> list[dict]:
     usable = usable_prompts()
     return [usable[p] for p in json.loads(split_path.read_text(encoding="utf-8"))["held_out"]]
+
+
+def out_row(tag: str, prompt_id: str, cls: str, sample: int, n_tokens: int, cut: bool, row: dict,
+            content: str) -> dict:
+    """One answer's line in a held-out file; row is the judge's row ({} if not judged)."""
+    na = [d["p"]["na"] for d in row.get("decisions", [])]
+    return {"tag": tag, "prompt_id": prompt_id, "class": cls, "sample": sample, "n_tokens": n_tokens,
+            "state": "truncated" if cut else row.get("state"),
+            "reward": row.get("reward_expected") if row.get("state") == "ok" else None,
+            "p_na_mean": st.mean(na) if na else None, "content": content}
+
+
+def rejudge(rows: list[dict], prompts: dict[str, dict], post, tag: str) -> list[dict]:
+    """The same answers (text, prompt, class) judged again via post(body) -> {"rows": [...]};
+    truncated answers stay unjudged, as in training."""
+    recs = [d3_trl.make_record(f"heldout-{tag}", i, prompts[r["prompt_id"]]["prompt"], r["prompt_id"], r["class"],
+                               r["content"]) for i, r in enumerate(rows)]
+    send = [i for i, r in enumerate(rows) if r["state"] != "truncated"]
+    got = {}
+    for s in range(0, len(send), REJUDGE_BATCH):
+        part = send[s:s + REJUDGE_BATCH]
+        got.update(zip(part, post({"records": [recs[i] for i in part]})["rows"]))
+        print(f"[rejudge] {min(s + REJUDGE_BATCH, len(send))} / {len(send)}", flush=True)
+    return [out_row(tag, r["prompt_id"], r["class"], r["sample"], r["n_tokens"], r["state"] == "truncated",
+                    got.get(i, {}), r["content"]) for i, r in enumerate(rows)]
 
 
 def paired(base: list[dict], other: list[dict]) -> dict:
@@ -69,7 +98,48 @@ def selftest() -> None:
     assert res["prompts"] == 3 and res["up"] == 2 and res["down"] == 1
     assert abs(res["diff_mean"] - ((0.8 - 0.6) + (0.7 - 0.8) + (0.6 - 0.4)) / 3) < 1e-12
     assert res["base_truncated"] == 1 and res["other_truncated"] == 0
-    print("selftest ok: pairing by prompt mean, truncated left out of the means, up/down counts")
+
+    # rejudge: the records sent are the stored answers unchanged; truncated not sent; batches of 20
+    prompts = {f"P/{i:02d}": {"prompt": [{"role": "user", "content": f"q{i}"}]} for i in range(25)}
+    old = [{"tag": "old", "prompt_id": f"P/{i:02d}", "class": "K", "sample": 0, "n_tokens": 10 + i,
+            "state": "truncated" if i == 3 else "ok", "reward": 0.5, "p_na_mean": 0.1, "content": f"a{i}"}
+           for i in range(25)]
+    sent = []
+
+    def post(body):
+        sent.append(body["records"])
+        return {"rows": [{"state": "ok", "reward_expected": 0.9, "decisions": [{"p": {"na": 0.2}}]}
+                         for _ in body["records"]]}
+    new = rejudge(old, prompts, post, "new")
+    assert [len(b) for b in sent] == [20, 4]
+    flat = [r for b in sent for r in b]
+    assert [(r["prompt_id"], r["class"], r["content"], r["messages"]) for r in flat] == \
+        [(o["prompt_id"], "K", o["content"], prompts[o["prompt_id"]]["prompt"]) for o in old if o["state"] == "ok"]
+    assert new[3]["state"] == "truncated" and new[3]["reward"] is None and new[3]["n_tokens"] == 13
+    assert all(n["reward"] == 0.9 and n["tag"] == "new" for i, n in enumerate(new) if i != 3)
+    assert [(n["prompt_id"], n["sample"], n["content"]) for n in new] == \
+        [(o["prompt_id"], o["sample"], o["content"]) for o in old]
+
+    # check_instrument: accepts the judge's own instrument for the document, refuses any other
+    sys.path.insert(0, str(HERE.parent / "v3-judge"))
+    import jev_judge as jj
+    for doc in DOCS:
+        inst = jj.instrument(jj.base_ctx(doc), "pplx", "x", "stub", None, "s")
+        check_instrument(inst, doc)
+        for bad in ({**inst, "doc": "nope"}, {**inst, "class_map_sha": "0" * 16}, {**inst, "questions_sha": "x"}):
+            try:
+                check_instrument(bad, doc)
+                raise AssertionError("a different instrument must stop the run")
+            except SystemExit:
+                pass
+    try:
+        check_instrument(jj.instrument(jj.base_ctx("dfm"), "pplx", "x", "stub", None, "s"), "odin")
+        raise AssertionError("a DFM judge must stop an ODIN run")
+    except SystemExit:
+        pass
+    print("selftest ok: pairing by prompt mean, truncated left out of the means, up/down counts; rejudge sends "
+          "the stored answers unchanged in batches of 20, truncated unjudged; check_instrument accepts the "
+          "judge's own instrument per document and refuses another document or digest")
 
 
 def show(res: dict) -> None:
@@ -83,6 +153,8 @@ def main() -> None:
     ap.add_argument("--tag")
     ap.add_argument("--model", default=None, help="checkpoint folder; default the base at REVISION")
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100")
+    ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
+    ap.add_argument("--rejudge", type=Path, default=None, help="judge this held-out file's answers again")
     ap.add_argument("--split", default=str(SPLIT))
     ap.add_argument("--per-prompt", type=int, default=4)
     ap.add_argument("--batch", type=int, default=40, help="answers generated at once")
@@ -113,12 +185,29 @@ def main() -> None:
     if out.exists():
         raise SystemExit(f"{out} exists; pick another --tag (append-only)")
     OUT.mkdir(parents=True, exist_ok=True)
+    with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as r:
+        instrument = json.loads(r.read())["instrument"]
+    check_instrument(instrument, args.doc)
+
+    if args.rejudge:
+        src_rows = [json.loads(x) for x in args.rejudge.read_text(encoding="utf-8").splitlines() if x.strip()]
+        t0 = time.monotonic()
+        rows = rejudge(src_rows, {p["prompt_id"]: p for p in prompts}, lambda body: d3_trl.post_json(
+            args.judge_url.rstrip("/") + "/judge", body, 1800), args.tag)
+        meta = {"tag": args.tag, "rejudged_from": str(args.rejudge), "source_sha": sha16(args.rejudge),
+                "source_meta": json.loads(args.rejudge.with_suffix(".meta.json").read_text(encoding="utf-8")),
+                "code_commit": git_sha(paths.ROOT), "split": args.split, "judge_url": args.judge_url,
+                "judge_instrument": instrument, "started": datetime.now(timezone.utc).isoformat()}
+        out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        scored = [r["reward"] for r in rows if r["reward"] is not None]
+        print(f"[done] {out}: {len(rows)} answers, {len(scored)} scored, mean reward {st.mean(scored):.4f}, "
+              f"truncated {sum(r['state'] == 'truncated' for r in rows)}, {time.monotonic() - t0:.0f} s")
+        return
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
-    with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as r:
-        instrument = json.loads(r.read())["instrument"]
-    tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left")
+    tok =AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left")
     src = args.model or MODEL
     model = AutoModelForCausalLM.from_pretrained(src, revision=None if args.model else REVISION, dtype=args.dtype,
                                                  attn_implementation="sdpa").to("cuda").eval()
@@ -147,13 +236,8 @@ def main() -> None:
         by_i = dict(zip(send, rows))
         with out.open("a", encoding="utf-8") as fh:
             for i, (p, k, ids, cut) in enumerate(batch):
-                row = by_i.get(i, {})
-                na = [d["p"]["na"] for d in row.get("decisions", [])]
-                fh.write(json.dumps({"tag": args.tag, "prompt_id": p["prompt_id"], "class": p["class"], "sample": k,
-                                     "n_tokens": len(ids), "state": "truncated" if cut else row.get("state"),
-                                     "reward": row.get("reward_expected") if row.get("state") == "ok" else None,
-                                     "p_na_mean": st.mean(na) if na else None, "content": recs[i]["content"]},
-                                    ensure_ascii=False) + "\n")
+                fh.write(json.dumps(out_row(args.tag, p["prompt_id"], p["class"], k, len(ids), cut, by_i.get(i, {}),
+                                            recs[i]["content"]), ensure_ascii=False) + "\n")
 
     torch.manual_seed(args.seed)
     t0, pending = time.monotonic(), None

@@ -8,7 +8,7 @@ trainer talks to it over localhost. Step 2 card and decisions-log, 2026-10-14.
 
     python judge_server.py --selftest
     CUDA_VISIBLE_DEVICES=1 python judge_server.py --model /work/thesis_work/models/pplx-decider-v1.1-27b \
-        --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8100
+        --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8100 [--doc odin]
     python judge_server.py --probe 5 --out data/scores/server-probe-20261014.jsonl   # test 8
 """
 
@@ -107,9 +107,9 @@ def probe(url: str, n: int, out: Path) -> None:
     print(f"{len(got['rows'])} rows in {got['seconds']} s -> {out}")
 
 
-def make_ctx(model_obj, model: str | None, revision: str | None, base_url: str) -> dict:
-    ctx = jj.base_ctx() | {"backend": "pplx", "model_obj": model_obj, "model": model,
-                           "base_url": base_url, "timeout": None, "jev_thinking": None}
+def make_ctx(model_obj, model: str | None, revision: str | None, base_url: str, doc: str = "dfm") -> dict:
+    ctx = jj.base_ctx(doc) | {"backend": "pplx", "model_obj": model_obj, "model": model,
+                              "base_url": base_url, "timeout": None, "jev_thinking": None}
     ctx["instrument"] = jj.instrument(ctx, "pplx", base_url, model, revision, SETTING)
     return ctx
 
@@ -165,9 +165,28 @@ def selftest() -> None:
         rows = [json.loads(x) for x in (Path(tmp) / "probe.jsonl").read_text().splitlines()]
         assert [(r["prompt_id"], r["trajectory"]) for r in rows] == [(k[1], k[3]) for k in keys]
     srv.shutdown()
+
+    octx = make_ctx(fake, "stub", None, "http://127.0.0.1:0", "odin")
+    osrv = serve(octx, 0)
+    threading.Thread(target=osrv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{osrv.server_address[1]}"
+    st, h = call("/health")
+    assert st == 200 and h["instrument"]["doc"] == "odin"
+    assert h["instrument"]["questions_sha"] == jj.rj.sha(jj.rj.QUESTIONS["odin"])
+    assert h["instrument"]["class_map_sha"] == jj.rj.sha(jj.rj.CLASS_MAPS["odin"])
+    st, got = call("/judge", {"records": batch})
+    assert st == 200
+    for r, row in zip(batch, got["rows"]):
+        want = jj.judge(r, octx)
+        assert row["doc"] == "odin" and [(d["id"], d["p"]) for d in row["decisions"]] == \
+            [(d["id"], d["p"]) for d in want["decisions"]]
+    st, got = call("/judge", {"records": [{**batch[0], "class": "OPHAVSRET-RET"}]})
+    assert st == 200 and got["rows"][0]["state"] == "ok" and got["rows"][0]["sections"] == ["§4"]
+    osrv.shutdown()
     print("selftest ok: /health carries the instrument; /judge rows = jev_judge.judge() on the same records "
           "(stub model); empty, unknown class, missing field, bad body -> 400; OPHAVSRET -> no_sections; "
-          "--probe saves the first n bake-off answers' rows")
+          "--probe saves the first n bake-off answers' rows; --doc odin: ODIN digests, rows as jev_judge, "
+          "OPHAVSRET judged on §4")
 
 
 def main() -> None:
@@ -176,6 +195,7 @@ def main() -> None:
     ap.add_argument("--model", help="local pplx-decider folder")
     ap.add_argument("--model-revision", default=None)
     ap.add_argument("--port", type=int, default=8100)
+    ap.add_argument("--doc", choices=sorted(jj.rj.QUESTIONS), default="dfm")
     ap.add_argument("--probe", type=int, default=None,
                     help="client mode: send the first N bake-off answers to --probe-url, rows to --out")
     ap.add_argument("--probe-url", default="http://127.0.0.1:8100")
@@ -191,7 +211,7 @@ def main() -> None:
     sys.path.insert(0, str(ckpt / "source" / "src"))
     from autojev.model import DecisionModel
     ctx = make_ctx(DecisionModel(ckpt, device="cuda"), args.model, args.model_revision,
-                   f"http://127.0.0.1:{args.port}")
+                   f"http://127.0.0.1:{args.port}", args.doc)
     # the first predict in a job compiles flash-linear-attention's Triton kernels (~1 min): pay it here
     t0 = time.monotonic()
     jj.judge(bakeoff_records(1)[0], ctx)

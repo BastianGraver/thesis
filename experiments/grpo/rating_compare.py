@@ -24,7 +24,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "reward"))
 import reward  # noqa: E402
 
-CLASS_MAP = HERE.parent / "meta-prompt" / "questions" / "dfm-class-articles.json"
+CLASS_MAPS = {"dfm": HERE.parent / "meta-prompt" / "questions" / "dfm-class-articles.json",
+              "odin": HERE.parent / "meta-prompt" / "questions" / "odin-class-sections.json"}
+CLASS_MAP = CLASS_MAPS["dfm"]     # routing_check.py reads the charter map by this name
 TIE = 1e-9
 
 
@@ -146,8 +148,12 @@ def selftest() -> None:
     s = summary(lin)
     assert abs(s["equal_length_gain"] - 0.1) < 1e-12 and abs(s["per_log_length"] - 0.05) < 1e-12
     assert s["equal_length_se"] < 1e-9
+    ocmap = json.loads(CLASS_MAPS["odin"].read_text(encoding="utf-8"))["classes"]
+    row = {"prompt_id": "HALLUCINATION-GRAENSER/06", "verdicts": {"§7-01": "yes", "§3-01": "no", "§4-01": "no"}}
+    assert preset_only(row, ocmap)["verdicts"] == {"§7-01": "yes", "§3-01": "no"}
     print("selftest ok: paired diffs and tie counts, last-row-wins scoring, judge sign agreement, "
-          "equal-length intercept recovers a known line, longer-won count, added sections dropped")
+          "equal-length intercept recovers a known line, longer-won count, added sections dropped; "
+          "ODIN map keeps only the class's preset sections")
 
 
 def show(res: dict) -> None:
@@ -173,6 +179,7 @@ def main() -> None:
     ap.add_argument("--human", type=Path)
     ap.add_argument("--odin", type=Path, default=None)
     ap.add_argument("--arm", default="rate")
+    ap.add_argument("--doc", choices=sorted(CLASS_MAPS), default="dfm", help="whose class map sets the presets")
     ap.add_argument("--out", type=Path, default=None, help="also write the result as JSON")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
@@ -182,7 +189,7 @@ def main() -> None:
         raise SystemExit("--key and --human are required")
     load = lambda f: [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
     key = json.loads(args.key.read_text(encoding="utf-8"))["answers"]
-    cmap = json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"]
+    cmap = json.loads(CLASS_MAPS[args.doc].read_text(encoding="utf-8"))["classes"]
     res = compare(key, load(args.human), load(args.odin) if args.odin else None, reward.load_kinds(), args.arm, cmap)
     show(res)
     if args.out:

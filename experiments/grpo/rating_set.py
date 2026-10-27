@@ -59,6 +59,14 @@ def build(base: list[dict], other: list[dict], prompts: dict[str, dict], tag: st
     return recs, order, key
 
 
+def same_doc(base_meta: dict, other_meta: dict) -> str:
+    """The document both files were judged on; the key's pplx scores must share one instrument."""
+    docs = [(m.get("judge_instrument") or {}).get("doc") for m in (base_meta, other_meta)]
+    if docs[0] != docs[1]:
+        raise SystemExit(f"base judged on {docs[0]}, other on {docs[1]}: rejudge one of them first")
+    return docs[0]
+
+
 def write(out_dir: Path, tag: str, recs, order, key, meta: dict) -> dict[str, Path]:
     files = {"run": out_dir / f"rating-{tag}.jsonl", "set": out_dir / f"rating-{tag}-set.json",
              "key": out_dir / f"rating-{tag}-KEY-do-not-open.json"}
@@ -115,8 +123,21 @@ def selftest() -> None:
             raise AssertionError("overwrite must fail")
         except SystemExit:
             pass
+        ocmap = json.loads(hand_score.CLASS_MAPS["odin"].read_text(encoding="utf-8"))["classes"]
+        osections = json.loads(hand_score.QUESTIONS["odin"].read_text(encoding="utf-8"))["sections"]
+        assert all(hand_score.presets(loaded[tuple(k)], "odin", ocmap) == ocmap[loaded[tuple(k)]["class"]]
+                   and set(ocmap[loaded[tuple(k)]["class"]]) <= set(osections)
+                   for k in json.loads(files["set"].read_text()))
+    odin, dfm = {"judge_instrument": {"doc": "odin"}}, {"judge_instrument": {"doc": "dfm"}}
+    assert same_doc(odin, odin) == "odin"
+    try:
+        same_doc(dfm, odin)
+        raise AssertionError("a charter-scored base next to an ODIN-scored checkpoint must fail")
+    except SystemExit:
+        pass
     print(f"selftest ok: {len(recs)} answers, no labels in the rating file, one per model per prompt, "
-          "key matches, shuffle seeded, hand_score reads every record, no overwrite")
+          "key matches, shuffle seeded, hand_score reads every record (DFM and ODIN presets), no overwrite, "
+          "both files judged on the same document")
 
 
 def main() -> None:
@@ -138,6 +159,7 @@ def main() -> None:
     meta = {"tag": args.tag, "seed": args.seed, "base_file": str(args.base), "other_file": str(args.other),
             "base_meta": json.loads(args.base.with_suffix(".meta.json").read_text(encoding="utf-8")),
             "other_meta": json.loads(args.other.with_suffix(".meta.json").read_text(encoding="utf-8"))}
+    meta["doc"] = same_doc(meta["base_meta"], meta["other_meta"])
     files = write(OUT, args.tag, recs, order, key, meta)
     print(f"{len(recs)} answers to {len(recs) // 2} prompts, {sum(k['truncated'] for k in key)} truncated")
     for name, f in files.items():

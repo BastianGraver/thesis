@@ -15,6 +15,8 @@ weight >= 1e-2 to rounding, weight_delta.py, 2026-10-16). --gen-chunk generates 
 answers in chunks: Mimir's 128 layer passes per token make the KV cache of 40 answers ~56 GB.
 Plan 2026-10-17: timing/* per step, --stream-judge (A), --offload-adam (C), --probe-offload,
 --lora (Lukas's LoraConfig), --lr-scheduler, --num-iterations, --h-lr-scale / --l-lr-scale.
+--doc odin trains on the ODIN Constitution (Phase 2 A3); the run stops unless the judge's
+/health reports that document with the same question and class-map digests.
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -49,6 +51,22 @@ CORPUS = paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl"
 CLASS_MAP = paths.ROOT / "experiments/meta-prompt/questions/dfm-class-articles.json"
 SIBLINGS = paths.ROOT / "experiments/v3-judge/sets/dfm-siblings-all.json"
 BAKEOFF = paths.ROOT / "experiments/v3-judge/sets/dfm-bakeoff-60.json"   # Bastian's rated 40: held out
+QDIR = paths.ROOT / "experiments/meta-prompt/questions"
+DOCS = {"dfm": ("dfm-charter.json", "dfm-class-articles.json"),
+        "odin": ("odin-constitution.json", "odin-class-sections.json")}   # (questions, class map)
+
+
+def sha16(path: Path) -> str:
+    """run_judge.sha: the digest the judge's instrument reports."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+def check_instrument(instrument: dict, doc: str) -> None:
+    """Stop unless the judge serves this document with the same question and class-map files."""
+    want = {"doc": doc, "questions_sha": sha16(QDIR / DOCS[doc][0]), "class_map_sha": sha16(QDIR / DOCS[doc][1])}
+    got = {k: instrument.get(k) for k in want}
+    if got != want:
+        raise SystemExit(f"judge serves {got}, this run expects {want}")
 
 
 def usable_prompts() -> dict[str, dict]:
@@ -234,6 +252,7 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--dry-run", action="store_true", help="prompts and batch arithmetic only, no torch")
     ap.add_argument("--hrm-dir", default="/work/hrm-text-rlvr", help="clone of lgalke/hrm-text-rlvr")
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100", help='"stub" runs without the judge')
+    ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
     ap.add_argument("--run-id", default=None, help="default grpo-smoke-YYYYMMDD")
     ap.add_argument("--set", default=str(SIBLINGS), help="prompts used first (a key-list set file)")
     ap.add_argument("--split", default=None, help="train on the 'train' list of this split file")
@@ -315,7 +334,8 @@ def main() -> None:
     if args.judge_url != "stub":
         with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as resp:
             instrument = json.loads(resp.read())["instrument"]
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left", truncation_side="left")
+        check_instrument(instrument, args.doc)
+    tokenizer =AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left", truncation_side="left")
     dataset = filter_by_prompt_length(Dataset.from_list(prompts), tokenizer, args.max_prompt_tokens)
     # The repo has no generation_config.json; config.json carries eos_token_id (106 = <turn|>).
     model_config = AutoConfig.from_pretrained(MODEL, revision=REVISION)

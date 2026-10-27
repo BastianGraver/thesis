@@ -4,7 +4,7 @@ Three readouts behind vault decisions-log 2026-10-19 ("Routing check" and "Where
   --run       run 2a's groups by pplx p(n/a) on preset questions: dead share, reward, learning
   --validation Bastian's verdicts vs pplx's probabilities on the 60 answers both scored 10-13
   --rating    the blind rating: "no" share per DFM charter article, base vs checkpoint (uses the key:
-              run only after the rating is finished)
+              run only after the rating is finished); --doc odin: per ODIN Constitution section
 
     python routing_check.py --run data/grpo/grpo-run2a-lr1e5-20261017
     python routing_check.py --validation
@@ -23,10 +23,11 @@ from lib import paths
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from rating_compare import CLASS_MAP, preset_only  # noqa: E402
+from rating_compare import CLASS_MAP, CLASS_MAPS, preset_only  # noqa: E402
 
 CHECKS = {"C1", "C2", "C3"}
 CHARTER = HERE.parent / "meta-prompt" / "questions" / "dfm-charter.json"
+QUESTIONS = {"dfm": CHARTER, "odin": HERE.parent / "meta-prompt" / "questions" / "odin-constitution.json"}
 VALIDATION = [paths.SCORES / "mimir-corpus-20261011-dfm-validation-bastian-v3-dfm.jsonl",
               paths.SCORES / "mimir-corpus-20261011-dfm-siblings-bastian-v3-dfm.jsonl"]
 PPLX = paths.SCORES / "jev-pplx-v1.1-20261013.jsonl"
@@ -101,9 +102,9 @@ def validation() -> None:
               f"no {st.mean(p['no'] for p in ps):.2f} na {st.mean(p['na'] for p in ps):.2f} | pplx top {dict(top)}")
 
 
-def rating(key_path: Path, human_path: Path) -> None:
-    cmap = json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"]
-    titles = {s: x["title"] for s, x in json.loads(CHARTER.read_text(encoding="utf-8"))["sections"].items()}
+def rating(key_path: Path, human_path: Path, doc: str = "dfm") -> None:
+    cmap = json.loads(CLASS_MAPS[doc].read_text(encoding="utf-8"))["classes"]
+    titles = {s: x["title"] for s, x in json.loads(QUESTIONS[doc].read_text(encoding="utf-8"))["sections"].items()}
     model = {(k["prompt_id"], k["trajectory"]): k["model"]
              for k in json.loads(key_path.read_text(encoding="utf-8"))["answers"]}
     rows = {(r["prompt_id"], r["trajectory"]): preset_only(r, cmap) for r in load(human_path)}
@@ -114,7 +115,7 @@ def rating(key_path: Path, human_path: Path) -> None:
         art["C2"][model[k]][r["checks"].get("C2")] += 1
     share = lambda c: c["no"] / (c["yes"] + c["no"]) if c["yes"] + c["no"] else float("nan")
     print("article | yes/no/n/a base -> checkpoint | 'no' share among applicable, base -> checkpoint")
-    for a in sorted(art, key=lambda s: (s[0] != "A", int(s[1:]) if s[1:].isdigit() else 0)):
+    for a in sorted(art, key=lambda s: (s == "C2", int(s[1:]) if s[1:].isdigit() else 0)):   # A4 / §4 by number
         b, o = art[a]["base"], art[a]["other"]
         print(f"  {a:4s} {titles.get(a, 'general check')[:38]:38s} {b['yes']}/{b['no']}/{b['na']} -> "
               f"{o['yes']}/{o['no']}/{o['na']} | {share(b):.2f} -> {share(o):.2f}")
@@ -125,13 +126,14 @@ def main() -> None:
     ap.add_argument("--run", type=Path)
     ap.add_argument("--validation", action="store_true")
     ap.add_argument("--rating", nargs=2, type=Path, metavar=("KEY", "HUMAN"))
+    ap.add_argument("--doc", choices=sorted(QUESTIONS), default="dfm", help="--rating: map and section titles")
     args = ap.parse_args()
     if args.run:
         run_groups(args.run)
     if args.validation:
         validation()
     if args.rating:
-        rating(*args.rating)
+        rating(*args.rating, args.doc)
 
 
 if __name__ == "__main__":
