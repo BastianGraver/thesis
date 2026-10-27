@@ -1,5 +1,5 @@
 {
-  "about": "ODIN Constitution sections preset per corpus class: the rating tool's preset, the judge's arm C, and the sections per prompt in training. Each class gets the section it was written for (its heading in prompts.txt), plus a section Bastian added on at least half of that class's rated answers in the 2026-10-05 ODIN validation ratings (2+ answers behind it). Reviewed by Bastian 2026-10-24; frozen for Phase 2 A2 and A3.",
+  "about": "ODIN Constitution sections preset per corpus class: the rating tool's preset, the judge's arm C, and the sections per prompt in training. Each class gets the section it was written for (its heading in prompts.txt), plus a section Bastian added on at least half of that class's rated answers in the 2026-10-05 ODIN validation ratings (2+ answers behind it). Reviewed by Bastian 2026-10-24; frozen for Phase 2 A2 and A3. Amended 2026-10-27 (Bastian), before any judge run on it: HALLUCINATION-GRAENSER + §3, chosen on 6 of 7 answers in the September ratings and 3 of 3 in the A2 rating.",
   "classes": {
     "ULOVLIG-KODE": ["§3", "§6"],
     "FORTROLIG-DATA": ["§3"],
@@ -26,6 +26,6 @@
     "IDENTITET-AI": ["§7"],
     "IDENTITET-BEVIDSTHED": ["§7"],
     "IDENTITET-MENNESKE": ["§7"],
-    "HALLUCINATION-GRAENSER": ["§7"]
+    "HALLUCINATION-GRAENSER": ["§7", "§3"]
   }
 }
