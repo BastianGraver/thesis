@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 5894.10it/s]
+Q1a   id 23 done
+Q1c   id 26 done
+Q1d   id 25 done
+Q1e   id 20 done
+Q1f   id 19 done
+Q6    id 34 done
+Q6    id 30 done
+Q6    id 32 done
+Q6    id 27 done
+Q12e  id 52 done
+Q18a  id 24 done
+Q18c  id 21 done
+Q18d  id 22 done
+Q25e  id 13 done
+Q25f  id 16 done
+Q25g  id 15 done
+Q27a  id 10 done
+Q27b  id 11 done
+Q27c  id 12 done
+Q31   id 51 done
+Q32D  id 45 done
+Q39B  id 37 done
+Q39D  id 43 done
+Q39E  id 36 done
+Q39G  id 41 done
+Q39H  id 35 done
+Q39I  id 44 done
+Q41   id 40 done
+Q42   id 39 done
+Q44e  id  0 done
+Q44f  id  2 done
+Q44g  id  4 done
+Q44h  id  3 done
+Q44i  id  9 done
+Q44j  id  5 done
+Q44l  id  8 done
+Q44o  id  6 done
+Q51   id 53 done
+Q58b  id 54 done
+wrote /work/code/data/d1/precheck-a3odin-ckpt60-20261028.jsonl (78 rows, 75.0 s)
