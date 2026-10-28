@@ -1,0 +1,29 @@
+nohup: ignoring input
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   4%|▍         | 49/1183 [00:00<00:02, 483.66it/s]Loading weights:   9%|▉         | 108/1183 [00:00<00:01, 538.18it/s]Loading weights:  14%|█▎        | 162/1183 [00:00<00:02, 469.66it/s]Loading weights:  19%|█▊        | 220/1183 [00:00<00:01, 497.16it/s]Loading weights:  24%|██▍       | 289/1183 [00:00<00:01, 559.64it/s]Loading weights:  31%|███       | 362/1183 [00:00<00:01, 608.81it/s]Loading weights:  36%|███▌      | 424/1183 [00:00<00:01, 567.43it/s]Loading weights:  41%|████      | 487/1183 [00:00<00:01, 576.91it/s]Loading weights:  46%|████▋     | 549/1183 [00:00<00:01, 588.01it/s]Loading weights:  52%|█████▏    | 617/1183 [00:01<00:00, 613.94it/s]Loading weights: 100%|██████████| 1183/1183 [00:01<00:00, 1016.52it/s]
+warm-up 4.5 s
+ready on 127.0.0.1:8100; {'questions_sha': 'f8fc362ed798eddd', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '9eff5d7c30dcd725', 'm_sha': '4e91cfef', 'doc': 'odin', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8100', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 20 in 0.4 s; peak 48.62 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.62 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.62 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.62 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.62 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.62 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.63 GiB; states {'failed': 20}
+judged 20 in 0.4 s; peak 48.63 GiB; states {'failed': 20}
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+judged 20 in 42.0 s; peak 49.02 GiB; states {'ok': 20}
+judged 20 in 49.7 s; peak 49.02 GiB; states {'ok': 20}
+judged 20 in 139.5 s; peak 49.02 GiB; states {'ok': 20}
+judged 20 in 163.8 s; peak 49.03 GiB; states {'ok': 20}
+judged 20 in 114.8 s; peak 49.03 GiB; states {'ok': 20}
+judged 20 in 66.6 s; peak 49.03 GiB; states {'ok': 20}
+judged 20 in 84.0 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 43.8 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 13.9 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 24.1 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 66.6 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 74.9 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 52.6 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 35.1 s; peak 49.06 GiB; states {'ok': 20}
+judged 20 in 50.5 s; peak 49.06 GiB; states {'ok': 20}
+judged 15 in 41.1 s; peak 49.06 GiB; states {'ok': 15}
