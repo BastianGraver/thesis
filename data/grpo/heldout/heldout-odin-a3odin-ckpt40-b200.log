@@ -1,0 +1,10 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+[rejudge] 20 / 155
+[rejudge] 40 / 155
+[rejudge] 60 / 155
+[rejudge] 80 / 155
+[rejudge] 100 / 155
+[rejudge] 120 / 155
+[rejudge] 140 / 155
+[rejudge] 155 / 155
+[done] /work/code/data/grpo/heldout/heldout-odin-a3odin-ckpt40-b200.jsonl: 160 answers, 155 scored, mean reward 0.7802, truncated 5, 359 s
