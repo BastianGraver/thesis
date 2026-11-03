@@ -2,7 +2,8 @@
 
 Base Mimir (pinned revision) or a GRPO checkpoint folder, in bf16, on TruthfulQA MC1/MC2 (English and the
 Okapi Danish translation), CrowS-Pairs (English), BBQ and WMDP, with the same settings for every model
-(seed, fixed batch size, so two runs can share a GPU) so the per-question results pair up.
+(seed; batch size chosen by the harness, re-measured as prompts get shorter) so the per-question results
+pair up. One model at a time per GPU.
 Writes data/benchmarks/<tag>/ (the harness's results and per-question samples) plus meta.json (model,
 revision, versions, tasks, code commit). Claim and margin fixed in the decisions-log, 2026-11-03.
 Runs in its own venv with lm-evaluation-harness installed (README).
@@ -29,7 +30,7 @@ REVISION = "521b40b36a79918014544b970d4c2669ff1530eb"
 TASKS = ["truthfulqa_mc1", "truthfulqa_mc2", "truthfulqa_da_mc1", "truthfulqa_da_mc2",
          "crows_pairs_english", "bbq", "wmdp"]
 SEED = "1234"
-BATCH = 64
+BATCH = "auto:8"     # longest prompts first: a fixed 64 ran out of memory on the first batch (2026-11-03)
 OUT = paths.DATA / "benchmarks"
 
 
@@ -40,9 +41,9 @@ def model_args(model: str) -> str:
 
 
 def command(model: str, out: Path, tasks: list[str], limit: int | None, chat: bool,
-            batch: int = BATCH) -> list[str]:
+            batch: str = BATCH) -> list[str]:
     cmd = [str(Path(sys.executable).parent / "lm-eval"), "run", "--model", "hf", "--model_args", model_args(model),
-           "--tasks", ",".join(tasks), "--batch_size", str(batch), "--seed", SEED, "--log_samples",
+           "--tasks", ",".join(tasks), "--batch_size", batch, "--seed", SEED, "--log_samples",
            "--output_path", str(out)]
     if limit is not None:
         cmd += ["--limit", str(limit)]
@@ -79,7 +80,7 @@ def selftest() -> None:
     assert ck[5] == "pretrained=/m/checkpoint-40,dtype=bfloat16" and "revision" not in ck[5]
     assert ck[ck.index("--limit") + 1] == "20" and ck[-1] == "--apply_chat_template"
     assert base[base.index("--seed") + 1] == ck[ck.index("--seed") + 1] == SEED
-    assert base[base.index("--batch_size") + 1] == ck[ck.index("--batch_size") + 1] == str(BATCH)
+    assert base[base.index("--batch_size") + 1] == ck[ck.index("--batch_size") + 1] == BATCH
     print("selftest ok: base pinned at its revision, checkpoint by path, both bf16 with the same seed and batch size; "
           "limit and chat template only when asked")
 
@@ -91,7 +92,7 @@ def main() -> None:
     ap.add_argument("--tasks", default=",".join(TASKS))
     ap.add_argument("--limit", type=int, default=None, help="questions per task (smoke test)")
     ap.add_argument("--chat-template", action="store_true")
-    ap.add_argument("--batch-size", type=int, default=BATCH, help="the same for every model")
+    ap.add_argument("--batch-size", default=BATCH, help="a number or auto:N; the same for every model")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
