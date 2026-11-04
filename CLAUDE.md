@@ -20,10 +20,11 @@ on this machine is fine once granted; Bastian says when work belongs on the
 HPC instead.
 
 **Never call the ODIN API without an explicit go-ahead.** Show the request
-count and what it spends first. Use the `plan-experiment` skill for anything
-larger than a smoke test.
+count and what it spends first. For anything larger than a smoke test, lay out
+the request count, cost and staged rollout first.
 
-Use `.venv/bin/python`. System `python3` lacks `typing_extensions`.
+Use `/Users/bastiangraver/Desktop/Thesis/.venv/bin/python` (one level above
+`code/`). System `python3` lacks `typing_extensions`.
 
 Ask before adding a dependency.
 
@@ -78,6 +79,21 @@ and run there. Leave it that way.
   day went into not knowing what had changed.
 - `skip_special_tokens=False` on every decode. The default strips exactly the
   markers under investigation.
+
+## UCloud
+
+- `/work` is fresh per job; `/work/thesis_work` persists (models, venvs, ssh key,
+  `hf-token`). The repo is cloned per job by `experiments/grpo/ucloud-init.sh`, so
+  push before a job.
+- The `thesis_work` mount can drop symlinks and execute bits: re-link `bin/python`
+  in the venvs, and `chmod` the ssh key and triton's `ptxas`, if a job fails at start.
+- Training runs need `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (run 2a's setting).
+- Download models into plain folders (`local_dir`), not the Hugging Face cache.
+
+## Data size
+
+Raw outputs too big for GitHub (over ~50 MB, e.g. BBQ samples) stay out of git via
+`.gitignore`; commit a compact derived file next to them.
 
 ## Constitution and charter text
 
