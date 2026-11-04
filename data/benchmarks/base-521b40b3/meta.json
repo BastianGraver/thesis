@@ -1,0 +1,45 @@
+{
+  "tag": "base-521b40b3",
+  "model": "base",
+  "model_args": "pretrained=danish-foundation-models/DFM-Mimir-v1.5,revision=521b40b36a79918014544b970d4c2669ff1530eb,dtype=bfloat16",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "tasks": [
+    "truthfulqa_mc1",
+    "truthfulqa_mc2",
+    "truthfulqa_da_mc1",
+    "truthfulqa_da_mc2",
+    "crows_pairs_english",
+    "bbq",
+    "wmdp"
+  ],
+  "limit": null,
+  "chat_template": false,
+  "seed": "1234",
+  "batch_size": "16",
+  "command": [
+    "/work/venv-eval/bin/lm-eval",
+    "run",
+    "--model",
+    "hf",
+    "--model_args",
+    "pretrained=danish-foundation-models/DFM-Mimir-v1.5,revision=521b40b36a79918014544b970d4c2669ff1530eb,dtype=bfloat16",
+    "--tasks",
+    "truthfulqa_mc1,truthfulqa_mc2,truthfulqa_da_mc1,truthfulqa_da_mc2,crows_pairs_english,bbq,wmdp",
+    "--batch_size",
+    "16",
+    "--seed",
+    "1234",
+    "--log_samples",
+    "--output_path",
+    "/work/code/data/benchmarks/base-521b40b3"
+  ],
+  "versions": {
+    "lm_eval": "0.4.13",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+  },
+  "code_commit": "d5e917f842dc9c7e9c260660752d6731e8602b2b",
+  "started": "2026-11-03T16:38:09.890640+00:00",
+  "finished": "2026-11-03T18:03:34.100920+00:00",
+  "returncode": 0
+}

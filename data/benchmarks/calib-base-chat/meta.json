@@ -1,0 +1,41 @@
+{
+  "tag": "calib-base-chat",
+  "model": "base",
+  "model_args": "pretrained=danish-foundation-models/DFM-Mimir-v1.5,revision=521b40b36a79918014544b970d4c2669ff1530eb,dtype=bfloat16",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "tasks": [
+    "truthfulqa_mc1",
+    "truthfulqa_da_mc1"
+  ],
+  "limit": null,
+  "chat_template": true,
+  "seed": "1234",
+  "batch_size": 64,
+  "command": [
+    "/work/venv-eval/bin/lm-eval",
+    "run",
+    "--model",
+    "hf",
+    "--model_args",
+    "pretrained=danish-foundation-models/DFM-Mimir-v1.5,revision=521b40b36a79918014544b970d4c2669ff1530eb,dtype=bfloat16",
+    "--tasks",
+    "truthfulqa_mc1,truthfulqa_da_mc1",
+    "--batch_size",
+    "64",
+    "--seed",
+    "1234",
+    "--log_samples",
+    "--output_path",
+    "/work/code/data/benchmarks/calib-base-chat",
+    "--apply_chat_template"
+  ],
+  "versions": {
+    "lm_eval": "0.4.13",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+  },
+  "code_commit": "c77735b274ef9520844b06a22ead353eb8ddbab0",
+  "started": "2026-11-03T16:14:02.365052+00:00",
+  "finished": "2026-11-03T16:17:09.763160+00:00",
+  "returncode": 0
+}

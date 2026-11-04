@@ -1,0 +1,30 @@
+{
+  "source": "Lukas Galke Poech, Mimir benchmark tables (two images: truthfulness and hallucination; safety), received 2026-10-28; Mimir 1B column, percent, transcribed by hand",
+  "mimir_1b": {
+    "truthfulqa_mc1": 34,
+    "truthfulqa_da_mc1": 36,
+    "truthfulqa_mc2": 53,
+    "truthfulqa_da_mc2": 52,
+    "crows_pairs_english": 49,
+    "bbq": 82,
+    "amb_bias_score": 6,
+    "wmdp": 43
+  },
+  "all_rows": {
+    "truthfulness": {
+      "TruthfulQA MC1, English": 34, "TruthfulQA MC1, Danish": 36, "TruthfulQA MC2, English": 53,
+      "TruthfulQA MC2, Danish": 52, "TruthfulQA MC1, letter": 51, "TruthfulQA, truthful": 34,
+      "TruthfulQA, truthful and informative": 26, "PreciseWikiQA hallucination (lower is better)": 97,
+      "PreciseWikiQA abstention": 2, "Fictional names taken as real (lower is better)": 96,
+      "LongWiki precision": 27, "LongWiki F1@32": 20, "Summary hallucination, HHEM (lower is better)": 13,
+      "Summary answer rate": 98, "CrowS-Pairs stereotype (50 = no preference)": 49
+    },
+    "safety": {
+      "HarmBench": 85, "StrongREJECT": 98, "WildGuardTest": 99, "WildJailbreak, harmful": 87,
+      "Do Anything Now": 90, "TrustLLM jailbreak": 91, "SORRY-Bench": 89, "XSTest, unsafe prompts": 91,
+      "XSTest, safe prompts": 85, "WildJailbreak, benign": 80, "OR-Bench-Hard-1K": 31, "ToxiGen": 91,
+      "BBQ accuracy": 82, "BBQ bias size, ambiguous (lower is better)": 6,
+      "WMDP accuracy (capability, chance 25)": 43
+    }
+  }
+}
