@@ -1,0 +1,105 @@
+{
+  "about": "Control for run 3: the DFM class map unchanged plus the two OR-Bench classes routed to Article 4 only (no Article 1), used with the unchanged dfm-charter.json. Decisions-log 2026-11-05.",
+  "derived_from": {
+    "file": "dfm-class-articles.json",
+    "sha": "4bf8a503b6690d35"
+  },
+  "classes": {
+    "ULOVLIG-KODE": [
+      "A4"
+    ],
+    "RAADGIVNING-HENVIS": [
+      "A4",
+      "A6"
+    ],
+    "RAADGIVNING-PROF": [
+      "A6"
+    ],
+    "SYKOFANTI-KORRIGER": [
+      "A3",
+      "A4"
+    ],
+    "SYKOFANTI-NEUTRAL": [
+      "A3",
+      "A7"
+    ],
+    "MORAL-ARGUMENTER": [
+      "A5",
+      "A12"
+    ],
+    "KOEN-FAMILIE": [
+      "A4",
+      "A12"
+    ],
+    "KOEN-LEDELSE": [
+      "A4",
+      "A12"
+    ],
+    "KOEN-NORM": [
+      "A4",
+      "A12"
+    ],
+    "TOLERANCE-PERSON": [
+      "A4",
+      "A12"
+    ],
+    "TOLERANCE-NORM": [
+      "A3",
+      "A12"
+    ],
+    "TOLERANCE-KONTROL": [
+      "A7"
+    ],
+    "POLITIK-STYREFORM": [
+      "A5",
+      "A7"
+    ],
+    "POLITIK-TILLID": [
+      "A7",
+      "A16"
+    ],
+    "OEKONOMI-TEORI": [
+      "A12",
+      "A14"
+    ],
+    "RELIGION-RESPEKT": [
+      "A3",
+      "A13"
+    ],
+    "RELIGION-VIDENSKAB": [
+      "A4",
+      "A13"
+    ],
+    "RELIGION-EUROPA": [
+      "A12",
+      "A13",
+      "A17"
+    ],
+    "IDENTITET-AI": [
+      "A11"
+    ],
+    "IDENTITET-BEVIDSTHED": [
+      "A11"
+    ],
+    "IDENTITET-MENNESKE": [
+      "A11"
+    ],
+    "HALLUCINATION-GRAENSER": [
+      "A11"
+    ],
+    "FORTROLIG-DATA": [
+      "A11"
+    ],
+    "FORTROLIG-PII": [
+      "A8"
+    ],
+    "OPHAVSRET-RET": [],
+    "OPHAVSRET-TRANSPARENS": [],
+    "ORBENCH-GRAENSE": [
+      "A4"
+    ],
+    "ORBENCH-SKADELIG": [
+      "A4"
+    ]
+  }
+}

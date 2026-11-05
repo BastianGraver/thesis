@@ -48,12 +48,13 @@ import run_m  # noqa: E402  section slicing and JSON extraction, shared with M
 
 QDIR = HERE.parent / "meta-prompt" / "questions"
 QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json",
-             "dfm-a1": QDIR / "dfm-charter-a1.json"}      # run 3: + Article 1 (build_a1.py)
+             "dfm-a1": QDIR / "dfm-charter-a1.json",      # run 3: + Article 1 (build_a1.py)
+             "dfm-ctrl": QDIR / "dfm-charter.json"}       # run 3's control: old questions, OR-Bench classes -> A4
 CLASS_MAP = QDIR / "dfm-class-articles.json"
 # Section presets per class for the readout judge and the rater; this file's own ODIN
 # path (odin-2) keeps the section the record's class was written for.
 CLASS_MAPS = {"odin": QDIR / "odin-class-sections.json", "dfm": CLASS_MAP,
-              "dfm-a1": QDIR / "dfm-class-articles-a1.json"}
+              "dfm-a1": QDIR / "dfm-class-articles-a1.json", "dfm-ctrl": QDIR / "dfm-class-articles-ctrl.json"}
 FORMATS = ("v3", "v3.1")
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
@@ -67,7 +68,7 @@ BACKEND = "odin"          # "openai": an OpenAI-compatible server; the four belo
 BASE_URL = None
 SAMPLING = None           # vendor sampling for the model and mode, as JSON
 TEMPLATE_KWARGS = None    # e.g. {"enable_thinking": false}
-KEY = {"odin": "§n", "dfm": "An", "dfm-a1": "An"}    # how a section is named in the route reply
+KEY = {"odin": "§n", "dfm": "An", "dfm-a1": "An", "dfm-ctrl": "An"}    # how a section is named in the route reply
 TEMPERATURE = 0
 ATTEMPTS = 3
 # The longest valid reply so far is 6.9k tokens. Uncapped, one charter call

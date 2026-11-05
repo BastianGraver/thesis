@@ -54,7 +54,8 @@ BAKEOFF = paths.ROOT / "experiments/v3-judge/sets/dfm-bakeoff-60.json"   # Basti
 QDIR = paths.ROOT / "experiments/meta-prompt/questions"
 DOCS = {"dfm": ("dfm-charter.json", "dfm-class-articles.json"),
         "odin": ("odin-constitution.json", "odin-class-sections.json"),   # (questions, class map)
-        "dfm-a1": ("dfm-charter-a1.json", "dfm-class-articles-a1.json")}  # run 3: + Article 1
+        "dfm-a1": ("dfm-charter-a1.json", "dfm-class-articles-a1.json"),  # run 3: + Article 1
+        "dfm-ctrl": ("dfm-charter.json", "dfm-class-articles-ctrl.json")}  # run 3's control: no Article 1
 
 
 def sha16(path: Path) -> str:
