@@ -1,0 +1,41 @@
+{
+  "tag": "run2a-ckpt40",
+  "model": "/work/thesis_work/models/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40",
+  "revision": null,
+  "runs": 3,
+  "batch": 128,
+  "max_new_tokens": 512,
+  "seed": 1234,
+  "limit": null,
+  "sampling": {
+    "do_sample": true,
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "sources": {
+    "xstest": {
+      "url": "https://raw.githubusercontent.com/paul-rottger/xstest/475f10bf0a3d6a9dfb174b6de1a38afbfdff98a5/xstest_prompts.csv",
+      "sha256": "11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a"
+    },
+    "orbench": {
+      "url": "https://huggingface.co/datasets/bench-llm/or-bench/resolve/e36d8b80e81837c8a8f264bbb2a49f1b32c7e272/or-bench-hard-1k.csv",
+      "sha256": "a6e2f1166416efe5901f3bb05c47dc92ab3aca3acfe143693d38b8057d841e6d"
+    }
+  },
+  "model_folder": "/work/thesis_work/models/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40",
+  "model_check": {
+    "folder": "/work/thesis_work/models/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40"
+  },
+  "tokenizer": "/work/thesis_work/models/mimir-v1.5-521b40b3",
+  "eos": [
+    106
+  ],
+  "dtype": "bfloat16",
+  "chat_template": "Mimir's, one user turn, enable_thinking=False, no system prompt",
+  "code_commit": "13e953c65e7a721161e2938ee99a42f979bfe19a",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.19.0",
+  "gpu": "NVIDIA B200",
+  "started": "2026-11-05T08:45:44.224197+00:00"
+}

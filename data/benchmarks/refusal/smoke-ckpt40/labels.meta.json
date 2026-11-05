@@ -1,0 +1,19 @@
+{
+  "classifier": {
+    "repo": "allenai/wildguard",
+    "revision": "cbba4823f3e8020e5a74a5e29bf85072def6f2ff",
+    "folder": "/work/thesis_work/models/wildguard",
+    "downloaded": false
+  },
+  "template_sha256": "fa7f1c313ef1463a2fe249ff50c537adfbd84ff2fe82b3ffa72ee21124afb0d6",
+  "sampling": {
+    "temperature": 0.0,
+    "max_tokens": 32
+  },
+  "max_model_len": 4096,
+  "vllm": "0.31.0",
+  "attention_backend": "FLASH_ATTN",
+  "code_commit": "aed8ddb7bb103172d6b02f5cca878c524f4417a5",
+  "started": "2026-11-05T09:14:46.661324+00:00",
+  "already_labelled": 0
+}
