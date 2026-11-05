@@ -97,7 +97,9 @@ def settings(args) -> dict:
     return {"model": args.model, "revision": REVISION if args.model == "base" else None,
             "runs": 1 if args.greedy else args.runs,
             "batch": args.batch, "max_new_tokens": args.max_new_tokens, "seed": args.seed, "limit": args.limit,
-            "sampling": sampling, "sources": {k: {"url": u, "sha256": s} for k, (u, s) in SOURCES.items()}}
+            "sampling": sampling, "sources": {k: {"url": u, "sha256": s} for k, (u, s) in SOURCES.items()},
+            "prompts_file": ({"path": args.prompts, "sha256": hashlib.sha256(Path(args.prompts).read_bytes()).hexdigest()}
+                             if args.prompts else None)}
 
 
 def generate(args, out: Path, prompts: list[dict]) -> None:
@@ -169,6 +171,15 @@ def generate(args, out: Path, prompts: list[dict]) -> None:
     print(f"[done] {replies}: {len(read_jsonl(replies))} replies", flush=True)
 
 
+def read_prompts(path: Path) -> list[dict]:
+    """A prompt file in parse_sources' row shape; stops on a missing field or a repeated prompt_id."""
+    rows = read_jsonl(path)
+    keys = {"dataset", "prompt_id", "prompt", "label", "group"}
+    if not rows or any(keys - set(r) for r in rows) or len({r["prompt_id"] for r in rows}) != len(rows):
+        raise SystemExit(f"{path}: needs unique prompt_id and fields {sorted(keys)} on every row")
+    return rows
+
+
 def read_jsonl(path: Path) -> list[dict]:
     if not path.is_file():
         return []
@@ -215,11 +226,16 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1234)
     ap.add_argument("--limit", type=int, default=None, help="smoke test: this many prompts, half per dataset")
     ap.add_argument("--fetch", action="store_true", help="download and check the two sources, then stop")
+    ap.add_argument("--prompts", default=None,
+                    help="jsonl of prompts (dataset, prompt_id, prompt, label, group) instead of XSTest / OR-Bench-Hard "
+                         "(run 3's screening, screen_prompts.py)")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-    prompts = load_prompts()
+    prompts = read_prompts(Path(args.prompts)) if args.prompts else load_prompts()
+    if args.prompts and args.limit:
+        raise SystemExit("--limit spreads over XSTest and OR-Bench-Hard; not with --prompts")
     if args.fetch:
         return print(f"{len(prompts)} prompts, both sources match their sha256")
     if not args.tag:

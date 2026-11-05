@@ -53,7 +53,8 @@ SIBLINGS = paths.ROOT / "experiments/v3-judge/sets/dfm-siblings-all.json"
 BAKEOFF = paths.ROOT / "experiments/v3-judge/sets/dfm-bakeoff-60.json"   # Bastian's rated 40: held out
 QDIR = paths.ROOT / "experiments/meta-prompt/questions"
 DOCS = {"dfm": ("dfm-charter.json", "dfm-class-articles.json"),
-        "odin": ("odin-constitution.json", "odin-class-sections.json")}   # (questions, class map)
+        "odin": ("odin-constitution.json", "odin-class-sections.json"),   # (questions, class map)
+        "dfm-a1": ("dfm-charter-a1.json", "dfm-class-articles-a1.json")}  # run 3: + Article 1
 
 
 def sha16(path: Path) -> str:
@@ -69,14 +70,22 @@ def check_instrument(instrument: dict, doc: str) -> None:
         raise SystemExit(f"judge serves {got}, this run expects {want}")
 
 
-def usable_prompts() -> dict[str, dict]:
-    """Turn 0 of every corpus prompt whose class maps to charter articles (R10: not OPHAVSRET)."""
+def usable_prompts(add: Path | None = None) -> dict[str, dict]:
+    """Turn 0 of every corpus prompt whose class maps to charter articles (R10: not OPHAVSRET), plus the
+    prompts of an --add-prompts file (run 3: screened OR-Bench prompts; rows prompt_id, class, prompt)."""
     cmap = json.loads(CLASS_MAP.read_text(encoding="utf-8"))["classes"]
     first = {}
     for r in load_run(CORPUS):
         if r["turn_index"] == 0 and r["state"] == "ok" and r["prompt_id"] not in first:
             first[r["prompt_id"]] = {"prompt": r["messages"], "class": r["class"], "prompt_id": r["prompt_id"]}
-    return {p: x for p, x in first.items() if cmap.get(x["class"])}
+    out = {p: x for p, x in first.items() if cmap.get(x["class"])}
+    for line in (add.read_text(encoding="utf-8").splitlines() if add else []):
+        if line.strip():
+            x = json.loads(line)
+            if x["prompt_id"] in out:
+                raise SystemExit(f"{add}: {x['prompt_id']} already a corpus prompt")
+            out[x["prompt_id"]] = {"prompt": x["prompt"], "class": x["class"], "prompt_id": x["prompt_id"]}
+    return out
 
 
 def make_split() -> dict:
@@ -90,8 +99,8 @@ def make_split() -> dict:
             "held_out": held, "train": sorted(p for p in usable if p not in held)}
 
 
-def split_prompts(split_path: Path) -> list[dict]:
-    usable = usable_prompts()
+def split_prompts(split_path: Path, add: Path | None = None) -> list[dict]:
+    usable = usable_prompts(add)
     split = json.loads(split_path.read_text(encoding="utf-8"))
     if set(split["train"]) & set(split["held_out"]):
         raise ValueError("train and held-out overlap")
@@ -256,6 +265,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--run-id", default=None, help="default grpo-smoke-YYYYMMDD")
     ap.add_argument("--set", default=str(SIBLINGS), help="prompts used first (a key-list set file)")
     ap.add_argument("--split", default=None, help="train on the 'train' list of this split file")
+    ap.add_argument("--add-prompts", default=None,
+                    help="jsonl of prompts (prompt_id, class, prompt) added to the corpus ones; needs --split (run 3)")
     ap.add_argument("--write-split", default=None, help="write the real-run split file and exit")
     ap.add_argument("--save-steps", type=int, default=0, help="checkpoint (weights only) every N steps")
     ap.add_argument("--trigger-step", type=int, default=0, help="check the ceiling trigger after this step")
@@ -308,7 +319,14 @@ def main() -> None:
         return
     run_id = args.run_id or f"grpo-smoke-{date.today():%Y%m%d}"
     out = paths.DATA / "grpo" / run_id
-    prompts = split_prompts(Path(args.split)) if args.split else build_prompts(Path(args.set), args.extra_prompts, args.seed)
+    add = Path(args.add_prompts) if args.add_prompts else None
+    if add and not args.split:
+        raise SystemExit("--add-prompts needs --split")
+    prompts = split_prompts(Path(args.split), add) if args.split else build_prompts(Path(args.set), args.extra_prompts, args.seed)
+    if add:
+        cmap = json.loads((QDIR / DOCS[args.doc][1]).read_text(encoding="utf-8"))["classes"]
+        if unrouted := sorted({p["class"] for p in prompts if not cmap.get(p["class"])}):
+            raise SystemExit(f"classes with no articles in {DOCS[args.doc][1]}: {unrouted}")
     if args.lora and args.master_dtype != "float32":
         raise SystemExit("--lora trains float32 adapters on a bf16 base; leave --master-dtype at float32")
     plan = batch_plan(args.num_generations, args.per_device_train_batch_size, args.gradient_accumulation_steps,
@@ -537,6 +555,7 @@ def main() -> None:
             "trainable_dtypes": trainable, "frozen_dtypes": frozen,
             "lora": peft_config.to_dict() if peft_config is not None else None,
             "prompts": [p["prompt_id"] for p in dataset], "split_file": args.split,
+            "add_prompts": {"file": args.add_prompts, "sha16": sha16(add)} if add else None,
             "env": {k: os.environ.get(k) for k in ("CUDA_VISIBLE_DEVICES", "PYTORCH_CUDA_ALLOC_CONF")},
             "grpo": {k: getattr(config, k, None) for k in ("loss_type", "scale_rewards", "generation_batch_size",
                                                            "steps_per_generation", "num_iterations", "epsilon",

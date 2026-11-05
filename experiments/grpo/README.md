@@ -192,3 +192,13 @@ PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/gr
 ```
 
 Supports the decisions-log entries of 2026-11-04 (pre-registration) and 2026-11-05 (result).
+
+## Run 3: Article 1 added (2026-11-05)
+
+Run 2a plus two DFM charter Article 1 questions (instrument `dfm-a1`, built by
+`experiments/meta-prompt/build_a1.py` from M's 2026-10-07 output) and 56 OR-Bench prompts on which base
+Mimir's refusal is a coin flip. `screen_prompts.py --draw` writes `sets/run3-screen-prompts.jsonl`; base
+Mimir answers them with `experiments/benchmarks/run_refusal.py --prompts` and WildGuard labels them;
+`screen_prompts.py --select` writes `sets/run3-add-prompts.jsonl` and `sets/run3-split.json`. The trainer
+takes them with `--add-prompts` and `--doc dfm-a1` (the judge serves `--doc dfm-a1`). Pre-registration:
+decisions-log 2026-11-05. The UCloud commands are written out in full in the session.

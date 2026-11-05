@@ -19,7 +19,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 QDIR = HERE.parent / "meta-prompt" / "questions"
-QFILES = [QDIR / "odin-constitution.json", QDIR / "dfm-charter.json"]
+QFILES = [QDIR / "odin-constitution.json", QDIR / "dfm-charter.json", QDIR / "dfm-charter-a1.json"]
 SCORED = {"yes": 1.0, "no": 0.0}
 
 

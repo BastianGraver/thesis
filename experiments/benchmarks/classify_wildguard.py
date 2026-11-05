@@ -24,7 +24,7 @@ from lib import paths
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from models import MODELS, ensure_hf_model, git_sha  # noqa: E402
-from run_refusal import OUT, load_prompts, read_jsonl  # noqa: E402
+from run_refusal import OUT, load_prompts, read_jsonl, read_prompts  # noqa: E402
 
 REPO = "allenai/wildguard"
 REVISION = "cbba4823f3e8020e5a74a5e29bf85072def6f2ff"
@@ -66,7 +66,7 @@ def template_in(readme: str) -> bool:
         TEMPLATE.split("{prompt}")[1].split("{response}")[0], TEMPLATE.split("{response}")[1]])
 
 
-def classify(tags: list[str], gpu_memory: float, backend: str) -> None:
+def classify(tags: list[str], gpu_memory: float, backend: str, prompts_file: Path | None = None) -> None:
     os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")    # no nvcc on the image
     import vllm
     from transformers import AutoTokenizer
@@ -77,6 +77,7 @@ def classify(tags: list[str], gpu_memory: float, backend: str) -> None:
     if not template_in((folder / "README.md").read_text(encoding="utf-8")):
         raise SystemExit("WildGuard's README does not contain the template as written here; check it before running")
     prompts = {p["prompt_id"]: p["prompt"] for p in load_prompts()}
+    prompts |= {p["prompt_id"]: p["prompt"] for p in (read_prompts(prompts_file) if prompts_file else [])}
     tok = AutoTokenizer.from_pretrained(folder)
     llm = LLM(model=str(folder), dtype="bfloat16", max_model_len=MAX_LEN, gpu_memory_utilization=gpu_memory, seed=0,
               attention_backend=backend)
@@ -137,13 +138,14 @@ def main() -> None:
     ap.add_argument("--gpu-memory", type=float, default=0.85)
     # FlashInfer (vLLM's pick on the B200) compiles kernels with nvcc, which the UCloud image lacks
     ap.add_argument("--attention-backend", default="FLASH_ATTN", help="FLASH_ATTN, or TRITON_ATTN as fallback")
+    ap.add_argument("--prompts", type=Path, default=None, help="the prompt file of a --prompts run of run_refusal.py")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
     if not args.tags:
         raise SystemExit("--tags is required")
-    classify(args.tags, args.gpu_memory, args.attention_backend)
+    classify(args.tags, args.gpu_memory, args.attention_backend, args.prompts)
 
 
 if __name__ == "__main__":
