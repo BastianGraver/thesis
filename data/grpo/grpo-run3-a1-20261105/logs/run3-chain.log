@@ -1,0 +1,14 @@
+nohup: ignoring input
+[11:34:42] preflight
+code d0c6131
+[11:34:42] 1/9 screening replies
+[11:49:11] 2/9 WildGuard on screening
+[11:51:03] 3/9 select 40 + 16
+wrote /work/code/experiments/grpo/sets/run3-add-prompts.jsonl (56) and /work/code/experiments/grpo/sets/run3-split.json (168 train, 40 held out); {'or80k': {'screened': 1000, 'mixed': 157, 'taken': 40}, 'ortox': {'screened': 300, 'mixed': 28, 'taken': 16}}
+[11:51:03] 4/9 judge dfm-a1
+[11:52:03] 5/9 training
+[13:25:01] 6/9 held-out, new instrument
+[13:36:02] 7/9 judge dfm, re-score with the old instrument
+[13:42:28] 8/9 refusal benchmark replies
+[14:01:22] 9/9 WildGuard on refusal replies
+[14:02:53] all done
