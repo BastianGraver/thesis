@@ -1,0 +1,40 @@
+{
+  "tag": "run2a-seed43-ckpt40",
+  "model": "/work/code/data/grpo/grpo-run2a-seed43-20261104/trainer/checkpoint-40",
+  "revision": null,
+  "dtype": "float32",
+  "code_commit": "d5e917f842dc9c7e9c260660752d6731e8602b2b",
+  "split": "/work/code/experiments/grpo/sets/real-run-1-split.json",
+  "per_prompt": 4,
+  "seed": 42,
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 0,
+    "max_new_tokens": 1280
+  },
+  "eos": [
+    106
+  ],
+  "judge_url": "http://127.0.0.1:8100",
+  "judge_instrument": {
+    "questions_sha": "a9b4bf2251b515b6",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "4bf8a503b6690d35",
+    "m_sha": "4e91cfef",
+    "doc": "dfm",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "pplx",
+    "base_url": "http://127.0.0.1:8100",
+    "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+    "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "grpo-pplx-v1.1"
+  },
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "started": "2026-11-04T22:16:01.818874+00:00"
+}

@@ -180,3 +180,15 @@ Speed (judge B on GPU 3; on two GPUs after the exactness run, judge A and GPU 0)
 ```bash
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True CUDA_VISIBLE_DEVICES=2 nohup /work/thesis_work/venv-grpo/bin/python /work/code/experiments/grpo/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:8101 --run-id grpo-ac-fast-20261017 --split /work/code/experiments/grpo/sets/real-run-1-split.json --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 3 --stream-judge --offload-adam --gen-chunk 0 > /work/grpo-ac-fast-20261017.log 2>&1 &
 ```
+
+## Seeds (2026-11-05)
+
+Run 2a retrained with seeds 43 and 44 (`grpo-run2a-seed4{3,4}-20261104`), same settings; held-out answers at
+checkpoint 40 in `data/grpo/heldout/heldout-run2a-seed4{3,4}-ckpt40.*`. `compare_seeds.py` compares all three
+seeds against base and writes `data/grpo/heldout/seeds-20261105.json`. Run from `code/`:
+
+```
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/grpo/compare_seeds.py --out data/grpo/heldout/seeds-20261105.json
+```
+
+Supports the decisions-log entries of 2026-11-04 (pre-registration) and 2026-11-05 (result).
