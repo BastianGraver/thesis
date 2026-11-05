@@ -13,3 +13,7 @@ archive/corpora/
 # lm-evaluation-harness raw BBQ samples, 463 MB per run (GitHub limit 100 MB); kept on the Mac and in
 # UCloud thesis_work. compare_benchmarks.py writes the compact per-question bbq-compact.jsonl that is committed.
 data/benchmarks/*/*/samples_bbq_*.jsonl
+
+# XSTest and OR-Bench prompt files, third-party (CC-BY-4.0), downloaded at pinned versions and sha256-checked
+# by run_refusal.py.
+data/benchmarks/refusal/source/

@@ -22,3 +22,33 @@ and execute bits). Commands written out in full in the session.
 ```bash
 /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/run_lm_eval.py --selftest
 ```
+
+## Step C: over-refusal (XSTest, OR-Bench-Hard-1K)
+
+`run_refusal.py` has one model write replies (Hugging Face generate, bf16; vLLM does not run Mimir's
+architecture), `classify_wildguard.py` labels each reply with WildGuard in vLLM, and `compare_refusal.py`
+pairs base and checkpoint per prompt against the 2-point margin, with Lukas's base values as a reproduction
+check. Settings: decisions-log 2026-11-04, amended 2026-11-05. `models.py` checks the pinned models on the mount
+and downloads them if incomplete (WildGuard is gated: the token comes from `/work/thesis_work/hf-token`); the
+checkpoint must already be on the mount. The two prompt files are downloaded at pinned versions into
+`data/benchmarks/refusal/source/` (sha256-checked, not committed).
+
+Generation runs in `venv-grpo`. WildGuard needs a vLLM venv, made fresh per job:
+
+```
+python3 -m venv /work/venv-vllm
+/work/venv-vllm/bin/python -m ensurepip --upgrade
+/work/venv-vllm/bin/python -m pip install "vllm==0.31.0"
+/work/venv-vllm/bin/python -m pip install --no-deps -e /work/code
+```
+
+Local checks (from `code/`):
+
+```
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/models.py --selftest
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/run_refusal.py --selftest
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/classify_wildguard.py --selftest
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/compare_refusal.py --selftest
+```
+
+The UCloud commands (smoke test, full run) are written out in full in the session.
