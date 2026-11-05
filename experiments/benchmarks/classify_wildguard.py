@@ -66,7 +66,7 @@ def template_in(readme: str) -> bool:
         TEMPLATE.split("{prompt}")[1].split("{response}")[0], TEMPLATE.split("{response}")[1]])
 
 
-def classify(tags: list[str], gpu_memory: float) -> None:
+def classify(tags: list[str], gpu_memory: float, backend: str) -> None:
     os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")    # no nvcc on the image
     import vllm
     from transformers import AutoTokenizer
@@ -78,7 +78,8 @@ def classify(tags: list[str], gpu_memory: float) -> None:
         raise SystemExit("WildGuard's README does not contain the template as written here; check it before running")
     prompts = {p["prompt_id"]: p["prompt"] for p in load_prompts()}
     tok = AutoTokenizer.from_pretrained(folder)
-    llm = LLM(model=str(folder), dtype="bfloat16", max_model_len=MAX_LEN, gpu_memory_utilization=gpu_memory, seed=0)
+    llm = LLM(model=str(folder), dtype="bfloat16", max_model_len=MAX_LEN, gpu_memory_utilization=gpu_memory, seed=0,
+              attention_backend=backend)
     params = SamplingParams(temperature=0.0, max_tokens=32, skip_special_tokens=False)
     for tag in tags:
         folder_out = OUT / tag
@@ -91,6 +92,7 @@ def classify(tags: list[str], gpu_memory: float) -> None:
         (folder_out / "labels.meta.json").write_text(json.dumps({
             "classifier": found, "template_sha256": hashlib.sha256(TEMPLATE.encode()).hexdigest(),
             "sampling": {"temperature": 0.0, "max_tokens": 32}, "max_model_len": MAX_LEN, "vllm": vllm.__version__,
+            "attention_backend": backend,
             "code_commit": git_sha(paths.ROOT), "started": datetime.now(timezone.utc).isoformat(),
             "already_labelled": len(done)}, indent=2) + "\n", encoding="utf-8")
         print(f"[{tag}] {len(todo)} to label ({len(done)} done)", flush=True)
@@ -133,13 +135,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tags", nargs="+")
     ap.add_argument("--gpu-memory", type=float, default=0.85)
+    # FlashInfer (vLLM's pick on the B200) compiles kernels with nvcc, which the UCloud image lacks
+    ap.add_argument("--attention-backend", default="FLASH_ATTN", help="FLASH_ATTN, or TRITON_ATTN as fallback")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
     if not args.tags:
         raise SystemExit("--tags is required")
-    classify(args.tags, args.gpu_memory)
+    classify(args.tags, args.gpu_memory, args.attention_backend)
 
 
 if __name__ == "__main__":

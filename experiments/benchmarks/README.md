@@ -51,4 +51,9 @@ PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/be
 PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/compare_refusal.py --selftest
 ```
 
+The UCloud image has no CUDA toolkit (`nvcc`), so FlashInfer, vLLM's own choice of attention on the B200,
+cannot compile its kernels; `classify_wildguard.py` therefore uses FlashAttention by default
+(`--attention-backend`, with `TRITON_ATTN` as fallback). The backend changes how attention is computed, not
+what WildGuard is asked.
+
 The UCloud commands (smoke test, full run) are written out in full in the session.
