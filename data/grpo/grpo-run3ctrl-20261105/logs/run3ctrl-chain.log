@@ -1,0 +1,10 @@
+nohup: ignoring input
+[19:51:05] preflight
+code be6ec2d
+[19:51:05] 1/7 judge dfm-ctrl (GPU 1)
+[19:52:45] 2/7 training (GPU 0)
+[22:18:54] 3/7 judge dfm, held-out (old instrument)
+[22:37:34] 4/7 judge dfm-a1, base held-out on the new instrument
+[22:51:36] 5/7 refusal benchmark replies (GPU 0)
+[23:39:26] 6/7 WildGuard (GPU 0)
+[23:45:08] 7/7 all done

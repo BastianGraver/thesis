@@ -202,3 +202,9 @@ Mimir answers them with `experiments/benchmarks/run_refusal.py --prompts` and Wi
 `screen_prompts.py --select` writes `sets/run3-add-prompts.jsonl` and `sets/run3-split.json`. The trainer
 takes them with `--add-prompts` and `--doc dfm-a1` (the judge serves `--doc dfm-a1`). Pre-registration:
 decisions-log 2026-11-05. The UCloud commands are written out in full in the session.
+
+**Control** (`grpo-run3ctrl-20261105`): the same 56 prompts without Article 1 (instrument `dfm-ctrl`: the
+unchanged DFM charter questions, class map from `build_a1.py --ctrl`, the OR-Bench classes routed to Article 4).
+As-run chains: `run3-chain.sh` and `run3ctrl-chain.sh`. `compare_run3.py` writes the held-out comparison
+(`data/grpo/heldout/run3-control-20261106.json`); refusal and step A comparisons are in `data/benchmarks/`.
+Results: decisions-log 2026-11-06.

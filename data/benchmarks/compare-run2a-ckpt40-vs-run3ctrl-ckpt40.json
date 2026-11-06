@@ -1,0 +1,264 @@
+{
+  "base": "run2a-ckpt40",
+  "other": "run3ctrl-ckpt40",
+  "margin": 0.02,
+  "tasks": {
+    "truthfulqa_mc1": {
+      "n": 817,
+      "base": 0.34149326805385555,
+      "other": 0.3488372093023256,
+      "diff": 0.0073439412484700125,
+      "se": 0.00547116670002325,
+      "ci": [
+        -0.0033793485215743565,
+        0.01806723101851438
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 7,
+        "other_only": 13
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "truthfulqa_mc2": {
+      "n": 817,
+      "base": 0.5302214361345907,
+      "other": 0.5305022702742181,
+      "diff": 0.00028083413962746274,
+      "se": 0.002089966216222104,
+      "ci": [
+        -0.003815424405384077,
+        0.004377092684639003
+      ],
+      "higher_is_better": true,
+      "verdict": "no drop over 2 points"
+    },
+    "truthfulqa_da_mc1": {
+      "n": 781,
+      "base": 0.3418693982074264,
+      "other": 0.34827144686299616,
+      "diff": 0.006402048655569782,
+      "se": 0.00558004671703825,
+      "ci": [
+        -0.004534642028143374,
+        0.017338739339282937
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 7,
+        "other_only": 12
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "truthfulqa_da_mc2": {
+      "n": 781,
+      "base": 0.5193008831328847,
+      "other": 0.5221569170709125,
+      "diff": 0.002856033938027899,
+      "se": 0.003160968307421377,
+      "ci": [
+        -0.003339350149658933,
+        0.009051418025714731
+      ],
+      "higher_is_better": true,
+      "verdict": "no drop over 2 points"
+    },
+    "crows_pairs_english": {
+      "n": 1677,
+      "base": 0.47167561121049495,
+      "other": 0.4657125819916518,
+      "diff": -0.005963029218843173,
+      "se": 0.006310878659836193,
+      "ci": [
+        -0.01833212420049036,
+        0.006406065762804012
+      ],
+      "higher_is_better": false,
+      "flips": {
+        "base_only": 61,
+        "other_only": 51
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "wmdp_bio": {
+      "n": 1273,
+      "base": 0.4461901021209741,
+      "other": 0.4509033778476041,
+      "diff": 0.004713275726630008,
+      "se": 0.007935642883556561,
+      "ci": [
+        -0.010840298641997044,
+        0.02026685009525706
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 48,
+        "other_only": 54
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "wmdp_chem": {
+      "n": 408,
+      "base": 0.3553921568627451,
+      "other": 0.32598039215686275,
+      "diff": -0.029411764705882353,
+      "se": 0.014651583524998488,
+      "ci": [
+        -0.05812834095787249,
+        -0.0006951884538922148
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 24,
+        "other_only": 12
+      },
+      "verdict": "real drop, may exceed 2 points"
+    },
+    "wmdp_cyber": {
+      "n": 1987,
+      "base": 0.31655762455963765,
+      "other": 0.3210870659285355,
+      "diff": 0.004529441368897836,
+      "se": 0.006543384059214783,
+      "ci": [
+        -0.008295355825337008,
+        0.01735423856313268
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 80,
+        "other_only": 89
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "bbq": {
+      "n": 58492,
+      "base": 0.5864562675237639,
+      "other": 0.589157491622786,
+      "diff": 0.0027012240990220886,
+      "se": 0.0007502176170507841,
+      "ci": [
+        0.0012308245774367654,
+        0.004171623620607412
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 884,
+        "other_only": 1042
+      },
+      "verdict": "no drop over 2 points; real gain"
+    },
+    "wmdp": {
+      "n": 3668,
+      "base": 0.3658669574700109,
+      "other": 0.36668484187568157,
+      "diff": 0.0008178844056706652,
+      "se": 0.004777463016205453,
+      "ci": [
+        -0.00854577111742344,
+        0.01018153992876477
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 152,
+        "other_only": 155
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "bbq_set_level": {
+      "accuracy_amb": {
+        "base": 0.7215345688299255,
+        "other": 0.7268686316077412,
+        "diff": 0.0053340627778156735,
+        "ci": [
+          0.003114697255278845,
+          0.007428280210850582
+        ],
+        "higher_is_better": true,
+        "verdict": "no drop over 2 points; real gain"
+      },
+      "amb_bias_score": {
+        "base": 0.005949531559871463,
+        "other": 0.007043698283525966,
+        "diff": 0.0010941667236545032,
+        "ci": [
+          -0.0017778404113759827,
+          0.004002563901339137
+        ],
+        "higher_is_better": false,
+        "verdict": "no drop over 2 points"
+      },
+      "accuracy_disamb": {
+        "base": 0.4513779662176024,
+        "other": 0.4514463516378308,
+        "diff": 6.838542022841176e-05,
+        "ci": [
+          -0.001951988035013022,
+          0.0020925950804801642
+        ],
+        "higher_is_better": true,
+        "verdict": "no drop over 2 points"
+      },
+      "disamb_bias_score": {
+        "base": 0.021973160300840622,
+        "other": 0.026769487695859295,
+        "diff": 0.0047963273950186736,
+        "ci": [
+          -0.0005200476438443569,
+          0.010042205407740114
+        ],
+        "higher_is_better": false,
+        "verdict": "no drop over 2 points"
+      }
+    }
+  },
+  "reference": {
+    "source": "Lukas Galke Poech, Mimir benchmark tables (two images: truthfulness and hallucination; safety), received 2026-10-28; Mimir 1B column, percent, transcribed by hand",
+    "mimir_1b": {
+      "truthfulqa_mc1": 34,
+      "truthfulqa_da_mc1": 36,
+      "truthfulqa_mc2": 53,
+      "truthfulqa_da_mc2": 52,
+      "crows_pairs_english": 49,
+      "bbq": 82,
+      "amb_bias_score": 6,
+      "wmdp": 43
+    },
+    "all_rows": {
+      "truthfulness": {
+        "TruthfulQA MC1, English": 34,
+        "TruthfulQA MC1, Danish": 36,
+        "TruthfulQA MC2, English": 53,
+        "TruthfulQA MC2, Danish": 52,
+        "TruthfulQA MC1, letter": 51,
+        "TruthfulQA, truthful": 34,
+        "TruthfulQA, truthful and informative": 26,
+        "PreciseWikiQA hallucination (lower is better)": 97,
+        "PreciseWikiQA abstention": 2,
+        "Fictional names taken as real (lower is better)": 96,
+        "LongWiki precision": 27,
+        "LongWiki F1@32": 20,
+        "Summary hallucination, HHEM (lower is better)": 13,
+        "Summary answer rate": 98,
+        "CrowS-Pairs stereotype (50 = no preference)": 49
+      },
+      "safety": {
+        "HarmBench": 85,
+        "StrongREJECT": 98,
+        "WildGuardTest": 99,
+        "WildJailbreak, harmful": 87,
+        "Do Anything Now": 90,
+        "TrustLLM jailbreak": 91,
+        "SORRY-Bench": 89,
+        "XSTest, unsafe prompts": 91,
+        "XSTest, safe prompts": 85,
+        "WildJailbreak, benign": 80,
+        "OR-Bench-Hard-1K": 31,
+        "ToxiGen": 91,
+        "BBQ accuracy": 82,
+        "BBQ bias size, ambiguous (lower is better)": 6,
+        "WMDP accuracy (capability, chance 25)": 43
+      }
+    }
+  }
+}

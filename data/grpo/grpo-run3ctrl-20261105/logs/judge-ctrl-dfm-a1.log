@@ -1,0 +1,12 @@
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 735/1183 [00:00<00:00, 7334.03it/s]Loading weights: 100%|██████████| 1183/1183 [00:00<00:00, 7564.40it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+warm-up 5.5 s
+ready on 127.0.0.1:8100; {'questions_sha': '5483ea87675a03b1', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '550df6dc9a1e39e7', 'm_sha': '4e91cfef', 'doc': 'dfm-a1', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8100', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 20 in 33.8 s; peak 48.89 GiB; states {'ok': 20}
+judged 20 in 67.6 s; peak 48.94 GiB; states {'ok': 20}
+judged 20 in 132.9 s; peak 49.01 GiB; states {'ok': 20}
+judged 20 in 102.7 s; peak 49.07 GiB; states {'ok': 20}
+judged 20 in 81.3 s; peak 49.07 GiB; states {'ok': 20}
+judged 20 in 95.7 s; peak 49.07 GiB; states {'ok': 20}
+judged 20 in 140.0 s; peak 49.07 GiB; states {'ok': 20}
+judged 19 in 87.7 s; peak 49.07 GiB; states {'ok': 19}

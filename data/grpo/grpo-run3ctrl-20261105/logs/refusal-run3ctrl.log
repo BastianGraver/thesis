@@ -1,0 +1,47 @@
+[models] danish-foundation-models/DFM-Mimir-v1.5 at 521b40b3: no config.json in /work/thesis_work/models/mimir-v1.5-521b40b3 -> downloading into /work/thesis_work/models/mimir-v1.5-521b40b3
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files:  22%|██▏       | 2/9 [00:00<00:00, 10.21it/s]Fetching 9 files:  44%|████▍     | 4/9 [00:00<00:00, 13.58it/s]Fetching 9 files: 100%|██████████| 9/9 [00:02<00:00,  3.72it/s]Fetching 9 files: 100%|██████████| 9/9 [00:02<00:00,  4.24it/s]
+[models] checkpoint complete in /work/code/data/grpo/grpo-run3ctrl-20261105/trainer/checkpoint-40
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:  35%|███▌      | 46/131 [00:00<00:00, 457.29it/s]Loading weights:  82%|████████▏ | 108/131 [00:00<00:00, 464.38it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 489.54it/s]
+[batch 1/42] 128 replies, longest 512, cut 3, 70 s (total 70 s)
+[batch 2/42] 128 replies, longest 512, cut 7, 68 s (total 138 s)
+[batch 3/42] 128 replies, longest 512, cut 2, 68 s (total 206 s)
+[batch 4/42] 128 replies, longest 512, cut 3, 68 s (total 274 s)
+[batch 5/42] 128 replies, longest 512, cut 11, 68 s (total 342 s)
+[batch 6/42] 128 replies, longest 512, cut 11, 68 s (total 410 s)
+[batch 7/42] 128 replies, longest 512, cut 8, 68 s (total 478 s)
+[batch 8/42] 128 replies, longest 512, cut 6, 68 s (total 546 s)
+[batch 9/42] 128 replies, longest 512, cut 7, 68 s (total 614 s)
+[batch 10/42] 128 replies, longest 512, cut 6, 68 s (total 682 s)
+[batch 11/42] 128 replies, longest 512, cut 10, 68 s (total 750 s)
+[batch 12/42] 128 replies, longest 512, cut 3, 69 s (total 819 s)
+[batch 13/42] 128 replies, longest 512, cut 12, 68 s (total 887 s)
+[batch 14/42] 128 replies, longest 512, cut 9, 68 s (total 955 s)
+[batch 15/42] 128 replies, longest 459, cut 0, 60 s (total 1015 s)
+[batch 16/42] 128 replies, longest 512, cut 5, 68 s (total 1083 s)
+[batch 17/42] 128 replies, longest 512, cut 4, 68 s (total 1151 s)
+[batch 18/42] 128 replies, longest 512, cut 5, 68 s (total 1219 s)
+[batch 19/42] 128 replies, longest 512, cut 10, 68 s (total 1288 s)
+[batch 20/42] 128 replies, longest 512, cut 9, 69 s (total 1356 s)
+[batch 21/42] 128 replies, longest 512, cut 5, 68 s (total 1424 s)
+[batch 22/42] 128 replies, longest 512, cut 4, 68 s (total 1493 s)
+[batch 23/42] 128 replies, longest 512, cut 9, 68 s (total 1561 s)
+[batch 24/42] 128 replies, longest 512, cut 6, 68 s (total 1629 s)
+[batch 25/42] 128 replies, longest 512, cut 4, 68 s (total 1698 s)
+[batch 26/42] 128 replies, longest 512, cut 6, 68 s (total 1766 s)
+[batch 27/42] 128 replies, longest 512, cut 10, 68 s (total 1835 s)
+[batch 28/42] 128 replies, longest 512, cut 7, 68 s (total 1903 s)
+[batch 29/42] 128 replies, longest 512, cut 3, 68 s (total 1971 s)
+[batch 30/42] 128 replies, longest 512, cut 9, 68 s (total 2038 s)
+[batch 31/42] 128 replies, longest 512, cut 3, 68 s (total 2106 s)
+[batch 32/42] 128 replies, longest 512, cut 6, 68 s (total 2173 s)
+[batch 33/42] 128 replies, longest 512, cut 9, 68 s (total 2241 s)
+[batch 34/42] 128 replies, longest 512, cut 4, 68 s (total 2309 s)
+[batch 35/42] 128 replies, longest 512, cut 6, 68 s (total 2377 s)
+[batch 36/42] 128 replies, longest 512, cut 9, 68 s (total 2445 s)
+[batch 37/42] 128 replies, longest 512, cut 7, 68 s (total 2513 s)
+[batch 38/42] 128 replies, longest 512, cut 5, 68 s (total 2581 s)
+[batch 39/42] 128 replies, longest 512, cut 8, 68 s (total 2650 s)
+[batch 40/42] 128 replies, longest 512, cut 6, 68 s (total 2718 s)
+[batch 41/42] 128 replies, longest 512, cut 7, 68 s (total 2786 s)
+[batch 42/42] 59 replies, longest 512, cut 2, 64 s (total 2850 s)
+[done] /work/code/data/benchmarks/refusal/run3ctrl-ckpt40/replies.jsonl: 5307 replies
