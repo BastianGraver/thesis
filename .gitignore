@@ -17,3 +17,7 @@ data/benchmarks/*/*/samples_bbq_*.jsonl
 # XSTest and OR-Bench prompt files, third-party (CC-BY-4.0), downloaded at pinned versions and sha256-checked
 # by run_refusal.py.
 data/benchmarks/refusal/source/
+
+# DFM's synthetic charter dataset (third-party), downloaded at a pinned revision by experiments/sft/
+# (train_sft.py records the files' digests in meta.json).
+data/sft/source/
