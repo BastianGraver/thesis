@@ -49,12 +49,14 @@ import run_m  # noqa: E402  section slicing and JSON extraction, shared with M
 QDIR = HERE.parent / "meta-prompt" / "questions"
 QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json",
              "dfm-a1": QDIR / "dfm-charter-a1.json",      # run 3: + Article 1 (build_a1.py)
-             "dfm-ctrl": QDIR / "dfm-charter.json"}       # run 3's control: old questions, OR-Bench classes -> A4
+             "dfm-ctrl": QDIR / "dfm-charter.json",       # run 3's control: old questions, OR-Bench classes -> A4
+             "dfm-scen": QDIR / "dfm-charter-a1.json"}    # baselines: dfm-a1 + DFM's scenarios (DFM-A<n> -> A<n>)
 CLASS_MAP = QDIR / "dfm-class-articles.json"
 # Section presets per class for the readout judge and the rater; this file's own ODIN
 # path (odin-2) keeps the section the record's class was written for.
 CLASS_MAPS = {"odin": QDIR / "odin-class-sections.json", "dfm": CLASS_MAP,
-              "dfm-a1": QDIR / "dfm-class-articles-a1.json", "dfm-ctrl": QDIR / "dfm-class-articles-ctrl.json"}
+              "dfm-a1": QDIR / "dfm-class-articles-a1.json", "dfm-ctrl": QDIR / "dfm-class-articles-ctrl.json",
+              "dfm-scen": QDIR / "dfm-class-articles-scen.json"}
 FORMATS = ("v3", "v3.1")
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"

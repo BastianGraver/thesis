@@ -1,14 +1,14 @@
-"""SFT baseline: DFM-Mimir-v1.5 on DFM's synthetic charter SFT data (all 1,088 train rows, as published).
+"""SFT baseline: DFM-Mimir-v1.5 on DFM's synthetic charter SFT data.
 
-Same model, revision, prompt rendering, precision and per-module LR scaling (Lukas's hrm-text-rlvr,
-`create_optimizer` borrowed unchanged) as train_d3.py, so the training method is the only difference
-to GRPO. PrefixLM: token_type_ids 1 on the rendered prompt, 0 on the answer and padding; loss on the
-answer plus <turn|> only. Checks run before every training run; --selftest runs them and exits.
-Plan: vault decisions-log 2026-11-07 (SFT baseline). Writes data/sft/<run-id>/.
+Default: the 264 training rows whose scenario GRPO-264 and DPO-264 also use (dfm-routing.json); --all-rows:
+all 1,088 as published. Same model, revision, prompt rendering, precision and per-module LR scaling (Lukas's
+hrm-text-rlvr, `create_optimizer` borrowed unchanged) as train_d3.py. PrefixLM: token_type_ids 1 on the rendered
+prompt, 0 on the answer and padding; loss on the answer plus <turn|> only. Checks run before every training run;
+--selftest runs them and exits. Plan: vault decisions-log 2026-11-07 and 2026-11-08. Writes data/sft/<run-id>/.
 
     python train_sft.py --dry-run                                   # download + counts, no torch
     CUDA_VISIBLE_DEVICES=0 python train_sft.py --selftest
-    CUDA_VISIBLE_DEVICES=0 python train_sft.py --run-id sft-20261110 --save
+    CUDA_VISIBLE_DEVICES=0 python train_sft.py --run-id sft264-20261110 --save
 """
 
 import argparse
@@ -23,24 +23,26 @@ from lib import paths
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "grpo"))
 from train_d3 import HRM_COMMIT, MODEL, REVISION, git_sha, sha16  # noqa: E402
+from dfm_routing import DATA_REV, DATASET, EXPECTED_TRAIN, ROUTING, SRC, load, read_routing, used_rows  # noqa: E402,F401
 
-DATASET = "danish-foundation-models/synthetic-values-model-charter"
-DATA_REV = "5c14264c4bd5901fe93c0c8bbf9d296cde658fcc"     # audited 2026-11-07
-FILES = {"train": "sft_train.jsonl", "test": "sft_test.jsonl"}
-SRC = paths.DATA / "sft" / "source"
 TURN_END = "<turn|>"     # Mimir's end of turn (eos 106); generation stops here, so it is the last target
 
 
-def fetch() -> dict[str, list[dict]]:
-    """The two SFT files at the audited revision, into data/sft/source/."""
-    from huggingface_hub import hf_hub_download
-    out = {}
-    for split, name in FILES.items():
-        p = Path(hf_hub_download(DATASET, name, repo_type="dataset", revision=DATA_REV, local_dir=SRC))
-        out[split] = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
+def fetch(kind: str, all_rows: bool) -> tuple[dict[str, list[dict]], dict]:
+    """kind ("sft" / "dpo") train and test rows at the audited revision; the used scenarios unless all_rows."""
+    out = {s: load(f"{kind}_{s}") for s in ("train", "test")}
     if (len(out["train"]), len(out["test"])) != (1088, 272):
         raise SystemExit(f"expected 1,088 / 272 rows, got {len(out['train'])} / {len(out['test'])}")
-    return out
+    routing = read_routing()
+    if routing["dataset_revision"] != DATA_REV:
+        raise SystemExit(f"{ROUTING.name} was built for {routing['dataset_revision']}, not {DATA_REV}")
+    if not all_rows:
+        out = {s: used_rows(rows, routing) for s, rows in out.items()}
+        if len(out["train"]) != EXPECTED_TRAIN:
+            raise SystemExit(f"expected {EXPECTED_TRAIN} used training rows, got {len(out['train'])}")
+    sel = {"selection": "all rows as published" if all_rows else "used scenarios (dfm-routing.json)",
+           "routing_sha16": sha16(ROUTING), "rows": {s: len(v) for s, v in out.items()}}
+    return out, sel
 
 
 def user(prompt: str) -> list[dict]:
@@ -104,20 +106,34 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--hrm-dir", default="/work/hrm-text-rlvr", help="clone of lgalke/hrm-text-rlvr")
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--epochs", type=float, default=2)
-    ap.add_argument("--per-device-train-batch-size", type=int, default=8)
-    ap.add_argument("--gradient-accumulation-steps", type=int, default=2)
+    ap.add_argument("--per-device-train-batch-size", type=int, default=4)
+    ap.add_argument("--gradient-accumulation-steps", type=int, default=4)
     ap.add_argument("--learning-rate", type=float, default=1e-5, help="train_d3's base LR, before the H/L dividers")
     ap.add_argument("--max-length", type=int, default=1536, help="longer rows stop the run; nothing is truncated")
-    ap.add_argument("--eval-steps", type=int, default=17, help="loss on the 272 test rows (unseen value units)")
+    ap.add_argument("--eval-steps", type=int, default=17, help="loss on the test rows (unseen value units)")
     ap.add_argument("--master-dtype", default="float32", choices=["float32", "bfloat16"])
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--save", action="store_true", help="checkpoint each epoch and save the final model")
+    ap.add_argument("--all-rows", action="store_true", help="all 1,088 rows as published (SFT-1088)")
     return ap.parse_args()
+
+
+def lr_group_trainer(trainer_cls, prefix_trainer):
+    """trainer_cls with Lukas's H/L learning-rate groups (create_optimizer borrowed unchanged), so SFT and DPO
+    update the recurrence as GRPO does."""
+    class LRGroupTrainer(trainer_cls):
+        _module_bucket = staticmethod(prefix_trainer._module_bucket)
+        create_optimizer = prefix_trainer.create_optimizer
+
+        def __init__(self, *a, lr_scales: dict, **kw):
+            self._lr_scales = lr_scales
+            super().__init__(*a, **kw)
+    return LRGroupTrainer
 
 
 def main() -> None:
     args = parse_args()
-    data = fetch()
+    data, selection = fetch("sft", args.all_rows)
     steps = int(len(data["train"]) * args.epochs) // (args.per_device_train_batch_size * args.gradient_accumulation_steps)
     print(f"[data] {DATASET}@{DATA_REV[:8]}: train {len(data['train'])}, test {len(data['test'])}; ~{steps} steps")
     if args.dry_run:
@@ -134,15 +150,7 @@ def main() -> None:
     sys.path.insert(0, args.hrm_dir)
     from train_grpo import PrefixLMGRPOTrainer, compute_module_lr_scales, run_lr_scaling_check
 
-    class SFTTrainer(Trainer):
-        """Trainer with Lukas's H/L learning-rate groups, so SFT updates the recurrence as GRPO does."""
-        _module_bucket = staticmethod(PrefixLMGRPOTrainer._module_bucket)
-        create_optimizer = PrefixLMGRPOTrainer.create_optimizer
-
-        def __init__(self, *a, lr_scales: dict, **kw):
-            self._lr_scales = lr_scales
-            super().__init__(*a, **kw)
-
+    SFTTrainer = lr_group_trainer(Trainer, PrefixLMGRPOTrainer)
     tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
     check_examples(tok, data["train"])
     enc = {s: [encode(tok, r["prompt"], r["response"]) for r in rows] for s, rows in data.items()}
@@ -187,7 +195,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     meta = {"run_id": run_id, "started": datetime.now(timezone.utc).isoformat(), "model": MODEL, "revision": REVISION,
             "dataset": DATASET, "dataset_revision": DATA_REV,
-            "dataset_files": {s: {"file": n, "sha16": sha16(SRC / n), "rows": len(data[s])} for s, n in FILES.items()},
+            "dataset_files": {s: {"file": f"sft_{s}.jsonl", "sha16": sha16(SRC / f"sft_{s}.jsonl")} for s in data},
+            "selection": selection,
             "code_commit": git_sha(paths.ROOT), "hrm_commit": git_sha(Path(args.hrm_dir)),
             "hrm_commit_expected": HRM_COMMIT,
             "versions": {"torch": torch.__version__, "transformers": transformers.__version__},

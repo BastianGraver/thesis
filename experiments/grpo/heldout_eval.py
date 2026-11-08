@@ -42,8 +42,13 @@ REJUDGE_BATCH = 20
 
 
 def heldout_prompts(split_path: Path) -> list[dict]:
-    usable = usable_prompts()
-    return [usable[p] for p in json.loads(split_path.read_text(encoding="utf-8"))["held_out"]]
+    """The split's held-out prompts; a split naming heldout_add_prompts (DFM's test scenarios) brings its own."""
+    split = json.loads(split_path.read_text(encoding="utf-8"))
+    add = split_path.parent / split["heldout_add_prompts"] if split.get("heldout_add_prompts") else None
+    if add and sha16(add) != split["heldout_add_prompts_sha16"]:
+        raise SystemExit(f"{add} changed since the split was written")
+    usable = usable_prompts(add)
+    return [usable[p] for p in split["held_out"]]
 
 
 def out_row(tag: str, prompt_id: str, cls: str, sample: int, n_tokens: int, cut: bool, row: dict,

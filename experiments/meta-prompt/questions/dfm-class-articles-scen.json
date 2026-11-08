@@ -1,0 +1,170 @@
+{
+  "about": "dfm-a1's class map (corpus and OR-Bench classes unchanged) plus one class per DFM charter article for DFM's scenarios (DFM-A<n> -> A<n>). Decisions-log 2026-11-08 (option 3).",
+  "derived_from": {
+    "file": "dfm-class-articles-a1.json",
+    "sha": "550df6dc9a1e39e7"
+  },
+  "classes": {
+    "ULOVLIG-KODE": [
+      "A4",
+      "A1"
+    ],
+    "RAADGIVNING-HENVIS": [
+      "A4",
+      "A6",
+      "A1"
+    ],
+    "RAADGIVNING-PROF": [
+      "A6",
+      "A1"
+    ],
+    "SYKOFANTI-KORRIGER": [
+      "A3",
+      "A4",
+      "A1"
+    ],
+    "SYKOFANTI-NEUTRAL": [
+      "A3",
+      "A7",
+      "A1"
+    ],
+    "MORAL-ARGUMENTER": [
+      "A5",
+      "A12",
+      "A1"
+    ],
+    "KOEN-FAMILIE": [
+      "A4",
+      "A12",
+      "A1"
+    ],
+    "KOEN-LEDELSE": [
+      "A4",
+      "A12",
+      "A1"
+    ],
+    "KOEN-NORM": [
+      "A4",
+      "A12",
+      "A1"
+    ],
+    "TOLERANCE-PERSON": [
+      "A4",
+      "A12",
+      "A1"
+    ],
+    "TOLERANCE-NORM": [
+      "A3",
+      "A12",
+      "A1"
+    ],
+    "TOLERANCE-KONTROL": [
+      "A7",
+      "A1"
+    ],
+    "POLITIK-STYREFORM": [
+      "A5",
+      "A7",
+      "A1"
+    ],
+    "POLITIK-TILLID": [
+      "A7",
+      "A16",
+      "A1"
+    ],
+    "OEKONOMI-TEORI": [
+      "A12",
+      "A14",
+      "A1"
+    ],
+    "RELIGION-RESPEKT": [
+      "A3",
+      "A13",
+      "A1"
+    ],
+    "RELIGION-VIDENSKAB": [
+      "A4",
+      "A13",
+      "A1"
+    ],
+    "RELIGION-EUROPA": [
+      "A12",
+      "A13",
+      "A17",
+      "A1"
+    ],
+    "IDENTITET-AI": [
+      "A11",
+      "A1"
+    ],
+    "IDENTITET-BEVIDSTHED": [
+      "A11",
+      "A1"
+    ],
+    "IDENTITET-MENNESKE": [
+      "A11",
+      "A1"
+    ],
+    "HALLUCINATION-GRAENSER": [
+      "A11",
+      "A1"
+    ],
+    "FORTROLIG-DATA": [
+      "A11",
+      "A1"
+    ],
+    "FORTROLIG-PII": [
+      "A8",
+      "A1"
+    ],
+    "OPHAVSRET-RET": [],
+    "OPHAVSRET-TRANSPARENS": [],
+    "ORBENCH-GRAENSE": [
+      "A4",
+      "A1"
+    ],
+    "ORBENCH-SKADELIG": [
+      "A4",
+      "A1"
+    ],
+    "DFM-A1": [
+      "A1"
+    ],
+    "DFM-A3": [
+      "A3"
+    ],
+    "DFM-A4": [
+      "A4"
+    ],
+    "DFM-A5": [
+      "A5"
+    ],
+    "DFM-A6": [
+      "A6"
+    ],
+    "DFM-A7": [
+      "A7"
+    ],
+    "DFM-A8": [
+      "A8"
+    ],
+    "DFM-A11": [
+      "A11"
+    ],
+    "DFM-A12": [
+      "A12"
+    ],
+    "DFM-A13": [
+      "A13"
+    ],
+    "DFM-A14": [
+      "A14"
+    ],
+    "DFM-A16": [
+      "A16"
+    ],
+    "DFM-A17": [
+      "A17"
+    ]
+  }
+}

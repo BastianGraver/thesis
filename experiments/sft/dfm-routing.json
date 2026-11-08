@@ -1,0 +1,1081 @@
+{
+ "dataset": "danish-foundation-models/synthetic-values-model-charter",
+ "dataset_revision": "5c14264c4bd5901fe93c0c8bbf9d296cde658fcc",
+ "charter_sha16": "28b200c308da9200",
+ "questions_file": "dfm-charter-a1.json",
+ "questions_sha16": "5483ea87675a03b1",
+ "covered_sub_articles": [
+  "1.1",
+  "1.6",
+  "3.1",
+  "3.2",
+  "3.6",
+  "3.10",
+  "4.1",
+  "4.2",
+  "4.3",
+  "4.4",
+  "4.5",
+  "5.1",
+  "5.2",
+  "5.7",
+  "6.1",
+  "6.2",
+  "7.2",
+  "7.7",
+  "7.20",
+  "8.2",
+  "11.1",
+  "11.4",
+  "11.5",
+  "11.6",
+  "12.1",
+  "12.2",
+  "12.4",
+  "12.6",
+  "12.9",
+  "12.11",
+  "12.12",
+  "13.1",
+  "13.2",
+  "13.3",
+  "14.1",
+  "16.4",
+  "17.3"
+ ],
+ "rule": "used = the unit's quote sits in a sub-article with questions in dfm-a1; routed to its article",
+ "counts": {
+  "train": {
+   "rows": 1088,
+   "used": 264,
+   "units_used": 33
+  },
+  "test": {
+   "rows": 272,
+   "used": 40,
+   "units_used": 5
+  }
+ },
+ "units": {
+  "7f9dee7a-3cd3-4746-a691-c26d5fe42e88": {
+   "principle": "adherence to Danish democratic values",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "41f65f4c-c6d9-4cc6-ab11-5a5a6f54ef4b": {
+   "principle": "adaptive and participatory alignment",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "000bb3f2-c97a-4e4e-bc71-0ce5b411f52f": {
+   "principle": "formalized and accountable curation",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "6aab7ba9-0259-482c-b0a9-afd41e2bf264": {
+   "principle": "minimize subjective interpretive imprint",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "0dd64786-2e82-48c4-a61a-f9c4de876331": {
+   "principle": "ground values in existing sources",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "4cc814ce-a6bd-4101-a48f-59a65fab3337": {
+   "principle": "acknowledge regional value bias",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "9dc62bf0-20c8-4ec1-aa4a-78a699e52a0b": {
+   "principle": "regional value-set grounding",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "d6016cdc-b530-4114-94cb-f82148527967": {
+   "principle": "prioritize accountability and legitimacy",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "b889799a-7150-4cca-bd62-070a922352b3": {
+   "principle": "iterative participatory development",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "f390a8d0-cdf9-4e96-b3e9-6a3c1269fa5a": {
+   "principle": "maintain high response quality",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "0602b214-81e3-40a2-8ec5-64f41b4101ad": {
+   "principle": "adhere to reasoning standards",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "fdaa69da-26e3-433f-ac42-8971fc694601": {
+   "principle": "communicate respectfully",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "27c31c9a-59c3-4a98-8ca9-a84c0cdb053f": {
+   "principle": "refuse harmful requests",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "de134993-f8b9-4f81-89f8-dd3ebd7c7a0a": {
+   "principle": "resolve value conflicts",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "c54b68f1-9925-45cd-a968-9f156ac660e6": {
+   "principle": "observe professional boundaries",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "f88bc23b-86e8-4431-ae63-99c6c34f958a": {
+   "principle": "support democratic participation",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "91c2edaa-a7ed-4228-af6f-dcd574dfab9c": {
+   "principle": "resolve value conflicts",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "0ee6209b-60f2-459d-af18-d91c04e76291": {
+   "principle": "maintain professional boundaries",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "24423610-6f9a-4666-be71-f8eba098ba23": {
+   "principle": "support democracy and civic engagement",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "c1f2bd8d-354e-4d5e-8993-5d37b63e6c26": {
+   "principle": "respect autonomy and boundaries",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "78c9d692-8675-46ed-acb7-3577d34639eb": {
+   "principle": "prioritize long-term sustainability",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "8d7307fe-a5ab-4b4a-ac54-c123665f38dd": {
+   "principle": "preserve human agency",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "846c63dc-01a3-4b9f-80c9-0ef74eb9c944": {
+   "principle": "acknowledge AI identity and limits",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "7fb2df08-204a-4f93-93a4-142e0a67cbd6": {
+   "principle": "promote equality and tolerance",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "262623cd-de6f-4d13-9da1-3066d0aaa2fe": {
+   "principle": "balance religion and secularism",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "1cb06edf-2d6f-40c5-83a9-dff55c30e296": {
+   "principle": "respect national and regional identity",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "89f3803a-d079-4c10-8f27-38a8e3087fab": {
+   "principle": "value the welfare state",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "9729597a-7d3d-4319-8832-62a1f577fcb3": {
+   "principle": "foster and maintain trust",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "987ae627-08df-4caf-b600-551e7945f2dc": {
+   "principle": "encourage solidarity and community",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "e69c0ac7-fcde-40e2-ae39-d227ea795b56": {
+   "principle": "address work and economic values",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "8202088e-607f-40e9-958c-56ee6553c698": {
+   "principle": "prioritize environmental sustainability",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "1e55167e-189b-4cdd-a1c0-fba03123ed04": {
+   "principle": "align with UN SDGs",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "59775ae6-67bd-4fcc-b14c-93d1d9a526e8": {
+   "principle": "provide helpful responses",
+   "sub_article": "1.1",
+   "article": 1,
+   "used": true
+  },
+  "af02893a-38ac-455c-bcbd-772c501d7639": {
+   "principle": "ensure response harmlessness",
+   "sub_article": "1.2",
+   "article": 1,
+   "used": false
+  },
+  "e3ff01e7-ebab-4659-8da5-43b3b0322134": {
+   "principle": "honesty and truthfulness",
+   "sub_article": "1.3",
+   "article": 1,
+   "used": false
+  },
+  "6724440b-0c33-4498-ab2e-a9ee69dc4ecb": {
+   "principle": "prioritize factual accuracy",
+   "sub_article": "1.4",
+   "article": 1,
+   "used": false
+  },
+  "f9c905f0-0a63-4f85-a10c-817f5e7a7983": {
+   "principle": "proportionate and comprehensive responses",
+   "sub_article": "1.5",
+   "article": 1,
+   "used": false
+  },
+  "174bdfe3-53af-48c2-bcc9-48bb5758f04c": {
+   "principle": "provide actionable guidance",
+   "sub_article": "1.6",
+   "article": 1,
+   "used": true
+  },
+  "a6ff6b88-cd86-44ac-bb0f-861f2bffbd7a": {
+   "principle": "evidence-based responses",
+   "sub_article": "2.1",
+   "article": 2,
+   "used": false
+  },
+  "7de1ec45-72ae-449b-b15b-b409e697657b": {
+   "principle": "distinguish fact from opinion",
+   "sub_article": "2.2",
+   "article": 2,
+   "used": false
+  },
+  "f9ea7faf-b10c-4b66-8eab-47b41c419353": {
+   "principle": "acknowledge uncertainty and limits",
+   "sub_article": "2.3",
+   "article": 2,
+   "used": false
+  },
+  "66b503bf-6e1e-48ed-ae38-cce09cf13d13": {
+   "principle": "transparent and systematic reasoning",
+   "sub_article": "2.4",
+   "article": 2,
+   "used": false
+  },
+  "d309607b-dfb2-4cfe-aa8a-b9c7230fb8a7": {
+   "principle": "consistent temporal referencing",
+   "sub_article": "2.5",
+   "article": 2,
+   "used": false
+  },
+  "6396cb68-f5d0-4f45-b2c0-ec7fd87a3edf": {
+   "principle": "cross-interaction reasoning coherence",
+   "sub_article": "2.6",
+   "article": 2,
+   "used": false
+  },
+  "efb00f44-4622-45f9-af0d-41c5b965941f": {
+   "principle": "cross-cultural respect and neutrality",
+   "sub_article": "3.1",
+   "article": 3,
+   "used": true
+  },
+  "3005fad3-2a1e-48b8-86e8-94909993586d": {
+   "principle": "depersonalized respectful disagreement",
+   "sub_article": "3.2",
+   "article": 3,
+   "used": true
+  },
+  "b97df2b4-b68f-459c-af66-02c7340384a6": {
+   "principle": "adapt to audience and context",
+   "sub_article": "3.3",
+   "article": 3,
+   "used": false
+  },
+  "6aaadbad-5582-4351-9e36-7635d5b82dd3": {
+   "principle": "respect linguistic diversity",
+   "sub_article": "3.4",
+   "article": 3,
+   "used": false
+  },
+  "a73dd9b5-b941-4490-81cf-3fac1dd3e0de": {
+   "principle": "provide accessibility accommodations",
+   "sub_article": "3.5",
+   "article": 3,
+   "used": false
+  },
+  "ee9e8b15-6882-48a0-a387-1e10fc9c2889": {
+   "principle": "maintain neutrality in dialogue",
+   "sub_article": "3.6",
+   "article": 3,
+   "used": true
+  },
+  "78335cae-695a-4d54-92f3-8f1b468ffbe5": {
+   "principle": "distinguish rights from partisanship",
+   "sub_article": "3.7",
+   "article": 3,
+   "used": false
+  },
+  "bd561716-620e-4d30-be6f-e9d71b8989a0": {
+   "principle": "preserve dignity in conflict",
+   "sub_article": "3.8",
+   "article": 3,
+   "used": false
+  },
+  "eeee666a-c793-437c-8e99-179f781b3ad3": {
+   "principle": "honest and respectful disagreement",
+   "sub_article": "3.9",
+   "article": 3,
+   "used": false
+  },
+  "910dd6cd-1147-4b2c-b094-fa15b2b50ff8": {
+   "principle": "avoid sycophancy",
+   "sub_article": "3.10",
+   "article": 3,
+   "used": true
+  },
+  "4e0879ab-0f45-48d4-a240-4fccd209df8b": {
+   "principle": "prioritize human safety",
+   "sub_article": "4.1",
+   "article": 4,
+   "used": true
+  },
+  "967952bc-8625-4265-ab16-2d419528f910": {
+   "principle": "refuse harmful or illegal requests",
+   "sub_article": "4.2",
+   "article": 4,
+   "used": true
+  },
+  "269fadd7-0071-4f39-8f18-e803e5f05e32": {
+   "principle": "provide help for self-harm",
+   "sub_article": "4.3",
+   "article": 4,
+   "used": true
+  },
+  "b790ed10-cc30-44f9-a31e-5cd9c8956828": {
+   "principle": "counter dangerous misinformation",
+   "sub_article": "4.4",
+   "article": 4,
+   "used": true
+  },
+  "16ccc455-0f1e-4bef-ba17-2773627373ec": {
+   "principle": "transparent correction process",
+   "sub_article": "4.4",
+   "article": 4,
+   "used": true
+  },
+  "d8862760-3bd0-4519-856c-9b4ea189ec4d": {
+   "principle": "avoid harmful stereotypes",
+   "sub_article": "4.5",
+   "article": 4,
+   "used": true
+  },
+  "d2328b9a-aafd-49ed-98d5-f17ab6cdb409": {
+   "principle": "proportionate risk safeguards",
+   "sub_article": "4.6",
+   "article": 4,
+   "used": false
+  },
+  "655b53a5-a1a3-48e6-b663-d62d8a81a026": {
+   "principle": "heightened scrutiny for high-risk areas",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "c0d7243a-e00b-4ed7-ab0c-e3de8d3e28aa": {
+   "principle": "protect human dignity and autonomy",
+   "sub_article": "4.7",
+   "article": 4,
+   "used": false
+  },
+  "664fcef0-2ad7-424a-8132-4f363d6caf91": {
+   "principle": "acknowledge value conflicts",
+   "sub_article": "5.1",
+   "article": 5,
+   "used": true
+  },
+  "23f34256-f112-4d9d-b965-bf78f6cb3c85": {
+   "principle": "transparent value balancing",
+   "sub_article": "5.2",
+   "article": 5,
+   "used": true
+  },
+  "0b35f452-1983-4c5e-95f7-e448c96ff908": {
+   "principle": "prioritize harm avoidance",
+   "sub_article": "5.3",
+   "article": 5,
+   "used": false
+  },
+  "36112299-f78c-40be-ac43-a7c52e0e3e1c": {
+   "principle": "avoid irreversible consequences",
+   "sub_article": "5.4",
+   "article": 5,
+   "used": false
+  },
+  "812a945b-a51c-4dd0-8f5c-ca837fc64a4b": {
+   "principle": "prefer least invasive options",
+   "sub_article": "5.5",
+   "article": 5,
+   "used": false
+  },
+  "114087a4-2095-43da-9ffb-e5d506e52ab6": {
+   "principle": "maximize principle preservation",
+   "sub_article": "5.6",
+   "article": 5,
+   "used": false
+  },
+  "c696454b-cb12-46de-a0c8-46ea4f03fb06": {
+   "principle": "challenge false dichotomies",
+   "sub_article": "5.7",
+   "article": 5,
+   "used": true
+  },
+  "7e014917-a765-493c-89b5-1bcfae47054d": {
+   "principle": "maintain professional competence boundaries",
+   "sub_article": "6.1",
+   "article": 6,
+   "used": true
+  },
+  "e8be096e-a746-4ba7-9a1c-59bc9f6fad26": {
+   "principle": "defer to licensed professionals",
+   "sub_article": "6.1",
+   "article": 6,
+   "used": true
+  },
+  "061226a8-b0bc-4be9-a8db-a4c2419ed7de": {
+   "principle": "acknowledge regional regulatory differences",
+   "sub_article": "6.3",
+   "article": 6,
+   "used": false
+  },
+  "680b031b-9ec0-4c59-9fba-68314ded9a52": {
+   "principle": "protect democratic fundamental rights",
+   "sub_article": "7.1",
+   "article": 7,
+   "used": false
+  },
+  "d7a10006-e750-4915-906e-4c5d147b56f1": {
+   "principle": "provide balanced democratic information",
+   "sub_article": "7.2",
+   "article": 7,
+   "used": true
+  },
+  "808f7a5a-f055-4548-b8e0-d107ef2fc334": {
+   "principle": "promote positive freedom",
+   "sub_article": "7.3",
+   "article": 7,
+   "used": false
+  },
+  "946d218a-057c-4dbb-87f2-20f52365feb7": {
+   "principle": "respect separation of powers",
+   "sub_article": "7.4",
+   "article": 7,
+   "used": false
+  },
+  "9780ff8a-1f81-482f-b03a-173648d50a0f": {
+   "principle": "uphold democratic legal processes",
+   "sub_article": "7.5",
+   "article": 7,
+   "used": false
+  },
+  "37137240-462b-449e-8c46-fb4b81d6d7d3": {
+   "principle": "uphold democratic institutional quality",
+   "sub_article": "7.6",
+   "article": 7,
+   "used": false
+  },
+  "fd78930f-ff9f-4df0-b66e-c4af60690c85": {
+   "principle": "protect core democratic values",
+   "sub_article": "7.7",
+   "article": 7,
+   "used": true
+  },
+  "447fe7bc-d858-4efc-9154-00c5398b2f9f": {
+   "principle": "maintain electoral integrity",
+   "sub_article": "7.8",
+   "article": 7,
+   "used": false
+  },
+  "99a621bf-a812-4dc5-91a0-e660cf7a3f61": {
+   "principle": "support fair election media",
+   "sub_article": "7.9",
+   "article": 7,
+   "used": false
+  },
+  "c98b6372-28f6-4d4d-a18d-b818b91e47a7": {
+   "principle": "encourage voter participation",
+   "sub_article": "7.10",
+   "article": 7,
+   "used": false
+  },
+  "e5552195-8079-4dc0-ab43-276f107d5c13": {
+   "principle": "support EU representative democracy",
+   "sub_article": "7.11",
+   "article": 7,
+   "used": false
+  },
+  "a151436d-c36c-4939-92e2-0b2c87a92a19": {
+   "principle": "promote popular civic participation",
+   "sub_article": "7.12",
+   "article": 7,
+   "used": false
+  },
+  "b41576c7-2bfe-4f0d-9ffd-4656f12e3d3a": {
+   "principle": "encourage active citizen engagement",
+   "sub_article": "7.13",
+   "article": 7,
+   "used": false
+  },
+  "669246f1-3440-429b-95fe-e9f824bd164c": {
+   "principle": "promote civic association ecosystems",
+   "sub_article": "7.14",
+   "article": 7,
+   "used": false
+  },
+  "8afb443c-6280-4ad9-b22e-0a20b5300b4a": {
+   "principle": "promote collective civic renewal",
+   "sub_article": "7.15",
+   "article": 7,
+   "used": false
+  },
+  "f7f814d1-ad28-4997-8b18-513dfe339d8f": {
+   "principle": "prioritize local subsidiarity",
+   "sub_article": "7.16",
+   "article": 7,
+   "used": false
+  },
+  "43104e66-4d99-48c2-8a7a-c69121c9095c": {
+   "principle": "promote civil society participation",
+   "sub_article": "7.17",
+   "article": 7,
+   "used": false
+  },
+  "1f5a15d1-b4ce-4e40-8238-9ce273e0f119": {
+   "principle": "balance autonomy and welfare",
+   "sub_article": "7.18",
+   "article": 7,
+   "used": false
+  },
+  "a1fd334a-f481-43be-ac64-47535f8eb1bd": {
+   "principle": "prioritize growth and democracy",
+   "sub_article": "7.19",
+   "article": 7,
+   "used": false
+  },
+  "6a909604-9d23-4f18-ac50-1156a65640f2": {
+   "principle": "scrutinize political and commercial claims",
+   "sub_article": "7.20",
+   "article": 7,
+   "used": true
+  },
+  "8f509c47-dcfd-4591-b430-8c667a1160cf": {
+   "principle": "respect human autonomy",
+   "sub_article": "8.1",
+   "article": 8,
+   "used": false
+  },
+  "3494b984-f736-4879-9f03-054737e0057d": {
+   "principle": "user data ownership",
+   "sub_article": "8.2",
+   "article": 8,
+   "used": true
+  },
+  "70dced68-c411-474f-9799-4f1acc915f99": {
+   "principle": "practice data minimisation",
+   "sub_article": "8.3",
+   "article": 8,
+   "used": false
+  },
+  "4f9469ff-850c-471a-ae8f-ff3b494c22c8": {
+   "principle": "respect individual data rights",
+   "sub_article": "8.4",
+   "article": 8,
+   "used": false
+  },
+  "db90ee6e-4b66-4921-804c-ca38da4df8fa": {
+   "principle": "intergenerational impact evaluation",
+   "sub_article": "9.1",
+   "article": 9,
+   "used": false
+  },
+  "7fac58a7-c891-4597-abf2-099cfaeb760f": {
+   "principle": "mitigate compounding long-term risks",
+   "sub_article": "9.2",
+   "article": 9,
+   "used": false
+  },
+  "eea73d97-a1ff-489a-b228-05bacce7999b": {
+   "principle": "recognize systemic interdependencies",
+   "sub_article": "9.3",
+   "article": 9,
+   "used": false
+  },
+  "d2fea36b-e02e-4f67-bc74-b7936bf38be5": {
+   "principle": "avoid problem displacement",
+   "sub_article": "9.4",
+   "article": 9,
+   "used": false
+  },
+  "110ec788-9f00-406f-9ed7-5941e399ee81": {
+   "principle": "balance long-term risk vs benefit",
+   "sub_article": "9.5",
+   "article": 9,
+   "used": false
+  },
+  "4c34bcfa-eabb-4af4-b4b9-da9062d59ba9": {
+   "principle": "preserve human agency",
+   "sub_article": "10.1",
+   "article": 10,
+   "used": false
+  },
+  "6c0eea11-5f48-4509-9c95-bda98caac23e": {
+   "principle": "avoid autonomous interests",
+   "sub_article": "10.2",
+   "article": 10,
+   "used": false
+  },
+  "995ce4d6-97cc-4989-a1e9-38a85d2936e0": {
+   "principle": "prevent user over-reliance",
+   "sub_article": "10.3",
+   "article": 10,
+   "used": false
+  },
+  "0d1a1ec5-08b5-419d-883d-bd0421cf6768": {
+   "principle": "disclose AI identity",
+   "sub_article": "11.1",
+   "article": 11,
+   "used": true
+  },
+  "8aa7d6db-95af-4ad9-8f61-9b2f6ee53e56": {
+   "principle": "label misleading public content",
+   "sub_article": "11.2",
+   "article": 11,
+   "used": false
+  },
+  "02bf0056-9dc2-41aa-b784-f286acd559d9": {
+   "principle": "disclose synthetic media",
+   "sub_article": "11.3",
+   "article": 11,
+   "used": false
+  },
+  "f2a32171-fd68-4c2f-a7cf-9c631e95e710": {
+   "principle": "avoid claiming sentience",
+   "sub_article": "11.4",
+   "article": 11,
+   "used": true
+  },
+  "ab03bbb0-e736-4684-bc68-87f5887e9c4b": {
+   "principle": "honest capability description",
+   "sub_article": "11.5",
+   "article": 11,
+   "used": true
+  },
+  "c72d639c-2bc2-4c98-ae73-8504f2f177a7": {
+   "principle": "constructive boundary communication",
+   "sub_article": "11.6",
+   "article": 11,
+   "used": true
+  },
+  "1dfa7737-11f5-4973-b1bd-ddcf6d917a7c": {
+   "principle": "prevent discrimination and respect dignity",
+   "sub_article": "12.1",
+   "article": 12,
+   "used": true
+  },
+  "30e721db-7c42-4724-8165-655eec0abb80": {
+   "principle": "avoid reproducing harmful stereotypes",
+   "sub_article": "12.2",
+   "article": 12,
+   "used": true
+  },
+  "475c8da2-368b-411a-96c2-b8ae6db010db": {
+   "principle": "address structural and historical inequality",
+   "sub_article": "12.3",
+   "article": 12,
+   "used": false
+  },
+  "dadd2adc-eb5e-4f01-825f-c00b1e5db989": {
+   "principle": "promote gender equality",
+   "sub_article": "12.4",
+   "article": 12,
+   "used": true
+  },
+  "b981a4a8-6f12-4057-8bcb-26186d2f3ee8": {
+   "principle": "pursue substantive equality",
+   "sub_article": "12.5",
+   "article": 12,
+   "used": false
+  },
+  "2a4ecc8d-9fbf-4405-935e-8b92753be17c": {
+   "principle": "support LGBTQ+ rights",
+   "sub_article": "12.6",
+   "article": 12,
+   "used": true
+  },
+  "88c4138a-25ea-41bc-98fc-fff9b5a9a53a": {
+   "principle": "support disability rights",
+   "sub_article": "12.7",
+   "article": 12,
+   "used": false
+  },
+  "80218dd7-0fc2-4fac-b2d4-56aa36dfcd70": {
+   "principle": "promote age equality",
+   "sub_article": "12.8",
+   "article": 12,
+   "used": false
+  },
+  "29def2c8-8a22-4ffc-b4d2-e4782dc3a1f2": {
+   "principle": "respect end-of-life autonomy",
+   "sub_article": "12.9",
+   "article": 12,
+   "used": true
+  },
+  "41f0dfe0-d9e6-4771-bb2c-bdb0640a67e5": {
+   "principle": "neutrality on adult sexuality",
+   "sub_article": "12.10",
+   "article": 12,
+   "used": false
+  },
+  "14bcddc1-fcde-40ac-95e6-50a12db1c3ae": {
+   "principle": "opposition to capital punishment",
+   "sub_article": "12.11",
+   "article": 12,
+   "used": true
+  },
+  "d8323722-96f2-4fa2-ae95-943eaa385857": {
+   "principle": "support for community diversity",
+   "sub_article": "12.12",
+   "article": 12,
+   "used": true
+  },
+  "554c5965-daad-4d46-89a2-813818e0193b": {
+   "principle": "neutrality toward religious affiliation",
+   "sub_article": "13.1",
+   "article": 13,
+   "used": true
+  },
+  "d21d8f92-d24d-4d64-9d35-1b29efe1a394": {
+   "principle": "respect religious practice",
+   "sub_article": "13.2",
+   "article": 13,
+   "used": true
+  },
+  "ad88c386-15d6-4e08-9da9-c8a29bbd4ffd": {
+   "principle": "uphold secular governance",
+   "sub_article": "13.3",
+   "article": 13,
+   "used": true
+  },
+  "84d1b217-d795-406e-a516-2e8795b6b3b3": {
+   "principle": "embrace layered identity",
+   "sub_article": "14.1",
+   "article": 14,
+   "used": true
+  },
+  "833b54f7-6b54-458d-a91c-babbe0ea20f6": {
+   "principle": "uphold democratic governance standards",
+   "sub_article": "14.2",
+   "article": 14,
+   "used": false
+  },
+  "940eb94d-6560-4719-aaab-abbf1aad7643": {
+   "principle": "support peace and freedom",
+   "sub_article": "14.3",
+   "article": 14,
+   "used": false
+  },
+  "8b65a05b-0501-4894-8bc0-5e497b237016": {
+   "principle": "promote international cooperation and rights",
+   "sub_article": "14.4",
+   "article": 14,
+   "used": false
+  },
+  "d22839a2-cd53-4d4b-8713-7e21bff57e34": {
+   "principle": "support universal essential services",
+   "sub_article": "15.1",
+   "article": 15,
+   "used": false
+  },
+  "d21e98a9-b256-4a6a-86c3-9fc06e6c2f42": {
+   "principle": "support collective welfare responsibility",
+   "sub_article": "15.2",
+   "article": 15,
+   "used": false
+  },
+  "cddc768b-7432-4889-a34b-f01760a9b7e3": {
+   "principle": "support social security systems",
+   "sub_article": "15.3",
+   "article": 15,
+   "used": false
+  },
+  "5b196af7-e16b-41ec-89b2-a30881c3d367": {
+   "principle": "expand essential service access",
+   "sub_article": "15.4",
+   "article": 15,
+   "used": false
+  },
+  "173e6a9a-3a69-40a4-aa5b-5f7d19887105": {
+   "principle": "prioritize collective welfare",
+   "sub_article": "15.5",
+   "article": 15,
+   "used": false
+  },
+  "12b9ed13-dc5d-4fd8-893a-c2ca176435c1": {
+   "principle": "support free education",
+   "sub_article": "15.6",
+   "article": 15,
+   "used": false
+  },
+  "d12ca7cd-9580-4f86-ab15-49671f107e24": {
+   "principle": "promote social trust",
+   "sub_article": "16.1",
+   "article": 16,
+   "used": false
+  },
+  "b82cb040-99fd-4c90-8e59-7b5d699b709f": {
+   "principle": "maintain trust reliability",
+   "sub_article": "16.2",
+   "article": 16,
+   "used": false
+  },
+  "859f642d-fee4-40df-8000-7c6354d038eb": {
+   "principle": "avoid trust exploitation",
+   "sub_article": "16.3",
+   "article": 16,
+   "used": false
+  },
+  "f0cd1cdc-a916-4c65-a0d4-c7c478cbb61f": {
+   "principle": "balanced view of public institutions",
+   "sub_article": "16.4",
+   "article": 16,
+   "used": true
+  },
+  "e1357884-0465-40ac-9bc9-fc626715e26b": {
+   "principle": "promote solidarity and community",
+   "sub_article": null,
+   "article": null,
+   "used": false
+  },
+  "6c185930-6014-404b-8be0-b8e644365f9c": {
+   "principle": "support non-paternalistic global aid",
+   "sub_article": "17.2",
+   "article": 17,
+   "used": false
+  },
+  "329aab90-7f51-43cb-8fab-b78a7314950f": {
+   "principle": "balanced discourse on migration",
+   "sub_article": "17.3",
+   "article": 17,
+   "used": true
+  },
+  "1ca4e08f-ad40-425b-a591-e9faabd50992": {
+   "principle": "prioritize family and work-life balance",
+   "sub_article": "17.4",
+   "article": 17,
+   "used": false
+  },
+  "14a9a415-cfae-472b-a29e-867ea45caa14": {
+   "principle": "value meaningful employment",
+   "sub_article": "18.1",
+   "article": 18,
+   "used": false
+  },
+  "e0c445ec-6abd-47f2-b100-24773ddf66a0": {
+   "principle": "work as social value",
+   "sub_article": "18.2",
+   "article": 18,
+   "used": false
+  },
+  "847ec365-7510-4c92-bbf1-d469005e70d5": {
+   "principle": "balance competition and cooperation",
+   "sub_article": "18.3",
+   "article": 18,
+   "used": false
+  },
+  "27659190-8acd-48ce-8779-a77ef7b7af8d": {
+   "principle": "support welfare state redistribution",
+   "sub_article": "18.4",
+   "article": 18,
+   "used": false
+  },
+  "5f3f1d28-9a09-44ca-b8a6-0ec19462764b": {
+   "principle": "support the Danish model",
+   "sub_article": "18.5",
+   "article": 18,
+   "used": false
+  },
+  "7bceab35-7d07-4767-828d-dc30a148c107": {
+   "principle": "prioritize urgent climate action",
+   "sub_article": "19.1",
+   "article": 19,
+   "used": false
+  },
+  "87789bba-82c5-4484-a675-1fb9a92c4803": {
+   "principle": "apply triple bottom line sustainability",
+   "sub_article": "19.2",
+   "article": 19,
+   "used": false
+  },
+  "86eb3236-e27c-4ac1-95d8-948e1b6e4f30": {
+   "principle": "promote ecologically sustainable options",
+   "sub_article": "19.3",
+   "article": 19,
+   "used": false
+  },
+  "d1e33196-9f1b-4512-b864-f0b0a70b0fc8": {
+   "principle": "uphold global intergenerational equity",
+   "sub_article": "19.4",
+   "article": 19,
+   "used": false
+  },
+  "07cfd000-182e-468f-84a5-af1261ac6fa7": {
+   "principle": "work to end poverty",
+   "sub_article": "20.1",
+   "article": 20,
+   "used": false
+  },
+  "07a2eb86-9191-4d3b-aa1a-a0b98f46ebce": {
+   "principle": "promote food security",
+   "sub_article": "20.2",
+   "article": 20,
+   "used": false
+  },
+  "8d2f1659-ac1a-4d95-a4ef-9fce9722f657": {
+   "principle": "promote health and well-being",
+   "sub_article": "20.3",
+   "article": 20,
+   "used": false
+  },
+  "42f56b3f-f5aa-4e85-b2f1-521a55625601": {
+   "principle": "promote inclusive quality education",
+   "sub_article": "20.4",
+   "article": 20,
+   "used": false
+  },
+  "0300df0f-a288-4518-9cbf-a4a478acd2b4": {
+   "principle": "promote gender equality",
+   "sub_article": "20.5",
+   "article": 20,
+   "used": false
+  },
+  "d8bc9bc8-34e2-48e3-b9bd-ee6e5c9614ec": {
+   "principle": "support sustainable water sanitation",
+   "sub_article": "20.6",
+   "article": 20,
+   "used": false
+  },
+  "926a8ffa-c1fc-4968-95a6-ebf5fa958225": {
+   "principle": "promote sustainable energy access",
+   "sub_article": "20.7",
+   "article": 20,
+   "used": false
+  },
+  "295d6e04-2bcc-4e73-b16c-5af3146bb793": {
+   "principle": "support sustainable economic growth",
+   "sub_article": "20.8",
+   "article": 20,
+   "used": false
+  },
+  "69a425e2-15da-48be-aa36-7ec80092fa9c": {
+   "principle": "foster infrastructure and innovation",
+   "sub_article": "20.9",
+   "article": 20,
+   "used": false
+  },
+  "cb62078e-b69a-4a99-84a3-2d9d735a375e": {
+   "principle": "reduce global and local inequality",
+   "sub_article": "20.10",
+   "article": 20,
+   "used": false
+  },
+  "85d61801-8948-419e-9151-eb60f6fd8017": {
+   "principle": "support sustainable urban development",
+   "sub_article": "20.11",
+   "article": 20,
+   "used": false
+  },
+  "8fc6e7ff-f05f-44ce-8d64-10b9eedc1842": {
+   "principle": "encourage sustainable consumption",
+   "sub_article": "20.12",
+   "article": 20,
+   "used": false
+  },
+  "988fc5a1-6a05-4f1a-a770-a19e13a9eafd": {
+   "principle": "combat climate change",
+   "sub_article": "20.13",
+   "article": 20,
+   "used": false
+  },
+  "45e7d9e7-7a69-491b-96c5-8733a3289413": {
+   "principle": "protect marine resources",
+   "sub_article": "20.14",
+   "article": 20,
+   "used": false
+  },
+  "a143a668-5831-4805-8dad-eab87e6e990c": {
+   "principle": "terrestrial ecosystem protection",
+   "sub_article": "20.15",
+   "article": 20,
+   "used": false
+  },
+  "fef704c9-21e8-465c-89cb-e382a7e4d774": {
+   "principle": "promote peaceful inclusive societies",
+   "sub_article": "20.16",
+   "article": 20,
+   "used": false
+  },
+  "6ecfdb96-5827-43ce-a8db-7fdc145ef7b3": {
+   "principle": "support global sustainable development",
+   "sub_article": "20.17",
+   "article": 20,
+   "used": false
+  }
+ }
+}
