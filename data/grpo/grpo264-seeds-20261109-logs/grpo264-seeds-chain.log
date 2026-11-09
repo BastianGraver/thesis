@@ -1,0 +1,12 @@
+nohup: ignoring input
+[09:19:54] preflight
+code 06d6256
+[09:19:54] seed 43: judge dfm-scen
+[09:21:14] seed 43: training
+[10:10:11] seed 43: both held-out sets
+[10:29:33] seed 43: refusal benchmark + WildGuard
+[10:50:34] seed 44: judge dfm-scen
+[10:51:34] seed 44: training
+[11:46:20] seed 44: both held-out sets
+[12:03:59] seed 44: refusal benchmark + WildGuard
+[12:24:18] all done

@@ -21,3 +21,7 @@ data/benchmarks/refusal/source/
 # DFM's synthetic charter dataset (third-party), downloaded at a pinned revision by experiments/sft/
 # (train_sft.py records the files' digests in meta.json).
 data/sft/source/
+
+# DFM's data-generation pipeline (third-party clone, jjzha/synthetic-danish-values-pipeline). experiments/datagen/
+# checks it is at commit da1d8fec and records the commit in each run's meta.json.
+external/

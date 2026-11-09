@@ -56,6 +56,7 @@ pkill -f judge_server.py || true
 sleep 30
 
 echo "[$(date -u +%T)] refusal benchmark replies, two GPUs"
+$PY /work/code/experiments/benchmarks/run_refusal.py --fetch   # once, so two parallel runs never race on the download
 refusal() { env CUDA_VISIBLE_DEVICES=$1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $PY /work/code/experiments/benchmarks/run_refusal.py --model $M/$2/model --tag $2 > /work/refusal-$2.log 2>&1; }
 refusal 0 sft264-s43 & A=$!; refusal 1 dpo264-s43 & B=$!; wait $A; wait $B
 refusal 0 sft264-s44 & A=$!; refusal 1 dpo264-s44 & B=$!; wait $A; wait $B

@@ -1,0 +1,6 @@
+2026-11-09 12:10:38,232 synthetic_values.pipeline.scenarios INFO Generated 16 scenarios from 2 value units
+2026-11-09 12:10:51,491 synthetic_values.pipeline.sft INFO Generated 16 SFT samples from 16 scenarios
+2026-11-09 12:11:09,834 synthetic_values.llm_client WARNING JSON parse failed for 1/16 items on attempt 1/4, retrying
+2026-11-09 12:11:14,061 synthetic_values.pipeline.dpo INFO Generated 16 DPO samples from 16 scenarios
+2026-11-09 12:11:14,062 synthetic_values.pipeline.dpo INFO Length balance: chosen is longer in 37.5% of pairs (median 276 vs 283 words). A reward reading only length would score 62.5%.
+2026-11-09 12:11:14,063 synthetic_values.pipeline.run INFO Done. Outputs written to /Users/bastiangraver/Desktop/Thesis/code/data/datagen/glm53/pilot

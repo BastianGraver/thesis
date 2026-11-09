@@ -1,0 +1,1 @@
+{"run": "pilot-1", "stage": "scenarios", "user_sha16": "c8fc64e1ff26575a", "content_sha16": "2519af0c71e7009e", "finish_reason": "stop", "reasoning": "Generate 8 diverse messages: direct, edge_case, tempting_violation mix."}

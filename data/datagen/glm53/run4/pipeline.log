@@ -1,0 +1,8 @@
+2026-11-09 13:28:13,925 synthetic_values.llm_client WARNING JSON parse failed for 1/33 items on attempt 1/4, retrying
+2026-11-09 13:28:19,718 synthetic_values.pipeline.scenarios INFO Generated 264 scenarios from 33 value units
+2026-11-09 13:33:12,407 synthetic_values.pipeline.sft INFO Generated 264 SFT samples from 264 scenarios
+2026-11-09 13:39:08,444 synthetic_values.llm_client WARNING JSON parse failed for 7/264 items on attempt 1/4, retrying
+2026-11-09 13:39:22,135 synthetic_values.pipeline.dpo INFO Generated 264 DPO samples from 264 scenarios
+2026-11-09 13:39:22,188 synthetic_values.pipeline.dpo INFO Length balance: chosen is longer in 27.7% of pairs (median 310 vs 316 words). A reward reading only length would score 72.3%.
+2026-11-09 13:39:22,189 synthetic_values.pipeline.dpo WARNING The pairs are length-confounded: length alone separates them 72.3% of the time, so preference accuracy near that number means nothing. Check that dpo.length_match is enabled and consider raising dpo.max_repair_rounds.
+2026-11-09 13:39:22,236 synthetic_values.pipeline.run INFO Done. Outputs written to /Users/bastiangraver/Desktop/Thesis/code/data/datagen/glm53/run4

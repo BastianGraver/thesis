@@ -1,0 +1,15 @@
+nohup: ignoring input
+[09:18:10] preflight
+code 06d6256
+[09:18:10] GPU 0: SFT-264 seed 43
+[09:18:10] GPU 1: SFT-264 seed 44
+[09:21:53] GPU 1: DPO-264 seed 44
+[09:22:12] GPU 0: DPO-264 seed 43
+[09:26:18] GPU 1: done
+[09:26:33] GPU 0: done
+[09:26:33] judge dfm-scen (GPU 1); held-out sets (GPU 0)
+[09:28:33]   sft264-s43
+[09:55:22]   dpo264-s43
+[10:20:15]   sft264-s44
+[10:47:27]   dpo264-s44
+[11:14:06] refusal benchmark replies, two GPUs

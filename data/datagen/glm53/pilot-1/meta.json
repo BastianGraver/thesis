@@ -1,0 +1,109 @@
+{
+ "run_id": "pilot-1",
+ "seed": 0,
+ "endpoint": "https://ai.cloud.sdu.dk/v1",
+ "model": "zai-org/GLM-5.3",
+ "reasoning_effort": "high",
+ "concurrency": 4,
+ "stages": [
+  "scenarios"
+ ],
+ "pipeline": {
+  "repo": "jjzha/synthetic-danish-values-pipeline",
+  "commit": "da1d8fec86d25585cc2606cb25fffb12b4041b8c",
+  "config": "configs/default.yaml",
+  "changes": {
+   "llm.model": [
+    "google/gemma-4-31B-it",
+    "zai-org/GLM-5.3"
+   ],
+   "llm.seed": [
+    0,
+    0
+   ],
+   "scenarios.num_per_value_unit": [
+    4,
+    8
+   ],
+   "output_dir": [
+    "outputs_danish",
+    "data/datagen/glm53/pilot-1"
+   ]
+  }
+ },
+ "config": {
+  "llm": {
+   "model": "zai-org/GLM-5.3",
+   "tokenizer": null,
+   "tensor_parallel_size": 8,
+   "gpu_memory_utilization": 0.95,
+   "dtype": "auto",
+   "max_model_len": 8192,
+   "trust_remote_code": true,
+   "quantization": null,
+   "seed": 0,
+   "temperature": 1.0,
+   "max_tokens": 4096,
+   "top_p": 0.95,
+   "max_retries": 4,
+   "guided_json": false
+  },
+  "segmentation": {
+   "temperature": 0.3,
+   "max_tokens": 2048,
+   "sentences_per_window": 10,
+   "window_overlap": 3
+  },
+  "scenarios": {
+   "temperature": 0.9,
+   "max_tokens": 4096,
+   "num_per_value_unit": 8
+  },
+  "sft": {
+   "temperature": 0.7,
+   "max_tokens": 4096
+  },
+  "dpo": {
+   "temperature": 0.9,
+   "max_tokens": 4096,
+   "reuse_sft_as_chosen": true,
+   "length_match": true,
+   "show_chosen_to_rejector": true,
+   "min_length_ratio": 0.7,
+   "max_length_ratio": 1.4,
+   "max_repair_rounds": 1,
+   "drop_unbalanced": false
+  },
+  "output_dir": "/Users/bastiangraver/Desktop/Thesis/code/data/datagen/glm53/pilot-1"
+ },
+ "units": [
+  {
+   "id": "ab03bbb0-e736-4684-bc68-87f5887e9c4b",
+   "sub_article": "11.5"
+  }
+ ],
+ "value_units_sha16": "eaa48e38a441502b",
+ "routing_sha16": "6c4beb53f62ec26a",
+ "code_commit": "dae56b9",
+ "code_dirty": true,
+ "started": "2026-11-09T11:04:52.897402+00:00",
+ "status": "done",
+ "finished": "2026-11-09T11:04:56.800692+00:00",
+ "summary": {
+  "scenarios": 8,
+  "sft": 0,
+  "dpo": 0,
+  "sft_empty": 0,
+  "calls": {
+   "ok": 1
+  },
+  "calls_by_stage": {
+   "scenarios": 1
+  },
+  "retried": 0,
+  "finish_length": 0,
+  "prompt_tokens": 302,
+  "completion_tokens": 673,
+  "seconds_total": 3.9
+ }
+}

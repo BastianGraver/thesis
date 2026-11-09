@@ -1,0 +1,8 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 6335.73it/s]
+[round 1] 40 answers, longest 433, 63 s
+[W1109 10:59:50.169187930 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 5177344, total: 102071664640).
+[round 2] 40 answers, longest 1184, 257 s
+[round 3] 40 answers, longest 1128, 500 s
+[round 4] 40 answers, longest 1154, 686 s
+[done] /work/code/data/grpo/heldout/heldout-scen-dpo264-s43.jsonl: 160 answers, 160 scored, mean reward 0.7605, truncated 0, 929 s

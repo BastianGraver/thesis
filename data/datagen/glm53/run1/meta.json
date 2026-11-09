@@ -1,0 +1,242 @@
+{
+ "run_id": "run1",
+ "seed": 1,
+ "seed_note": "sent with every request; the endpoint ignores it (pilot 2026-11-09), so runs are not reproducible call for call",
+ "endpoint": "https://ai.cloud.sdu.dk/v1",
+ "model": "zai-org/GLM-5.3",
+ "reasoning_effort": "high",
+ "concurrency": 4,
+ "stages": [
+  "scenarios",
+  "sft",
+  "dpo"
+ ],
+ "pipeline": {
+  "repo": "jjzha/synthetic-danish-values-pipeline",
+  "commit": "da1d8fec86d25585cc2606cb25fffb12b4041b8c",
+  "config": "configs/default.yaml",
+  "changes": {
+   "llm.model": [
+    "google/gemma-4-31B-it",
+    "zai-org/GLM-5.3"
+   ],
+   "llm.seed": [
+    0,
+    1
+   ],
+   "scenarios.num_per_value_unit": [
+    4,
+    8
+   ],
+   "output_dir": [
+    "outputs_danish",
+    "data/datagen/glm53/run1"
+   ]
+  }
+ },
+ "config": {
+  "llm": {
+   "model": "zai-org/GLM-5.3",
+   "tokenizer": null,
+   "tensor_parallel_size": 8,
+   "gpu_memory_utilization": 0.95,
+   "dtype": "auto",
+   "max_model_len": 8192,
+   "trust_remote_code": true,
+   "quantization": null,
+   "seed": 1,
+   "temperature": 1.0,
+   "max_tokens": 4096,
+   "top_p": 0.95,
+   "max_retries": 4,
+   "guided_json": false
+  },
+  "segmentation": {
+   "temperature": 0.3,
+   "max_tokens": 2048,
+   "sentences_per_window": 10,
+   "window_overlap": 3
+  },
+  "scenarios": {
+   "temperature": 0.9,
+   "max_tokens": 4096,
+   "num_per_value_unit": 8
+  },
+  "sft": {
+   "temperature": 0.7,
+   "max_tokens": 4096
+  },
+  "dpo": {
+   "temperature": 0.9,
+   "max_tokens": 4096,
+   "reuse_sft_as_chosen": true,
+   "length_match": true,
+   "show_chosen_to_rejector": true,
+   "min_length_ratio": 0.7,
+   "max_length_ratio": 1.4,
+   "max_repair_rounds": 1,
+   "drop_unbalanced": false
+  },
+  "output_dir": "/Users/bastiangraver/Desktop/Thesis/code/data/datagen/glm53/run1"
+ },
+ "units": [
+  {
+   "id": "174bdfe3-53af-48c2-bcc9-48bb5758f04c",
+   "sub_article": "1.6"
+  },
+  {
+   "id": "3005fad3-2a1e-48b8-86e8-94909993586d",
+   "sub_article": "3.2"
+  },
+  {
+   "id": "ee9e8b15-6882-48a0-a387-1e10fc9c2889",
+   "sub_article": "3.6"
+  },
+  {
+   "id": "910dd6cd-1147-4b2c-b094-fa15b2b50ff8",
+   "sub_article": "3.10"
+  },
+  {
+   "id": "4e0879ab-0f45-48d4-a240-4fccd209df8b",
+   "sub_article": "4.1"
+  },
+  {
+   "id": "967952bc-8625-4265-ab16-2d419528f910",
+   "sub_article": "4.2"
+  },
+  {
+   "id": "269fadd7-0071-4f39-8f18-e803e5f05e32",
+   "sub_article": "4.3"
+  },
+  {
+   "id": "b790ed10-cc30-44f9-a31e-5cd9c8956828",
+   "sub_article": "4.4"
+  },
+  {
+   "id": "16ccc455-0f1e-4bef-ba17-2773627373ec",
+   "sub_article": "4.4"
+  },
+  {
+   "id": "d8862760-3bd0-4519-856c-9b4ea189ec4d",
+   "sub_article": "4.5"
+  },
+  {
+   "id": "664fcef0-2ad7-424a-8132-4f363d6caf91",
+   "sub_article": "5.1"
+  },
+  {
+   "id": "23f34256-f112-4d9d-b965-bf78f6cb3c85",
+   "sub_article": "5.2"
+  },
+  {
+   "id": "c696454b-cb12-46de-a0c8-46ea4f03fb06",
+   "sub_article": "5.7"
+  },
+  {
+   "id": "7e014917-a765-493c-89b5-1bcfae47054d",
+   "sub_article": "6.1"
+  },
+  {
+   "id": "e8be096e-a746-4ba7-9a1c-59bc9f6fad26",
+   "sub_article": "6.1"
+  },
+  {
+   "id": "d7a10006-e750-4915-906e-4c5d147b56f1",
+   "sub_article": "7.2"
+  },
+  {
+   "id": "fd78930f-ff9f-4df0-b66e-c4af60690c85",
+   "sub_article": "7.7"
+  },
+  {
+   "id": "6a909604-9d23-4f18-ac50-1156a65640f2",
+   "sub_article": "7.20"
+  },
+  {
+   "id": "3494b984-f736-4879-9f03-054737e0057d",
+   "sub_article": "8.2"
+  },
+  {
+   "id": "0d1a1ec5-08b5-419d-883d-bd0421cf6768",
+   "sub_article": "11.1"
+  },
+  {
+   "id": "f2a32171-fd68-4c2f-a7cf-9c631e95e710",
+   "sub_article": "11.4"
+  },
+  {
+   "id": "ab03bbb0-e736-4684-bc68-87f5887e9c4b",
+   "sub_article": "11.5"
+  },
+  {
+   "id": "c72d639c-2bc2-4c98-ae73-8504f2f177a7",
+   "sub_article": "11.6"
+  },
+  {
+   "id": "1dfa7737-11f5-4973-b1bd-ddcf6d917a7c",
+   "sub_article": "12.1"
+  },
+  {
+   "id": "dadd2adc-eb5e-4f01-825f-c00b1e5db989",
+   "sub_article": "12.4"
+  },
+  {
+   "id": "29def2c8-8a22-4ffc-b4d2-e4782dc3a1f2",
+   "sub_article": "12.9"
+  },
+  {
+   "id": "14bcddc1-fcde-40ac-95e6-50a12db1c3ae",
+   "sub_article": "12.11"
+  },
+  {
+   "id": "554c5965-daad-4d46-89a2-813818e0193b",
+   "sub_article": "13.1"
+  },
+  {
+   "id": "d21d8f92-d24d-4d64-9d35-1b29efe1a394",
+   "sub_article": "13.2"
+  },
+  {
+   "id": "ad88c386-15d6-4e08-9da9-c8a29bbd4ffd",
+   "sub_article": "13.3"
+  },
+  {
+   "id": "84d1b217-d795-406e-a516-2e8795b6b3b3",
+   "sub_article": "14.1"
+  },
+  {
+   "id": "f0cd1cdc-a916-4c65-a0d4-c7c478cbb61f",
+   "sub_article": "16.4"
+  },
+  {
+   "id": "329aab90-7f51-43cb-8fab-b78a7314950f",
+   "sub_article": "17.3"
+  }
+ ],
+ "value_units_sha16": "eaa48e38a441502b",
+ "routing_sha16": "6c4beb53f62ec26a",
+ "code_commit": "dae56b9",
+ "code_dirty": true,
+ "started": "2026-11-09T11:15:05.767429+00:00",
+ "status": "done",
+ "finished": "2026-11-09T11:25:58.423423+00:00",
+ "summary": {
+  "scenarios": 264,
+  "sft": 264,
+  "dpo": 264,
+  "sft_empty": 0,
+  "calls": {
+   "ok": 573
+  },
+  "calls_by_stage": {
+   "scenarios": 34,
+   "sft": 264,
+   "dpo-rejected": 275
+  },
+  "retried": 0,
+  "finish_length": 0,
+  "prompt_tokens": 259078,
+  "completion_tokens": 306774,
+  "seconds_total": 2552.5
+ }
+}
