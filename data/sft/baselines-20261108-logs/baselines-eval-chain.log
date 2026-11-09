@@ -1,0 +1,11 @@
+[21:34:13] preflight
+code d9db201
+[21:34:13] 1/3 judge dfm-scen (GPU 1); held-out sets (GPU 0)
+[21:36:14]   sft264-s42
+[22:01:54]   dpo264-s42
+[22:28:21]   sft1088-s42
+[22:58:42]   dpo1088-s42
+[23:29:01]   control, DFM test split
+[23:42:45] 2/3 refusal benchmark replies, two GPUs
+[01:17:54] 3/3 WildGuard (GPU 0)
+[01:26:45] all done

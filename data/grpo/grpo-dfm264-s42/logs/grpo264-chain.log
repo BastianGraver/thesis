@@ -1,0 +1,10 @@
+nohup: ignoring input
+[21:10:01] preflight
+code d9db201
+[21:10:01] 1/6 judge dfm-scen
+[21:11:01] 2/6 training
+[21:59:27] 3/6 GRPO-264 on both held-out sets
+[22:17:35] 4/6 base, run 3, control: our 40 re-judged; base and run 3 on DFM test
+[22:47:29] 5/6 refusal benchmark replies
+[23:06:30] 6/6 WildGuard
+[23:08:33] all done

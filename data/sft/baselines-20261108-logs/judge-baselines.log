@@ -1,0 +1,40 @@
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   2%|▏         | 27/1183 [00:00<00:05, 229.21it/s]Loading weights:   5%|▍         | 56/1183 [00:00<00:04, 252.03it/s]Loading weights:   7%|▋         | 82/1183 [00:00<00:05, 219.47it/s]Loading weights:   9%|▉         | 105/1183 [00:00<00:05, 199.95it/s]Loading weights:  11%|█         | 126/1183 [00:00<00:06, 163.00it/s]Loading weights:  12%|█▏        | 144/1183 [00:00<00:06, 165.79it/s]Loading weights:  14%|█▍        | 169/1183 [00:00<00:05, 188.25it/s]Loading weights:  16%|█▌        | 192/1183 [00:00<00:04, 198.34it/s]Loading weights:  18%|█▊        | 213/1183 [00:01<00:05, 189.81it/s]Loading weights:  20%|██        | 239/1183 [00:01<00:04, 193.93it/s]Loading weights:  22%|██▏       | 259/1183 [00:01<00:05, 178.61it/s]Loading weights:  23%|██▎       | 278/1183 [00:01<00:06, 146.33it/s]Loading weights:  26%|██▌       | 307/1183 [00:01<00:05, 165.79it/s]Loading weights:  27%|██▋       | 325/1183 [00:01<00:05, 157.97it/s]Loading weights:  30%|██▉       | 350/1183 [00:01<00:04, 170.22it/s]Loading weights:  31%|███       | 368/1183 [00:02<00:05, 159.30it/s]Loading weights:  33%|███▎      | 387/1183 [00:02<00:05, 154.36it/s]Loading weights:  34%|███▍      | 407/1183 [00:02<00:04, 163.25it/s]Loading weights:  36%|███▋      | 429/1183 [00:02<00:04, 172.08it/s]Loading weights:  39%|███▉      | 459/1183 [00:02<00:03, 205.24it/s]Loading weights:  41%|████      | 482/1183 [00:02<00:03, 194.74it/s]Loading weights:  43%|████▎     | 511/1183 [00:02<00:03, 210.45it/s]Loading weights:  46%|████▌     | 546/1183 [00:02<00:02, 242.61it/s]Loading weights:  48%|████▊     | 571/1183 [00:03<00:02, 227.14it/s]Loading weights:  52%|█████▏    | 611/1183 [00:03<00:02, 266.32it/s]Loading weights:  57%|█████▋    | 672/1183 [00:03<00:01, 357.19it/s]Loading weights: 100%|██████████| 1183/1183 [00:03<00:00, 359.20it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+warm-up 48.3 s
+ready on 127.0.0.1:8100; {'questions_sha': '5483ea87675a03b1', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '242cf0b9ef666911', 'm_sha': '4e91cfef', 'doc': 'dfm-scen', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8100', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 40 in 111.0 s; peak 49.11 GiB; states {'ok': 40}
+judged 37 in 222.8 s; peak 49.11 GiB; states {'ok': 37}
+judged 39 in 186.2 s; peak 49.11 GiB; states {'ok': 39}
+judged 39 in 226.4 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 48.9 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 114.7 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 139.9 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 139.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 102.2 s; peak 49.11 GiB; states {'ok': 40}
+judged 37 in 230.1 s; peak 49.11 GiB; states {'ok': 37}
+judged 40 in 179.7 s; peak 49.11 GiB; states {'ok': 40}
+judged 38 in 222.5 s; peak 49.11 GiB; states {'ok': 38}
+judged 40 in 48.7 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 114.7 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 139.1 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 142.9 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 97.0 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 218.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 180.5 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 245.0 s; peak 49.11 GiB; states {'ok': 39}
+judged 39 in 50.4 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 115.4 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 141.1 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 145.9 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 100.9 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 239.9 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 188.0 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 239.6 s; peak 49.11 GiB; states {'ok': 39}
+judged 39 in 51.2 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 116.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 142.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 150.5 s; peak 49.11 GiB; states {'ok': 40}
+judged 39 in 47.3 s; peak 49.11 GiB; states {'ok': 39}
+judged 40 in 111.6 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 137.0 s; peak 49.11 GiB; states {'ok': 40}
+judged 40 in 139.0 s; peak 49.11 GiB; states {'ok': 40}

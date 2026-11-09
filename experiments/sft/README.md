@@ -17,8 +17,10 @@ GRPO-264 is `../grpo/grpo264-chain.sh` (one B200).
   Lukas's H / L learning-rate dividers (`create_optimizer` from `hrm-text-rlvr` `1e2fc33`), seed 42.
 - **PrefixLM:** `token_type_ids` 1 on the rendered prompt, 0 on the answer and padding; loss on the answer plus
   `<turn|>` only.
-- **Fixed settings:** SFT 2 epochs, learning rate 1e-5; DPO 2 epochs, β 0.1, learning rate 1e-6; effective batch 16.
-  The final model is evaluated; test-split losses are for monitoring only.
+- **Fixed settings:** SFT 2 epochs, learning rate 1e-5; DPO 2 epochs, β 0.1, learning rate 1e-6; effective batch 16;
+  learning rate linear to 0 (the GRPO runs used a constant rate). The H / L dividers are computed from Mimir v1.5's
+  config: H = lr/2, L = lr/6, the same values every GRPO run recorded. The final model is evaluated; test-split
+  losses are for monitoring only.
 - **Checks before every run:** rendering equals the chat template's own rendering; masks; no row over
   `--max-length`; the answer loss is lower with the prefix mask than fully causal; the learning-rate groups; for
   DPO, loss = log 2 while policy = reference.
