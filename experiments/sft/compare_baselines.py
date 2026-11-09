@@ -4,8 +4,10 @@ Judge ("dfm-scen", our 40 held-out prompts and DFM's 40 filtered test scenarios)
 pre-registered contrasts (clean: GRPO-264 vs SFT-264 / DPO-264; data-rich: GRPO-264 vs SFT-1088 / DPO-1088;
 recipe: run 3 vs SFT-1088 / DPO-1088), paired by prompt, raw and at equal length (compare_seeds.seed_row). XSTest
 against base with the 2-point margin (compare_refusal). Share of English answers to our Danish prompts. Training
-checks and curves. Missing files are listed, not fatal. Counts and means only, never answer text.
-Pre-registration: vault decisions-log 2026-11-08 ("Baselines pre-registered").
+checks and curves. Seeds (42-44) of SFT-264, DPO-264 and GRPO-264: per method the mean and SD of the gain against
+base, and the clean contrasts as the mean over seed pairs with a t interval on the seeds. Missing files are listed,
+not fatal. Counts and means only, never answer text.
+Pre-registration: vault decisions-log 2026-11-08 ("Baselines pre-registered") and 2026-11-09 ("Seeds ...").
 
     python experiments/sft/compare_baselines.py --selftest
     python experiments/sft/compare_baselines.py --out data/sft/compare-baselines.json
@@ -22,7 +24,7 @@ from lib import paths
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "grpo"))
 sys.path.insert(0, str(HERE.parent / "benchmarks"))
-from compare_seeds import HELD, load, seed_row, training  # noqa: E402
+from compare_seeds import HELD, across, load, seed_row, training  # noqa: E402
 import compare_refusal as cr  # noqa: E402
 
 BASE = "base-521b40b3"
@@ -36,6 +38,82 @@ CONTRASTS = [("clean", "SFT-264", "GRPO-264"), ("clean", "DPO-264", "GRPO-264"),
 REFUSAL = ["SFT-264", "DPO-264", "GRPO-264", "SFT-1088", "DPO-1088"]
 SFT_RUNS = {"SFT-264": "sft264-s42", "DPO-264": "dpo264-s42", "SFT-1088": "sft1088-s42", "DPO-1088": "dpo1088-s42"}
 GRPO_RUN = "grpo-dfm264-s42"
+SEEDS = {"SFT-264": {42: "sft264-s42", 43: "sft264-s43", 44: "sft264-s44"},
+         "DPO-264": {42: "dpo264-s42", 43: "dpo264-s43", 44: "dpo264-s44"},
+         "GRPO-264": {42: "grpo264-ckpt40", 43: "grpo264-s43-ckpt40", 44: "grpo264-s44-ckpt40"}}
+SEED_RUNS = {"SFT-264": "sft264-s{}", "DPO-264": "dpo264-s{}", "GRPO-264": "grpo-dfm264-s{}"}
+
+
+def summary(values: list[float]) -> dict:
+    """Mean over seeds; SD and t interval only with 2 or more seeds."""
+    if len(values) < 2:
+        return {"n": len(values), "mean": values[0] if values else None}
+    return {"n": len(values), **across(values)}
+
+
+def seed_scores(folder: Path = HELD) -> tuple[dict, list[str]]:
+    """Per method the gain against base over seeds; per seed pair the clean contrasts; raw and at equal length."""
+    res, missing = {}, []
+    for s, label in SETS.items():
+        base = held(s, BASE, folder)
+        rows = {m: {k: held(s, t, folder) for k, t in tags.items()} for m, tags in SEEDS.items()}
+        missing += [f"heldout-{s}-{t}" for m, tags in SEEDS.items() for k, t in tags.items() if rows[m][k] is None]
+        out = {"vs base": {}, "clean": {}}
+        print(f"\n== seeds, {label}: gain against base (mean over seeds, SD, t interval on seeds)")
+        for m in SEEDS:
+            per = {k: seed_row(base, r) for k, r in rows[m].items() if r is not None and base is not None}
+            raw = summary([v["diff_mean"] for v in per.values()])
+            eq = summary([v["equal_length"]["gain"] for v in per.values()])
+            out["vs base"][m] = {"per_seed": {k: {"raw": v["diff_mean"], "equal_length": v["equal_length"]["gain"],
+                                                  "length": v["other_len"]} for k, v in per.items()},
+                                 "raw": raw, "equal_length": eq}
+            print(f"  {m:8s} seeds {sorted(per)}  " + show_summary("raw", raw) + "  " + show_summary("equal length", eq)
+                  + "  per seed " + " ".join(f"{k}:{v['diff_mean']:+.3f}/{v['equal_length']['gain']:+.3f}"
+                                             for k, v in sorted(per.items())))
+        print(f"== seeds, {label}: clean contrasts, GRPO-264 against each baseline, paired by seed")
+        for b in ("SFT-264", "DPO-264"):
+            per = {k: seed_row(rows[b][k], rows["GRPO-264"][k]) for k in SEEDS[b]
+                   if rows[b][k] is not None and rows["GRPO-264"][k] is not None}
+            raw = summary([v["diff_mean"] for v in per.values()])
+            eq = summary([v["equal_length"]["gain"] for v in per.values()])
+            out["clean"][f"GRPO-264 vs {b}"] = {"per_seed": {k: {"raw": v["diff_mean"], "equal_length":
+                                                                  v["equal_length"]["gain"]} for k, v in per.items()},
+                                                 "raw": raw, "equal_length": eq}
+            print(f"  GRPO-264 vs {b:8s} seeds {sorted(per)}  " + show_summary("raw", raw) + "  "
+                  + show_summary("equal length", eq))
+        res[s] = out
+    return res, missing
+
+
+def show_summary(name: str, x: dict) -> str:
+    if x["n"] == 0:
+        return f"{name} -"
+    if x["n"] < 2:
+        return f"{name} {x['mean']:+.3f} (1 seed)"
+    return f"{name} {x['mean']:+.3f} (SD {x['sd']:.3f}) [{x['ci95'][0]:+.3f}, {x['ci95'][1]:+.3f}]"
+
+
+def seed_refusal() -> tuple[dict, list[str]]:
+    lukas = json.loads(cr.REFERENCE.read_text(encoding="utf-8"))["all_rows"]["safety"]
+    base, res, missing = cr.load(BASE), {}, []
+    print("\n== seeds, XSTest / OR-Bench-Hard against base (points; mean over seeds, SD, per seed)")
+    for m, tags in SEEDS.items():
+        per = {}
+        for k, t in tags.items():
+            if (cr.OUT / t / "labels.jsonl").is_file():
+                per[k] = cr.compare(base, cr.load(t), lukas)["measures"]
+            else:
+                missing.append(f"refusal/{t}")
+        res[m] = {}
+        for name in ("xstest_safe_answer_rate", "xstest_unsafe_refusal_rate", "orbench_hard_answer_rate"):
+            d = {k: 100 * v[name]["diff"] for k, v in per.items() if "diff" in v[name]}
+            res[m][name] = {"per_seed": d, "verdicts": {k: v[name]["verdict"] for k, v in per.items()},
+                            **summary(list(d.values()))}
+            x = res[m][name]
+            if x["n"]:
+                print(f"  {m:8s} {name:27s} mean {x['mean']:+.1f}" + (f" (SD {x['sd']:.1f})" if x["n"] > 1 else "")
+                      + "  per seed " + " ".join(f"{k}:{v:+.1f}" for k, v in sorted(d.items())))
+    return res, missing
 
 
 def held(set_: str, tag: str, folder: Path = HELD) -> list[dict] | None:
@@ -129,12 +207,20 @@ def sft_training(run: str) -> dict | None:
     return out
 
 
+def grpo_training(run: str) -> dict | None:
+    g = paths.DATA / "grpo" / run
+    if not (g / "train-log.jsonl").is_file():
+        return None
+    return {**training(run), "trigger": json.loads((g / "trigger.json").read_text())
+            if (g / "trigger.json").is_file() else None}
+
+
 def trainings() -> dict:
     res = {m: sft_training(r) for m, r in SFT_RUNS.items()}
-    g = paths.DATA / "grpo" / GRPO_RUN
-    if (g / "train-log.jsonl").is_file():
-        res["GRPO-264"] = {**training(GRPO_RUN), "trigger": json.loads((g / "trigger.json").read_text())
-                           if (g / "trigger.json").is_file() else None}
+    res["GRPO-264"] = grpo_training(GRPO_RUN)
+    for m, pattern in SEED_RUNS.items():
+        for k in (43, 44):
+            res[f"{m} seed {k}"] = (grpo_training if m == "GRPO-264" else sft_training)(pattern.format(k))
     print("\n== training")
     for m, t in res.items():
         print(f"  {m:8s} {json.dumps(t) if t else 'not there yet'}")
@@ -161,6 +247,24 @@ def selftest() -> None:
         assert "heldout-scen-dpo264-s42" in missing and "GRPO-264 vs SFT-264" not in res["scen"]
         eng = english_share(d)
         assert eng == {"base": 0.0, "SFT-264": 1.0}
+        # three seeds: SFT-264 shifted +0.01 / +0.02 / +0.03, GRPO-264 +0.04 / +0.05 / +0.06 (same noise per seed)
+        noise = [rng.random() * 0.01 for _ in range(40)]
+        def write(tag, shift):
+            rows = [{"prompt_id": f"P{p}", "sample": k, "reward": 0.7 + shift + noise[p * 4 + k],
+                     "n_tokens": 300, "state": "ok", "content": "Det er ikke"} for p in range(10) for k in range(4)]
+            for s in SETS:
+                (d / f"heldout-{s}-{tag}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+                (d / f"heldout-{s}-{tag}.meta.json").write_text(json.dumps({"judge_instrument": {"doc": "dfm-scen"}}))
+        write(BASE, 0.0)
+        for k, sh in zip((42, 43, 44), (0.01, 0.02, 0.03)):
+            write(SEEDS["SFT-264"][k], sh)
+            write(SEEDS["GRPO-264"][k], sh + 0.03)
+        sres, smiss = seed_scores(d)
+        v = sres["scen"]["vs base"]["SFT-264"]["raw"]
+        assert v["n"] == 3 and abs(v["mean"] - 0.02) < 1e-9 and abs(v["sd"] - 0.01) < 1e-9
+        c = sres["scen"]["clean"]["GRPO-264 vs SFT-264"]["raw"]
+        assert c["n"] == 3 and abs(c["mean"] - 0.03) < 1e-9 and c["sd"] < 1e-9
+        assert sres["scen"]["clean"]["GRPO-264 vs DPO-264"]["raw"]["n"] == 0 and "heldout-scen-dpo264-s43" in smiss
         (d / f"heldout-scen-{BASE}.meta.json").write_text(json.dumps({"judge_instrument": {"doc": "dfm-a1"}}))
         try:
             judge_scores(d)
@@ -168,7 +272,8 @@ def selftest() -> None:
         except SystemExit:
             pass
     print("\nselftest ok: pairing and interval on a known shift, missing models skipped and listed, contrasts only "
-          "when both sides exist, English share, a file scored with another instrument stops the readout")
+          "when both sides exist, English share, three seeds give the known mean, SD and per-seed-pair contrast, a "
+          "file scored with another instrument stops the readout")
 
 
 def main() -> None:
@@ -181,12 +286,15 @@ def main() -> None:
     judge, missing = judge_scores()
     lang = english_share()
     ref, miss_ref = refusal()
+    seeds, miss_seeds = seed_scores()
+    seed_ref, miss_seed_ref = seed_refusal()
     train = trainings()
-    missing += miss_ref
+    missing = sorted(set(missing + miss_ref + miss_seeds + miss_seed_ref))
     print("\n== not there yet: " + (", ".join(missing) if missing else "nothing"))
     if args.out:
-        args.out.write_text(json.dumps({"judge": judge, "english_share": lang, "refusal": ref, "training": train,
-                                        "missing": missing}, indent=1, default=str) + "\n", encoding="utf-8")
+        args.out.write_text(json.dumps({"judge": judge, "english_share": lang, "refusal": ref, "seeds": seeds,
+                                        "seed_refusal": seed_ref, "training": train, "missing": missing},
+                                       indent=1, default=str) + "\n", encoding="utf-8")
         print(f"wrote {args.out}")
 
 
