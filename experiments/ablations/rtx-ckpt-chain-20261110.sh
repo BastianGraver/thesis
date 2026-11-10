@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Checkpoint curve, SFT / DPO side (pre-registered decisions-log 2026-11-10, item 1): one RTX PRO 6000.
 # Arguments: epoch-1 checkpoint folders (<job folder>/code/data/sft/<run>/trainer/checkpoint-17); each is tagged
-# <run>-ep1. Both held-out sets ("dfm-scen"), the judge on the same GPU as the model, so answers are generated 20 at
-# a time (--batch 20; the epoch-2 evaluations used 40, which changes speed, not sampling settings). Then weight
+# <run>-ep1. Both held-out sets ("dfm-scen"), the judge on the same GPU as the model, so answers are generated 10 at
+# a time (--batch 10; 20 ran out of memory on the first launch; the epoch-2 evaluations used 40, which changes
+# speed, not sampling settings). A set whose result file exists is skipped, so the same command restarts. Then weight
 # change of each checkpoint on the CPU. Checkpoints are read in place; results go to /work/code/data.
 set -euo pipefail
 trap 'pkill -f judge_server.py || true' EXIT
@@ -21,7 +22,6 @@ for c in "$@"; do
   ls $c/config.json > /dev/null
   test "$(basename $c)" = checkpoint-17
   r=$(basename $(dirname $(dirname $c)))
-  test ! -e $D/grpo/heldout/heldout-scen-$r-ep1.jsonl
 done
 echo "code $(git -C /work/code rev-parse --short HEAD) | UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) | $# checkpoints"
 
@@ -41,8 +41,11 @@ else:
 for c in "$@"; do
   r=$(basename $(dirname $(dirname $c)))
   echo "[$(date -u +%T)]   $r epoch 1"
-  $PY $G/heldout_eval.py --doc dfm-scen --batch 20 --split $SETS/run3-split.json --tag scen-$r-ep1 --model $c > /work/heldout-scen-$r-ep1.log 2>&1
-  $PY $G/heldout_eval.py --doc dfm-scen --batch 20 --split $SETS/dfmtest-split.json --tag dfmtest-$r-ep1 --model $c > /work/heldout-dfmtest-$r-ep1.log 2>&1
+  for set in scen dfmtest; do
+    split=$SETS/run3-split.json; test $set = dfmtest && split=$SETS/dfmtest-split.json
+    if [ -e $D/grpo/heldout/heldout-$set-$r-ep1.jsonl ]; then echo "    skip $set (done)"; continue; fi
+    $PY $G/heldout_eval.py --doc dfm-scen --batch 10 --split $split --tag $set-$r-ep1 --model $c > /work/heldout-$set-$r-ep1.log 2>&1
+  done
 done
 pkill -f judge_server.py || true
 

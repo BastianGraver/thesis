@@ -6,6 +6,9 @@
 #   seed 42); weight change of every SFT / DPO model on the CPU.
 # Stream B (judge GPU 2 :8101, worker GPU 3): SFT-264 and DPO-264 seeds 45 / 46; GRPO-264 seeds 45 / 46.
 # Every model: both held-out sets ("dfm-scen", our 40 and DFM's test split). Models are copied to thesis_work.
+# Answers are generated 20 at a time (--batch 20): at float32, 40 at once needs ~76 GB and does not fit an 80 GB
+# H100 (first launch, 2026-11-10). Resumable: a trained model in thesis_work, an existing held-out file or complete
+# WildGuard labels are skipped, so the same command restarts where it stopped.
 set -euo pipefail
 trap 'pkill -f judge_server.py || true' EXIT
 PY=/work/thesis_work/venv-grpo/bin/python
@@ -32,21 +35,28 @@ else:
     raise SystemExit('judge on port $2 not up after 30 min')
 "
 }
-heldout() {   # $1 GPU, $2 port, $3 tag, $4 model folder
-  CUDA_VISIBLE_DEVICES=$1 $PY $G/heldout_eval.py --doc dfm-scen --judge-url http://127.0.0.1:$2 --split $SETS/run3-split.json --tag scen-$3 --model $4 > /work/heldout-scen-$3.log 2>&1
-  CUDA_VISIBLE_DEVICES=$1 $PY $G/heldout_eval.py --doc dfm-scen --judge-url http://127.0.0.1:$2 --split $SETS/dfmtest-split.json --tag dfmtest-$3 --model $4 > /work/heldout-dfmtest-$3.log 2>&1
+heldout() {   # $1 GPU, $2 port, $3 tag, $4 model folder; a set whose result file exists is skipped
+  local set split
+  for set in scen dfmtest; do
+    split=$SETS/run3-split.json; test $set = dfmtest && split=$SETS/dfmtest-split.json
+    if [ -e $D/grpo/heldout/heldout-$set-$3.jsonl ]; then echo "  skip $set-$3 (done)"; continue; fi
+    CUDA_VISIBLE_DEVICES=$1 $PY $G/heldout_eval.py --doc dfm-scen --batch 20 --judge-url http://127.0.0.1:$2 --split $split --tag $set-$3 --model $4 > /work/heldout-$set-$3.log 2>&1
+  done
 }
 sft() {   # $1 GPU, $2 run id, $3 seed, then extra flags
   local g=$1 r=$2 s=$3; shift 3
+  if [ -e $M/$r/model/config.json ]; then echo "  skip training $r (done)"; return; fi
   CUDA_VISIBLE_DEVICES=$g $PY $S/train_sft.py --hrm-dir /work/hrm-text-rlvr --run-id $r --seed $s --save "$@" > /work/$r.log 2>&1
   mkdir -p $M/$r && cp -r $D/sft/$r/model $D/sft/$r/meta.json $M/$r/
 }
 dpo() {   # $1 GPU, $2 run id, $3 seed, $4 SFT model
+  if [ -e $M/$2/model/config.json ]; then echo "  skip training $2 (done)"; return; fi
   CUDA_VISIBLE_DEVICES=$1 $PY $S/train_dpo.py --hrm-dir /work/hrm-text-rlvr --run-id $2 --seed $3 --sft-model $4 --save > /work/$2.log 2>&1
   mkdir -p $M/$2 && cp -r $D/sft/$2/model $D/sft/$2/meta.json $M/$2/
 }
 grpo() {   # $1 GPU, $2 port, $3 run id, $4 seed, then extra flags; GRPO-264's arguments as grpo264-seeds-chain.sh
   local g=$1 p=$2 r=$3 s=$4; shift 4
+  if [ -e $M/$r/trainer/checkpoint-40/config.json ]; then echo "  skip training $r (done)"; return; fi
   CUDA_VISIBLE_DEVICES=$g $PY $G/train_d3.py --hrm-dir /work/hrm-text-rlvr --judge-url http://127.0.0.1:$p --doc dfm-scen --run-id $r --split $SETS/dfm264-split.json --add-prompts $SETS/dfm264-add-prompts.jsonl --save-steps 20 --trigger-step 20 --trigger-max 0.5 --gen-chunk 20 --master-dtype float32 --num-generations 5 --per-device-train-batch-size 8 --gradient-accumulation-steps 5 --max-steps 60 --learning-rate 1e-05 --lr-scheduler constant --num-iterations 2 --stream-judge --offload-adam --oom-chunk 20 --temperature 0.7 --top-p 0.95 --max-completion-length 1280 --max-prompt-tokens 512 --scale-rewards batch --seed $s --report-to none "$@" > /work/$r.log 2>&1
   test -e $D/grpo/$r/trainer/checkpoint-40/config.json
   mkdir -p $M/$r/trainer && cp -r $D/grpo/$r/trainer/checkpoint-40 $M/$r/trainer/
@@ -57,13 +67,16 @@ test "$(nvidia-smi --query-gpu=name --format=csv,noheader | wc -l)" -ge 4
 ls $M/pplx-decider-v1.1-27b/config.json $M/wildguard/config.json $M/mimir-v1.5-521b40b3/config.json $VLLM /work/hrm-text-rlvr/train_grpo.py $SETS/dfm264-split.json $SETS/dfmtest-split.json $S/dfm-routing.json > /dev/null
 for s in 42 43 44; do ls $M/sft264-s$s/model/config.json $M/dpo264-s$s/model/config.json > /dev/null; done
 for t in sft264-s43 dpo264-s43 sft264-s44 dpo264-s44; do ls $D/benchmarks/refusal/$t/replies.jsonl > /dev/null; done
-for r in sft264c40-s42 sft264c40-s43 sft264c40-s44 sft264-s45 dpo264-s45 sft264-s46 dpo264-s46; do test ! -e $D/sft/$r; done
-for r in grpo264len-s42 grpo264rand-s42 grpo-dfm264-s45 grpo-dfm264-s46; do test ! -e $D/grpo/$r; done
-echo "code $(git -C /work/code rev-parse --short HEAD)"
+echo "code $(git -C /work/code rev-parse --short HEAD) | UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) × $(nvidia-smi --query-gpu=name --format=csv,noheader | wc -l)"
 
 stream_a() {
   echo "[$(date -u +%T)] A: WildGuard (GPU 0) and budget-match SFT (GPU 1)"
-  CUDA_VISIBLE_DEVICES=0 PYTHONPATH=/work/code $VLLM /work/code/experiments/benchmarks/classify_wildguard.py --tags sft264-s43 dpo264-s43 sft264-s44 dpo264-s44 > /work/wildguard-seeds.log 2>&1 &
+  local done_wg=1 t
+  for t in sft264-s43 dpo264-s43 sft264-s44 dpo264-s44; do
+    test -e $D/benchmarks/refusal/$t/labels.jsonl && test "$(wc -l < $D/benchmarks/refusal/$t/labels.jsonl)" -ge "$(wc -l < $D/benchmarks/refusal/$t/replies.jsonl)" || done_wg=0
+  done
+  test $done_wg = 1 && echo "  skip WildGuard (labels complete)"
+  test $done_wg = 1 || CUDA_VISIBLE_DEVICES=0 PYTHONPATH=/work/code $VLLM /work/code/experiments/benchmarks/classify_wildguard.py --tags sft264-s43 dpo264-s43 sft264-s44 dpo264-s44 > /work/wildguard-seeds.log 2>&1 &
   local wg=$!
   for s in 42 43 44; do sft 1 sft264c40-s$s $s --lr-scheduler constant --max-steps 40; done
   wait $wg || echo "[$(date -u +%T)] A: WildGuard failed (see /work/wildguard-seeds.log); continuing"
