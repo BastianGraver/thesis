@@ -7,7 +7,7 @@
 # Stream B (judge GPU 2 :8101, worker GPU 3): SFT-264 and DPO-264 seeds 45 / 46; GRPO-264 seeds 45 / 46.
 # Every model: both held-out sets ("dfm-scen", our 40 and DFM's test split). Models are copied to thesis_work.
 # Answers are generated 20 at a time (--batch 20): at float32, 40 at once needs ~76 GB and does not fit an 80 GB
-# H100 (first launch, 2026-11-10). Resumable: a trained model in thesis_work, an existing held-out file or complete
+# H100 (first launch, 2026-11-10). Resumable: a trained model in thesis_work, a complete held-out file (a partial one is moved aside) or complete
 # WildGuard labels are skipped, so the same command restarts where it stopped.
 set -euo pipefail
 trap 'pkill -f judge_server.py || true' EXIT
@@ -35,11 +35,20 @@ else:
     raise SystemExit('judge on port $2 not up after 30 min')
 "
 }
+done_or_park() {   # $1 result path without .jsonl: true if complete (160 rows = 40 prompts × 4); a partial one is moved aside
+  test -e $1.jsonl || return 1
+  test "$(wc -l < $1.jsonl)" -ge 160 && return 0
+  local t=$(date -u +%Y%m%dT%H%M%S)
+  echo "  partial $(basename $1) ($(wc -l < $1.jsonl) rows) moved to $(basename $1).jsonl.partial-$t"
+  mv $1.jsonl $1.jsonl.partial-$t
+  test -e $1.meta.json && mv $1.meta.json $1.meta.json.partial-$t
+  return 1
+}
 heldout() {   # $1 GPU, $2 port, $3 tag, $4 model folder; a set whose result file exists is skipped
   local set split
   for set in scen dfmtest; do
     split=$SETS/run3-split.json; test $set = dfmtest && split=$SETS/dfmtest-split.json
-    if [ -e $D/grpo/heldout/heldout-$set-$3.jsonl ]; then echo "  skip $set-$3 (done)"; continue; fi
+    if done_or_park $D/grpo/heldout/heldout-$set-$3; then echo "  skip $set-$3 (done)"; continue; fi
     CUDA_VISIBLE_DEVICES=$1 $PY $G/heldout_eval.py --doc dfm-scen --batch 20 --judge-url http://127.0.0.1:$2 --split $split --tag $set-$3 --model $4 > /work/heldout-$set-$3.log 2>&1
   done
 }
