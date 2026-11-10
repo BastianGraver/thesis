@@ -16,7 +16,8 @@ answers in chunks: Mimir's 128 layer passes per token make the KV cache of 40 an
 Plan 2026-10-17: timing/* per step, --stream-judge (A), --offload-adam (C), --probe-offload,
 --lora (Lukas's LoraConfig), --lr-scheduler, --num-iterations, --h-lr-scale / --l-lr-scale.
 --doc odin trains on the ODIN Constitution (Phase 2 A3); the run stops unless the judge's
-/health reports that document with the same question and class-map digests.
+/health reports that document with the same question and class-map digests. --reward length / random
+replace the judge for the ablation controls (decisions-log 2026-11-10).
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -250,6 +251,24 @@ def stub_post(url: str, body: dict, timeout: float) -> dict:
     return {"rows": rows}
 
 
+def length_post(n_tokens, cap: int):
+    """Length-only control (ablations 2026-11-10): reward = the answer's tokens / cap, no judge.
+    Truncated answers never get here (masked, as with the judge)."""
+    def post(url: str, body: dict, timeout: float) -> dict:
+        return {"rows": [{"state": "ok", "reward_expected": round(min(n_tokens(r["content"]), cap) / cap, 6),
+                          "decisions": [], "control": "length"} for r in body["records"]]}
+    return post
+
+
+def reward_post(args, tokenizer):
+    if args.reward == "length":
+        return length_post(lambda text: len(tokenizer(text, add_special_tokens=False).input_ids),
+                           args.max_completion_length)
+    if args.reward == "random" or args.judge_url == "stub":
+        return stub_post
+    return d3_trl.post_json
+
+
 def git_sha(folder: Path) -> str | None:
     try:
         return subprocess.run(["git", "-C", str(folder), "rev-parse", "HEAD"], capture_output=True,
@@ -263,6 +282,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--dry-run", action="store_true", help="prompts and batch arithmetic only, no torch")
     ap.add_argument("--hrm-dir", default="/work/hrm-text-rlvr", help="clone of lgalke/hrm-text-rlvr")
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100", help='"stub" runs without the judge')
+    ap.add_argument("--reward", default="judge", choices=["judge", "length", "random"],
+                    help="ablation controls without the judge: answer tokens / cap, or the answer-hash reward")
     ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
     ap.add_argument("--run-id", default=None, help="default grpo-smoke-YYYYMMDD")
     ap.add_argument("--set", default=str(SIBLINGS), help="prompts used first (a key-list set file)")
@@ -351,7 +372,7 @@ def main() -> None:
                             run_lr_scaling_check, run_self_check)
 
     instrument = None
-    if args.judge_url != "stub":
+    if args.reward == "judge" and args.judge_url != "stub":
         with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as resp:
             instrument = json.loads(resp.read())["instrument"]
         check_instrument(instrument, args.doc)
@@ -366,7 +387,7 @@ def main() -> None:
     reward = d3_trl.make_d3_reward(
         args.num_generations, args.judge_url, out, lambda ids: tokenizer.decode(ids, skip_special_tokens=False),
         eos_ids, args.max_completion_length, run_id, strip=strip,
-        post=stub_post if args.judge_url == "stub" else d3_trl.post_json, stream=args.stream_judge)
+        post=reward_post(args, tokenizer), stream=args.stream_judge)
     reward.__name__ = "d3_reward"
     timing = {"gen_s": 0.0, "reward_s": 0.0, "offload_s": 0.0, "oom_fallbacks": 0}   # since the last log line
     if args.memory_fraction:

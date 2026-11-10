@@ -5,6 +5,7 @@ all 1,088 as published. Same model, revision, prompt rendering, precision and pe
 hrm-text-rlvr, `create_optimizer` borrowed unchanged) as train_d3.py. PrefixLM: token_type_ids 1 on the rendered
 prompt, 0 on the answer and padding; loss on the answer plus <turn|> only. Checks run before every training run;
 --selftest runs them and exits. Plan: vault decisions-log 2026-11-07 and 2026-11-08. Writes data/sft/<run-id>/.
+--lr-scheduler constant --max-steps 40: GRPO-264's schedule (budget match, decisions-log 2026-11-10).
 
     python train_sft.py --dry-run                                   # download + counts, no torch
     CUDA_VISIBLE_DEVICES=0 python train_sft.py --selftest
@@ -109,6 +110,9 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--per-device-train-batch-size", type=int, default=4)
     ap.add_argument("--gradient-accumulation-steps", type=int, default=4)
     ap.add_argument("--learning-rate", type=float, default=1e-5, help="train_d3's base LR, before the H/L dividers")
+    ap.add_argument("--lr-scheduler", default="linear", choices=["linear", "constant"],
+                    help="constant + --max-steps 40 = GRPO-264's schedule (budget match, decisions-log 2026-11-10)")
+    ap.add_argument("--max-steps", type=int, default=None, help="optimizer steps; overrides --epochs")
     ap.add_argument("--max-length", type=int, default=1536, help="longer rows stop the run; nothing is truncated")
     ap.add_argument("--eval-steps", type=int, default=17, help="loss on the test rows (unseen value units)")
     ap.add_argument("--master-dtype", default="float32", choices=["float32", "bfloat16"])
@@ -134,7 +138,7 @@ def lr_group_trainer(trainer_cls, prefix_trainer):
 def main() -> None:
     args = parse_args()
     data, selection = fetch("sft", args.all_rows)
-    steps = int(len(data["train"]) * args.epochs) // (args.per_device_train_batch_size * args.gradient_accumulation_steps)
+    steps = args.max_steps or int(len(data["train"]) * args.epochs) // (args.per_device_train_batch_size * args.gradient_accumulation_steps)
     print(f"[data] {DATASET}@{DATA_REV[:8]}: train {len(data['train'])}, test {len(data['test'])}; ~{steps} steps")
     if args.dry_run:
         return
@@ -176,7 +180,8 @@ def main() -> None:
     config = TrainingArguments(
         output_dir=str(out / "trainer"), num_train_epochs=args.epochs, learning_rate=args.learning_rate,
         per_device_train_batch_size=args.per_device_train_batch_size, per_device_eval_batch_size=args.per_device_train_batch_size,
-        gradient_accumulation_steps=args.gradient_accumulation_steps, lr_scheduler_type="linear",
+        gradient_accumulation_steps=args.gradient_accumulation_steps, lr_scheduler_type=args.lr_scheduler,
+        max_steps=args.max_steps or -1,
         logging_steps=1, eval_strategy="steps", eval_steps=args.eval_steps,
         save_strategy="epoch" if args.save else "no", save_only_model=True, seed=args.seed, bf16=True,
         gradient_checkpointing=True, report_to=[], remove_unused_columns=False)

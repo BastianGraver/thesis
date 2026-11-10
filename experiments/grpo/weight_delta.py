@@ -148,18 +148,24 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("ckpts", nargs="*", type=Path, help="checkpoint folders, in training order")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--base", type=Path, default=None, help="local copy of the base at 521b40b3 (default: the Hub)")
+    ap.add_argument("--out", type=Path, default=None, help="default: weight-delta.json two levels above the first")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-    from huggingface_hub import snapshot_download
-    base = Path(snapshot_download(MODEL, revision=REVISION, allow_patterns=["*.safetensors", "*.json"]))
+    if args.base:
+        base = args.base
+    else:
+        from huggingface_hub import snapshot_download
+        base = Path(snapshot_download(MODEL, revision=REVISION, allow_patterns=["*.safetensors", "*.json"]))
     pairs = [(base, c) for c in args.ckpts] + list(zip(args.ckpts, args.ckpts[1:]))
     results = []
     for a, b in pairs:
         res = compare(a, b)
         show(res)
         results.append(res)
-    out = args.ckpts[0].resolve().parent.parent / "weight-delta.json"
+    out = args.out or args.ckpts[0].resolve().parent.parent / "weight-delta.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"base": f"{MODEL}@{REVISION}", "pairs": results}, indent=1))
     print(f"\nwrote {out}")
 

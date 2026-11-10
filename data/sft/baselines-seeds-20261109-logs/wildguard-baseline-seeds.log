@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/work/code/experiments/benchmarks/classify_wildguard.py", line 22, in <module>
+    from lib import paths
+ModuleNotFoundError: No module named 'lib'
