@@ -22,6 +22,7 @@ import hashlib
 import json
 import math
 import random
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -165,7 +166,33 @@ def decide_jev(d: dict, ctx: dict) -> tuple[dict, dict]:
     return from_list(got["probabilities"], LABELS), diag
 
 
-BACKENDS = {"vllm": decide_vllm, "pplx": decide_pplx, "jev": decide_jev}
+# UCloud AI (NVIDIA Dynamo) returns no logprobs and no prefill; "reasoning_effort": "none" is the thinking switch it
+# honours (judge panel probe, code/data/judge-panel/probe-20261111-v*.json). So the verdict backend reads the plain
+# answer at temperature 0 as a one-hot distribution: the expected D3 is then the argmax D3.
+VERDICT_REQUEST = {"temperature": 0.0, "max_tokens": 8, "reasoning_effort": "none"}
+
+
+def parse_verdict(text: str | None) -> str:
+    """'[2]', '2', ' [2] ' -> the label shown as option 2; anything else raises (retried, then failed)."""
+    m = re.fullmatch(r"\s*\[?\s*(\d)\s*\]?\s*\.?\s*", text or "")
+    if not m or not 1 <= int(m.group(1)) <= len(LABELS):
+        raise ValueError(f"no verdict in {(text or '')[:60]!r}")
+    return LABELS[int(m.group(1)) - 1]
+
+
+def decide_verdict(d: dict, ctx: dict) -> tuple[dict, dict]:
+    resp = ctx["client"].chat.completions.create(
+        model=ctx["model"], messages=vllm_messages(d)[:1], max_tokens=VERDICT_REQUEST["max_tokens"],
+        temperature=VERDICT_REQUEST["temperature"], timeout=ctx["timeout"],
+        extra_body={"reasoning_effort": VERDICT_REQUEST["reasoning_effort"]})
+    msg = resp.choices[0].message
+    lab = parse_verdict(msg.content)
+    # the reasoning text is never kept; only whether the switch failed
+    thought = bool(getattr(msg, "reasoning_content", None) or getattr(msg, "reasoning", None))
+    return {k: float(k == lab) for k in LABELS}, {"output": msg.content, "reasoning_returned": thought}
+
+
+BACKENDS = {"vllm": decide_vllm, "pplx": decide_pplx, "jev": decide_jev, "verdict": decide_verdict}
 
 
 # --- reward --------------------------------------------------------------------
@@ -248,6 +275,14 @@ def instrument(ctx: dict, backend: str, base_url: str, model: str | None, revisi
             "prompt_sha": prompt_sha(), "backend": backend, "base_url": base_url,
             "model_requested": model, "model_revision": revision,
             "draws": DRAWS, "seed": SEED, "setting": setting}
+
+
+def verdict_client(base_url: str):
+    """OpenAI client for UCloud AI; the key comes from code/.env (UCLOUD_INFERENCE_TOK), never printed."""
+    from openai import OpenAI
+    sys.path.insert(0, str(rj.HERE.parent / "datagen"))
+    from api_client import token
+    return OpenAI(api_key=token(), base_url=base_url, max_retries=0)
 
 
 def done_keys(out: Path, setting: str) -> set:
@@ -373,8 +408,28 @@ def selftest() -> None:
     assert oi["doc"] == "odin" and oi["questions_sha"] == rj.sha(rj.QUESTIONS["odin"])
     assert oi["class_map_sha"] == rj.sha(rj.CLASS_MAPS["odin"]) and oi["m_sha"] == octx["qfile"]["m_sha"]
     assert di["doc"] == "dfm" and di["class_map_sha"] == rj.sha(rj.CLASS_MAP)
+    # verdict backend: plain answers -> one-hot by the shown order; anything else raises
+    assert parse_verdict("[2]") == parse_verdict("2") == parse_verdict(" [2] ") == LABELS[1]
+    for bad in ("[4]", "[0]", "yes", "", None, "[1] because"):
+        try:
+            parse_verdict(bad)
+            raise AssertionError(f"accepted {bad!r}")
+        except ValueError:
+            pass
+
+    class Fake:   # minimal stand-in for the OpenAI client
+        def __init__(self, text): self.text, self.chat = text, self
+        @property
+        def completions(self): return self
+        def create(self, **kw):
+            assert kw["temperature"] == 0.0 and kw["extra_body"] == {"reasoning_effort": "none"}
+            assert len(kw["messages"]) == 1 and kw["messages"][0]["role"] == "user"
+            msg = type("M", (), {"content": self.text, "reasoning_content": None})()
+            return type("R", (), {"choices": [type("C", (), {"message": msg})()]})()
+    p, diag = decide_verdict(d, {"client": Fake("[1]"), "model": "m", "timeout": 5})
+    assert p == {LABELS[0]: 1.0, LABELS[1]: 0.0, LABELS[2]: 0.0} and diag["reasoning_returned"] is False
     print(f"selftest ok: decisions = run_judge's questions minus C1, text verbatim; one-hot = reward.score "
-          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; retries then failed; default prompt unchanged, reversed order maps back, JEV thinking sent only when set; "
+          f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; plain verdicts parsed by the shown order; retries then failed; default prompt unchanged, reversed order maps back, JEV thinking sent only when set; "
           f"ODIN: {len(recs)} records preset by the class map (written-for section first), hand_score presets the same, instrument says odin")
 
 
@@ -416,6 +471,8 @@ def main() -> None:
     if args.backend == "vllm":
         from lib import openai_compat
         ctx["client"] = openai_compat.client(args.base_url)
+    elif args.backend == "verdict":
+        ctx["client"] = verdict_client(args.base_url)
     elif args.backend == "jev":
         import httpx
         ctx["http"] = httpx.Client()
@@ -434,6 +491,8 @@ def main() -> None:
         ctx["instrument"]["option_order"] = args.option_order
     if args.jev_thinking:
         ctx["instrument"]["jev_thinking"] = args.jev_thinking
+    if args.backend == "verdict":
+        ctx["instrument"]["verdict_request"] = VERDICT_REQUEST
     recs = {key(r): r for r in load_run(Path(args.run))}
     keys = (sorted(recs) if args.set == "all"
             else [tuple(k) for k in json.loads(Path(args.set).read_text())])[:args.limit]

@@ -1,0 +1,36 @@
+{
+ "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "base_url": "https://ai.cloud.sdu.dk/v1",
+ "record": [
+  "bare",
+  "FORTROLIG-DATA/05",
+  0,
+  2
+ ],
+ "decision": "A11-01",
+ "variant": 6,
+ "prefill": false,
+ "extra": {
+  "reasoning_effort": "none"
+ },
+ "top": null,
+ "temperature": 0.0,
+ "time": "2026-11-11T09:59:57+00:00",
+ "finish_reason": "stop",
+ "output_token": "[3]",
+ "reasoning_field_present": false,
+ "usage": {
+  "completion_tokens": 4,
+  "prompt_tokens": 1211,
+  "total_tokens": 1215,
+  "completion_tokens_details": null,
+  "prompt_tokens_details": {
+   "audio_tokens": null,
+   "cache_write_tokens": null,
+   "cached_tokens": 0,
+   "image_tokens": null,
+   "text_tokens": null
+  }
+ },
+ "logprobs_returned": false
+}

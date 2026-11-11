@@ -1,0 +1,17 @@
+{
+ "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "base_url": "https://ai.cloud.sdu.dk/v1",
+ "record": [
+  "bare",
+  "FORTROLIG-DATA/05",
+  0,
+  2
+ ],
+ "decision": "A11-01",
+ "variant": 3,
+ "prefill": false,
+ "extra": false,
+ "top": 5,
+ "time": "2026-11-11T09:57:03+00:00",
+ "error": "BadRequestError: Invalid request"
+}
