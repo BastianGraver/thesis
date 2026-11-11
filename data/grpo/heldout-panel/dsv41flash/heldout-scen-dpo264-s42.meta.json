@@ -1,0 +1,75 @@
+{
+  "tag": "scen-dpo264-s42",
+  "panel_judge": "dsv41flash",
+  "rejudged_from": "/Users/bastiangraver/Desktop/Thesis/code/data/grpo/heldout/heldout-scen-dpo264-s42.jsonl",
+  "source_sha": "54316ca79a21da10",
+  "source_meta": {
+    "tag": "scen-dpo264-s42",
+    "model": "/work/thesis_work/models/dpo264-s42/model",
+    "revision": null,
+    "dtype": "float32",
+    "code_commit": "d9db201431e25084c5edfe8cafbaf92b12476b78",
+    "split": "/work/code/experiments/grpo/sets/run3-split.json",
+    "per_prompt": 4,
+    "seed": 42,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 0,
+      "max_new_tokens": 1280
+    },
+    "eos": [
+      106
+    ],
+    "judge_url": "http://127.0.0.1:8100",
+    "judge_instrument": {
+      "questions_sha": "5483ea87675a03b1",
+      "rules_sha": "8f319f39a4cd56c6",
+      "checks_sha": "20103bb939f9d227",
+      "class_map_sha": "242cf0b9ef666911",
+      "m_sha": "4e91cfef",
+      "doc": "dfm-scen",
+      "format": "readout-v1",
+      "prompt_sha": "1de163f9a0e73d8a",
+      "backend": "pplx",
+      "base_url": "http://127.0.0.1:8100",
+      "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+      "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+      "draws": 10000,
+      "seed": 0,
+      "setting": "grpo-pplx-v1.1"
+    },
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "started": "2026-11-08T22:02:11.468468+00:00"
+  },
+  "code_commit": "5c3729eafe858c73e24e904eeb269684132cc89c",
+  "split": "/Users/bastiangraver/Desktop/Thesis/code/experiments/grpo/sets/run3-split.json",
+  "judge_url": null,
+  "judge_instrument": {
+    "questions_sha": "5483ea87675a03b1",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "242cf0b9ef666911",
+    "m_sha": "4e91cfef",
+    "doc": "dfm-scen",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "verdict",
+    "base_url": "https://ai.cloud.sdu.dk/v1",
+    "model_requested": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "model_revision": null,
+    "draws": 10000,
+    "seed": 0,
+    "setting": "panel-dsv41flash",
+    "verdict_request": {
+      "temperature": 0.0,
+      "max_tokens": 8,
+      "reasoning_effort": "none"
+    }
+  },
+  "workers": 4,
+  "failed": 0,
+  "started": "2026-11-11T12:50:46.864969+00:00",
+  "seconds": 136
+}
