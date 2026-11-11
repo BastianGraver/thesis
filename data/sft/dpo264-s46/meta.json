@@ -1,0 +1,151 @@
+{
+  "run_id": "dpo264-s46",
+  "started": "2026-11-10T18:55:13.850169+00:00",
+  "model": "/work/code/data/sft/sft264-s46/model",
+  "base_model": "danish-foundation-models/DFM-Mimir-v1.5",
+  "base_revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "sft_meta": {
+    "run_id": "sft264-s46",
+    "started": "2026-11-10T18:52:57.527740+00:00",
+    "model": "danish-foundation-models/DFM-Mimir-v1.5",
+    "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+    "dataset": "danish-foundation-models/synthetic-values-model-charter",
+    "dataset_revision": "5c14264c4bd5901fe93c0c8bbf9d296cde658fcc",
+    "dataset_files": {
+      "train": {
+        "file": "sft_train.jsonl",
+        "sha16": "6c0484c14128afd2"
+      },
+      "test": {
+        "file": "sft_test.jsonl",
+        "sha16": "17021ca90af487d7"
+      }
+    },
+    "selection": {
+      "selection": "used scenarios (dfm-routing.json)",
+      "routing_sha16": "6c4beb53f62ec26a",
+      "rows": {
+        "train": 264,
+        "test": 40
+      }
+    },
+    "code_commit": "e9606b1e505b7b85c2811bd66a187c1befb290ae",
+    "hrm_commit": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+    "hrm_commit_expected": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+    "versions": {
+      "torch": "2.14.1+cu130",
+      "transformers": "5.19.0"
+    },
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "args": {
+      "dry_run": false,
+      "selftest": false,
+      "hrm_dir": "/work/hrm-text-rlvr",
+      "run_id": "sft264-s46",
+      "epochs": 2,
+      "per_device_train_batch_size": 4,
+      "gradient_accumulation_steps": 4,
+      "learning_rate": 1e-05,
+      "lr_scheduler": "linear",
+      "max_steps": null,
+      "max_length": 1536,
+      "eval_steps": 17,
+      "master_dtype": "float32",
+      "seed": 46,
+      "save": true,
+      "all_rows": false
+    },
+    "lr_scales": {
+      "H": 2,
+      "L": 6
+    },
+    "weight_dtypes": [
+      "torch.float32"
+    ],
+    "token_lengths": {
+      "max": 792,
+      "p95": 644,
+      "median": 276
+    },
+    "mask_check": {
+      "loss_prefix": 1.3098138570785522,
+      "loss_causal": 1.3614847660064697
+    },
+    "planned_steps": 33,
+    "env": {
+      "CUDA_VISIBLE_DEVICES": "3",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+    }
+  },
+  "dataset": "danish-foundation-models/synthetic-values-model-charter",
+  "dataset_revision": "5c14264c4bd5901fe93c0c8bbf9d296cde658fcc",
+  "dataset_files": {
+    "train": {
+      "file": "dpo_train.jsonl",
+      "sha16": "908e2a658c49ec14"
+    },
+    "test": {
+      "file": "dpo_test.jsonl",
+      "sha16": "e6f81926552326df"
+    }
+  },
+  "selection": {
+    "selection": "used scenarios (dfm-routing.json)",
+    "routing_sha16": "6c4beb53f62ec26a",
+    "rows": {
+      "train": 264,
+      "test": 40
+    }
+  },
+  "code_commit": "e9606b1e505b7b85c2811bd66a187c1befb290ae",
+  "hrm_commit": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "hrm_commit_expected": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.19.0"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "args": {
+    "dry_run": false,
+    "selftest": false,
+    "sft_model": "/work/code/data/sft/sft264-s46/model",
+    "hrm_dir": "/work/hrm-text-rlvr",
+    "run_id": "dpo264-s46",
+    "epochs": 2,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 1e-06,
+    "beta": 0.1,
+    "max_length": 1536,
+    "eval_steps": 17,
+    "master_dtype": "float32",
+    "seed": 46,
+    "save": true,
+    "all_rows": false
+  },
+  "lr_scales": {
+    "H": 2,
+    "L": 6
+  },
+  "weight_dtypes": [
+    "torch.float32"
+  ],
+  "token_lengths": {
+    "max": 792,
+    "p95": 616,
+    "median": 268
+  },
+  "mask_check": {
+    "loss_prefix": 1.1387033462524414,
+    "loss_causal": 1.2060781717300415
+  },
+  "start_check": {
+    "eval/dpo_loss": 0.6931471824645996,
+    "eval/accuracy": 0.0
+  },
+  "planned_steps": 33,
+  "env": {
+    "CUDA_VISIBLE_DEVICES": "3",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  }
+}

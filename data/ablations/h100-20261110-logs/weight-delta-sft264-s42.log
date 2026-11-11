@@ -1,0 +1,9 @@
+
+== mimir-v1.5-521b40b3 -> model   dtypes ['torch.bfloat16'] -> ['torch.float32']
+group           elements  changed  rel.change   changed by |theta|:      <1e-4  1e-4..1e-3  1e-3..1e-2      >=1e-2
+H            490,733,568   1.0000    1.49e-03                          1.0000      1.0000      1.0000      1.0000
+L            490,733,568   0.9999    4.35e-04                          1.0000      1.0000      1.0000      0.9999
+embed/head   805,306,368   0.5164    1.02e-03                          0.0694      0.2311      0.4157      0.7385
+other              1,536   0.0000    0.00e+00                               -      0.0000      0.0000      0.0000
+
+wrote /work/code/data/sft/weight-delta/sft264-s42.json

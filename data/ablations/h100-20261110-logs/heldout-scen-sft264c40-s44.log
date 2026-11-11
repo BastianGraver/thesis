@@ -1,0 +1,11 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 20
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   7%|▋         | 9/131 [00:00<00:01, 75.19it/s]Loading weights:  13%|█▎        | 17/131 [00:00<00:01, 62.97it/s]Loading weights:  21%|██▏       | 28/131 [00:00<00:01, 80.17it/s]Loading weights:  28%|██▊       | 37/131 [00:00<00:01, 74.98it/s]Loading weights:  34%|███▍      | 45/131 [00:00<00:01, 58.35it/s]Loading weights:  40%|███▉      | 52/131 [00:00<00:01, 54.52it/s]Loading weights:  44%|████▍     | 58/131 [00:00<00:01, 53.79it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 135.35it/s]
+[round 1] 20 answers, longest 902, 107 s
+[round 2] 20 answers, longest 477, 146 s
+[round 3] 20 answers, longest 1012, 231 s
+[round 4] 20 answers, longest 1280, 346 s
+[round 5] 20 answers, longest 1094, 434 s
+[round 6] 20 answers, longest 1280, 538 s
+[round 7] 20 answers, longest 1086, 625 s
+[round 8] 20 answers, longest 799, 725 s
+[done] /work/code/data/grpo/heldout/heldout-scen-sft264c40-s44.jsonl: 160 answers, 155 scored, mean reward 0.7710, truncated 5, 792 s

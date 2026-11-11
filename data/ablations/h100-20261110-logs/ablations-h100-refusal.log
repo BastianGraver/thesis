@@ -1,0 +1,8 @@
+nohup: ignoring input
+[21:19:37] waiting for h100-chain-20261110.sh
+[23:40:08] preflight
+code 1286149 | UCloud job 12454946 | NVIDIA H100 80GB HBM3 × 4
+[23:40:08] refusal replies: SFT / DPO seeds 45, 46
+[00:33:02] refusal replies: GRPO seeds 45, 46
+[01:23:49] WildGuard (GPU 0)
+[01:28:43] all done

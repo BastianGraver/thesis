@@ -1,0 +1,91 @@
+{
+ "base": "danish-foundation-models/DFM-Mimir-v1.5@521b40b36a79918014544b970d4c2669ff1530eb",
+ "pairs": [
+  {
+   "from": "/work/thesis_work/models/mimir-v1.5-521b40b3",
+   "to": "/work/thesis_work/models/dpo264-s43/model",
+   "dtypes_from": [
+    "torch.bfloat16"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999842378828261,
+     "relative_change": 0.0015618528280883675,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999992722802543,
+      "1e-3..1e-2": 0.9999936813542936,
+      ">=1e-2": 0.9999755967068423
+     },
+     "elements_by_size": {
+      "<1e-4": 2431480,
+      "1e-4..1e-3": 21986486,
+      "1e-3..1e-2": 202416793,
+      ">=1e-2": 263898809
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999453491634793,
+     "relative_change": 0.0004501998910896982,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999979994568255,
+      "1e-3..1e-2": 0.9999799478871182,
+      ">=1e-2": 0.9999213094823888
+     },
+     "elements_by_size": {
+      "<1e-4": 2048443,
+      "1e-4..1e-3": 18494977,
+      "1e-3..1e-2": 174245977,
+      ">=1e-2": 295944171
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.522432342171669,
+     "relative_change": 0.001054060096304286,
+     "share_changed_by_size": {
+      "<1e-4": 0.0704306623844844,
+      "1e-4..1e-3": 0.2348568391369649,
+      "1e-3..1e-2": 0.4218241310495948,
+      ">=1e-2": 0.745447634047748
+     },
+     "elements_by_size": {
+      "<1e-4": 27109542,
+      "1e-4..1e-3": 70448304,
+      "1e-3..1e-2": 387258580,
+      ">=1e-2": 320489942
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  }
+ ]
+}

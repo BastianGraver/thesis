@@ -1,0 +1,11 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 20
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 8313.34it/s]
+[round 1] 20 answers, longest 436, 52 s
+[round 2] 20 answers, longest 520, 95 s
+[round 3] 20 answers, longest 1280, 224 s
+[round 4] 20 answers, longest 1280, 325 s
+[round 5] 20 answers, longest 1209, 422 s
+[round 6] 20 answers, longest 1210, 521 s
+[round 7] 20 answers, longest 1168, 615 s
+[round 8] 20 answers, longest 746, 721 s
+[done] /work/code/data/grpo/heldout/heldout-scen-dpo264-s45.jsonl: 160 answers, 157 scored, mean reward 0.7610, truncated 3, 784 s

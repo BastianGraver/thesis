@@ -1,0 +1,5 @@
+nohup: ignoring input
+[19:03:20] preflight
+code 645fb9b | UCloud job 12454982 | NVIDIA RTX PRO 6000 Blackwell Server Edition | 4 checkpoints
+[19:03:20] judge dfm-scen (GPU 0)
+[19:05:21]   sft264-s43 epoch 1

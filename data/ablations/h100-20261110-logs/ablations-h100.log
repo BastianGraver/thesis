@@ -1,0 +1,4 @@
+nohup: ignoring input
+[18:47:07] preflight
+code e9606b1
+[19:01:52] all done: stream A exit 1, stream B exit 1 (logs /work/stream-a.log, /work/stream-b.log)

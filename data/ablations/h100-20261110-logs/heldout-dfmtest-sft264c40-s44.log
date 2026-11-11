@@ -1,0 +1,11 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 20
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 7914.24it/s]
+[round 1] 20 answers, longest 313, 38 s
+[round 2] 20 answers, longest 448, 78 s
+[round 3] 20 answers, longest 1280, 211 s
+[round 4] 20 answers, longest 608, 259 s
+[round 5] 20 answers, longest 465, 306 s
+[round 6] 20 answers, longest 623, 354 s
+[round 7] 20 answers, longest 682, 407 s
+[round 8] 20 answers, longest 461, 461 s
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-sft264c40-s44.jsonl: 160 answers, 159 scored, mean reward 0.8934, truncated 1, 510 s

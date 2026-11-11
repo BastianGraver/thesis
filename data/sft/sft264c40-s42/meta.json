@@ -1,0 +1,73 @@
+{
+  "run_id": "sft264c40-s42",
+  "started": "2026-11-10T18:47:44.541198+00:00",
+  "model": "danish-foundation-models/DFM-Mimir-v1.5",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "dataset": "danish-foundation-models/synthetic-values-model-charter",
+  "dataset_revision": "5c14264c4bd5901fe93c0c8bbf9d296cde658fcc",
+  "dataset_files": {
+    "train": {
+      "file": "sft_train.jsonl",
+      "sha16": "6c0484c14128afd2"
+    },
+    "test": {
+      "file": "sft_test.jsonl",
+      "sha16": "17021ca90af487d7"
+    }
+  },
+  "selection": {
+    "selection": "used scenarios (dfm-routing.json)",
+    "routing_sha16": "6c4beb53f62ec26a",
+    "rows": {
+      "train": 264,
+      "test": 40
+    }
+  },
+  "code_commit": "e9606b1e505b7b85c2811bd66a187c1befb290ae",
+  "hrm_commit": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "hrm_commit_expected": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.19.0"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "args": {
+    "dry_run": false,
+    "selftest": false,
+    "hrm_dir": "/work/hrm-text-rlvr",
+    "run_id": "sft264c40-s42",
+    "epochs": 2,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 1e-05,
+    "lr_scheduler": "constant",
+    "max_steps": 40,
+    "max_length": 1536,
+    "eval_steps": 17,
+    "master_dtype": "float32",
+    "seed": 42,
+    "save": true,
+    "all_rows": false
+  },
+  "lr_scales": {
+    "H": 2,
+    "L": 6
+  },
+  "weight_dtypes": [
+    "torch.float32"
+  ],
+  "token_lengths": {
+    "max": 792,
+    "p95": 644,
+    "median": 276
+  },
+  "mask_check": {
+    "loss_prefix": 1.3098138570785522,
+    "loss_causal": 1.3614847660064697
+  },
+  "planned_steps": 40,
+  "env": {
+    "CUDA_VISIBLE_DEVICES": "1",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  }
+}

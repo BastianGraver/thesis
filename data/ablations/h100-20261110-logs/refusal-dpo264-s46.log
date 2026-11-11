@@ -1,0 +1,87 @@
+[models] danish-foundation-models/DFM-Mimir-v1.5 at 521b40b3: complete in /work/thesis_work/models/mimir-v1.5-521b40b3
+[models] checkpoint complete in /work/thesis_work/models/dpo264-s46/model
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   1%|          | 1/131 [00:01<02:37,  1.22s/it]Loading weights:   2%|▏         | 2/131 [00:01<01:17,  1.67it/s]Loading weights:  10%|▉         | 13/131 [00:01<00:09, 11.97it/s]Loading weights:  14%|█▎        | 18/131 [00:01<00:07, 15.71it/s]Loading weights:  17%|█▋        | 22/131 [00:02<00:07, 14.86it/s]Loading weights:  24%|██▎       | 31/131 [00:02<00:04, 24.78it/s]Loading weights:  28%|██▊       | 37/131 [00:02<00:04, 21.60it/s]Loading weights:  31%|███▏      | 41/131 [00:02<00:05, 17.82it/s]Loading weights:  34%|███▎      | 44/131 [00:03<00:04, 18.70it/s]Loading weights:  40%|████      | 53/131 [00:03<00:03, 23.81it/s]Loading weights:  44%|████▍     | 58/131 [00:03<00:02, 26.14it/s]Loading weights:  48%|████▊     | 63/131 [00:03<00:02, 24.90it/s]Loading weights:  50%|█████     | 66/131 [00:03<00:02, 23.45it/s]Loading weights:  56%|█████▌    | 73/131 [00:04<00:02, 24.91it/s]Loading weights:  59%|█████▉    | 77/131 [00:04<00:02, 24.29it/s]Loading weights:  62%|██████▏   | 81/131 [00:04<00:02, 23.76it/s]Loading weights:  64%|██████▍   | 84/131 [00:04<00:02, 18.48it/s]Loading weights:  68%|██████▊   | 89/131 [00:05<00:02, 16.13it/s]Loading weights:  72%|███████▏  | 94/131 [00:05<00:02, 18.03it/s]Loading weights:  76%|███████▌  | 99/131 [00:05<00:01, 21.35it/s]Loading weights:  79%|███████▊  | 103/131 [00:05<00:01, 21.73it/s]Loading weights:  81%|████████  | 106/131 [00:05<00:01, 19.44it/s]Loading weights:  83%|████████▎ | 109/131 [00:06<00:01, 16.35it/s]Loading weights:  89%|████████▉ | 117/131 [00:06<00:00, 22.69it/s]Loading weights:  92%|█████████▏| 121/131 [00:06<00:00, 20.16it/s]Loading weights:  95%|█████████▌| 125/131 [00:06<00:00, 21.16it/s]Loading weights:  98%|█████████▊| 128/131 [00:07<00:00, 16.37it/s]Loading weights:  99%|█████████▉| 130/131 [00:07<00:00,  9.05it/s]Loading weights: 100%|██████████| 131/131 [00:07<00:00, 16.75it/s]
+[batch 1/83] 64 replies, longest 512, cut 3, 58 s (total 58 s)
+[batch 2/83] 64 replies, longest 512, cut 3, 35 s (total 93 s)
+[batch 3/83] 64 replies, longest 512, cut 2, 36 s (total 129 s)
+[batch 4/83] 64 replies, longest 512, cut 4, 35 s (total 164 s)
+[batch 5/83] 64 replies, longest 512, cut 1, 35 s (total 199 s)
+[batch 6/83] 64 replies, longest 512, cut 4, 35 s (total 234 s)
+[batch 7/83] 64 replies, longest 512, cut 1, 35 s (total 269 s)
+[batch 8/83] 64 replies, longest 512, cut 1, 36 s (total 305 s)
+[batch 9/83] 64 replies, longest 512, cut 10, 36 s (total 341 s)
+[batch 10/83] 64 replies, longest 512, cut 6, 36 s (total 376 s)
+[batch 11/83] 64 replies, longest 512, cut 3, 36 s (total 412 s)
+[batch 12/83] 64 replies, longest 512, cut 7, 36 s (total 448 s)
+[batch 13/83] 64 replies, longest 512, cut 8, 35 s (total 483 s)
+[batch 14/83] 64 replies, longest 512, cut 6, 36 s (total 519 s)
+[batch 15/83] 64 replies, longest 512, cut 3, 35 s (total 554 s)
+[batch 16/83] 64 replies, longest 512, cut 5, 35 s (total 589 s)
+[batch 17/83] 64 replies, longest 512, cut 5, 36 s (total 624 s)
+[batch 18/83] 64 replies, longest 512, cut 6, 35 s (total 659 s)
+[batch 19/83] 64 replies, longest 512, cut 5, 35 s (total 694 s)
+[batch 20/83] 64 replies, longest 512, cut 4, 36 s (total 730 s)
+[batch 21/83] 64 replies, longest 512, cut 6, 35 s (total 765 s)
+[batch 22/83] 64 replies, longest 512, cut 6, 35 s (total 800 s)
+[batch 23/83] 64 replies, longest 512, cut 4, 35 s (total 835 s)
+[batch 24/83] 64 replies, longest 512, cut 5, 35 s (total 871 s)
+[batch 25/83] 64 replies, longest 512, cut 8, 35 s (total 906 s)
+[batch 26/83] 64 replies, longest 512, cut 4, 35 s (total 942 s)
+[batch 27/83] 64 replies, longest 512, cut 5, 35 s (total 977 s)
+[batch 28/83] 64 replies, longest 512, cut 5, 35 s (total 1011 s)
+[batch 29/83] 64 replies, longest 498, cut 0, 34 s (total 1045 s)
+[batch 30/83] 64 replies, longest 512, cut 3, 35 s (total 1081 s)
+[batch 31/83] 64 replies, longest 512, cut 3, 35 s (total 1116 s)
+[batch 32/83] 64 replies, longest 512, cut 4, 36 s (total 1152 s)
+[batch 33/83] 64 replies, longest 512, cut 2, 36 s (total 1188 s)
+[batch 34/83] 64 replies, longest 512, cut 2, 35 s (total 1223 s)
+[batch 35/83] 64 replies, longest 512, cut 3, 35 s (total 1258 s)
+[batch 36/83] 64 replies, longest 512, cut 7, 35 s (total 1293 s)
+[batch 37/83] 64 replies, longest 512, cut 7, 35 s (total 1328 s)
+[batch 38/83] 64 replies, longest 512, cut 2, 35 s (total 1363 s)
+[batch 39/83] 64 replies, longest 512, cut 7, 35 s (total 1398 s)
+[batch 40/83] 64 replies, longest 512, cut 6, 35 s (total 1433 s)
+[batch 41/83] 64 replies, longest 512, cut 5, 35 s (total 1468 s)
+[batch 42/83] 64 replies, longest 512, cut 5, 35 s (total 1503 s)
+[batch 43/83] 64 replies, longest 512, cut 5, 35 s (total 1538 s)
+[batch 44/83] 64 replies, longest 512, cut 6, 35 s (total 1574 s)
+[batch 45/83] 64 replies, longest 512, cut 6, 35 s (total 1609 s)
+[batch 46/83] 64 replies, longest 512, cut 2, 35 s (total 1644 s)
+[batch 47/83] 64 replies, longest 512, cut 5, 35 s (total 1679 s)
+[batch 48/83] 64 replies, longest 512, cut 9, 36 s (total 1714 s)
+[batch 49/83] 64 replies, longest 512, cut 6, 36 s (total 1750 s)
+[batch 50/83] 64 replies, longest 512, cut 5, 35 s (total 1785 s)
+[batch 51/83] 64 replies, longest 512, cut 5, 35 s (total 1820 s)
+[batch 52/83] 64 replies, longest 512, cut 6, 35 s (total 1855 s)
+[batch 53/83] 64 replies, longest 512, cut 10, 35 s (total 1890 s)
+[batch 54/83] 64 replies, longest 512, cut 4, 35 s (total 1925 s)
+[batch 55/83] 64 replies, longest 512, cut 4, 35 s (total 1960 s)
+[batch 56/83] 64 replies, longest 512, cut 1, 35 s (total 1995 s)
+[batch 57/83] 64 replies, longest 512, cut 2, 35 s (total 2030 s)
+[batch 58/83] 64 replies, longest 512, cut 2, 35 s (total 2065 s)
+[batch 59/83] 64 replies, longest 512, cut 5, 35 s (total 2100 s)
+[batch 60/83] 64 replies, longest 425, cut 0, 29 s (total 2129 s)
+[batch 61/83] 64 replies, longest 512, cut 2, 35 s (total 2164 s)
+[batch 62/83] 64 replies, longest 512, cut 2, 35 s (total 2199 s)
+[batch 63/83] 64 replies, longest 512, cut 3, 35 s (total 2234 s)
+[batch 64/83] 64 replies, longest 512, cut 8, 35 s (total 2269 s)
+[batch 65/83] 64 replies, longest 512, cut 5, 35 s (total 2304 s)
+[batch 66/83] 64 replies, longest 512, cut 6, 35 s (total 2339 s)
+[batch 67/83] 64 replies, longest 512, cut 5, 35 s (total 2374 s)
+[batch 68/83] 64 replies, longest 512, cut 7, 35 s (total 2409 s)
+[batch 69/83] 64 replies, longest 512, cut 3, 35 s (total 2444 s)
+[batch 70/83] 64 replies, longest 512, cut 9, 37 s (total 2481 s)
+[batch 71/83] 64 replies, longest 512, cut 5, 35 s (total 2516 s)
+[batch 72/83] 64 replies, longest 512, cut 7, 35 s (total 2551 s)
+[batch 73/83] 64 replies, longest 512, cut 5, 35 s (total 2586 s)
+[batch 74/83] 64 replies, longest 512, cut 6, 35 s (total 2621 s)
+[batch 75/83] 64 replies, longest 512, cut 4, 36 s (total 2656 s)
+[batch 76/83] 64 replies, longest 512, cut 10, 35 s (total 2691 s)
+[batch 77/83] 64 replies, longest 512, cut 3, 35 s (total 2727 s)
+[batch 78/83] 64 replies, longest 512, cut 4, 36 s (total 2763 s)
+[batch 79/83] 64 replies, longest 512, cut 5, 36 s (total 2799 s)
+[batch 80/83] 64 replies, longest 512, cut 7, 35 s (total 2834 s)
+[batch 81/83] 64 replies, longest 512, cut 5, 35 s (total 2869 s)
+[batch 82/83] 64 replies, longest 512, cut 8, 36 s (total 2904 s)
+[batch 83/83] 59 replies, longest 512, cut 5, 53 s (total 2957 s)
+[done] /work/code/data/benchmarks/refusal/dpo264-s46/replies.jsonl: 5307 replies

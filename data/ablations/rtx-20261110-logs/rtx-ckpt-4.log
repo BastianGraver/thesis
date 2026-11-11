@@ -1,0 +1,12 @@
+nohup: ignoring input
+[19:33:15] preflight
+code a7f162c | UCloud job 12454982 | NVIDIA RTX PRO 6000 Blackwell Server Edition | 4 checkpoints
+[19:33:15] judge dfm-scen (GPU 0)
+[19:34:15]   sft264-s43 epoch 1
+  partial heldout-scen-sft264-s43-ep1 (40 rows) moved to heldout-scen-sft264-s43-ep1.jsonl.partial-20261110T193415
+  partial heldout-dfmtest-sft264-s43-ep1 (80 rows) moved to heldout-dfmtest-sft264-s43-ep1.jsonl.partial-20261110T201025
+[20:28:40]   dpo264-s43 epoch 1
+[21:19:44]   sft264-s44 epoch 1
+[22:10:05]   dpo264-s44 epoch 1
+[22:59:26] weight change (CPU)
+[23:05:07] all done

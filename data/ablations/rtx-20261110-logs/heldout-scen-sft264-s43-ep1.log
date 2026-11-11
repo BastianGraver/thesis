@@ -1,0 +1,19 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 10
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 3580.86it/s]
+[round 1] 10 answers, longest 375, 64 s
+[round 2] 10 answers, longest 249, 99 s
+[round 3] 10 answers, longest 1280, 287 s
+[round 4] 10 answers, longest 570, 369 s
+[round 5] 10 answers, longest 641, 462 s
+[round 6] 10 answers, longest 853, 584 s
+[round 7] 10 answers, longest 1166, 753 s
+[round 8] 10 answers, longest 1280, 937 s
+[round 9] 10 answers, longest 743, 1045 s
+[round 10] 10 answers, longest 1077, 1202 s
+[round 11] 10 answers, longest 1098, 1360 s
+[round 12] 10 answers, longest 735, 1466 s
+[round 13] 10 answers, longest 1082, 1622 s
+[round 14] 10 answers, longest 1269, 1803 s
+[round 15] 10 answers, longest 1280, 1985 s
+[round 16] 10 answers, longest 736, 2091 s
+[done] /work/code/data/grpo/heldout/heldout-scen-sft264-s43-ep1.jsonl: 160 answers, 157 scored, mean reward 0.7271, truncated 3, 2144 s

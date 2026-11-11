@@ -1,0 +1,12 @@
+[19:32:32] B: SFT / DPO seeds 45, 46 (GPU 3)
+  skip training sft264-s45 (done)
+  skip training dpo264-s45 (done)
+  skip training sft264-s46 (done)
+  skip training dpo264-s46 (done)
+[19:32:32] B: judge (GPU 2); held-out sets
+  partial heldout-scen-sft264-s45 (40 rows) moved to heldout-scen-sft264-s45.jsonl.partial-20261110T193312
+  skip dfmtest-sft264-s45 (done)
+  partial heldout-scen-dpo264-s45 (20 rows) moved to heldout-scen-dpo264-s45.jsonl.partial-20261110T194714
+[20:52:08] B: GRPO-264 seed 45
+[22:12:16] B: GRPO-264 seed 46
+[23:28:26] B: done

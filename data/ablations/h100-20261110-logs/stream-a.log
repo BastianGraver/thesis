@@ -1,0 +1,12 @@
+[19:32:32] A: WildGuard (GPU 0) and budget-match SFT (GPU 1)
+  skip WildGuard (labels complete)
+  skip training sft264c40-s42 (done)
+  skip training sft264c40-s43 (done)
+  skip training sft264c40-s44 (done)
+[19:32:32] A: judge (GPU 0); budget-match held-out sets
+  partial heldout-scen-sft264c40-s42 (40 rows) moved to heldout-scen-sft264c40-s42.jsonl.partial-20261110T193313
+  skip dfmtest-sft264c40-s42 (done)
+[20:31:02] A: length-only reward
+[22:20:31] A: random reward
+[23:29:31] A: weight change (CPU)
+[23:39:07] A: done
