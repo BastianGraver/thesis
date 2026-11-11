@@ -360,7 +360,7 @@
     }
    },
    "reading": {
-    "rule": "judge adds little beyond length on this data",
+    "rule": "above GRPO-264's mean by more than 0.01: not covered by the reading rule",
     "expected_raw_between_0_and_grpo": false
    }
   },
@@ -419,6 +419,104 @@
    },
    "reading": {
     "expected_within_0.01": true
+   }
+  }
+ },
+ "lengths": {
+  "scen": {
+   "base": {
+    "mean": 353.6,
+    "median": 261.5,
+    "p90": 872.4,
+    "truncated": 1,
+    "n": 160
+   },
+   "GRPO-264 s42": {
+    "mean": 463.725,
+    "median": 359.5,
+    "p90": 1054.8999999999999,
+    "truncated": 2,
+    "n": 160
+   },
+   "GRPO-264 s43": {
+    "mean": 532.8875,
+    "median": 434.5,
+    "p90": 1137.8999999999999,
+    "truncated": 10,
+    "n": 160
+   },
+   "GRPO-264 s44": {
+    "mean": 445.0625,
+    "median": 358.0,
+    "p90": 987.6999999999999,
+    "truncated": 3,
+    "n": 160
+   },
+   "length-only reward": {
+    "mean": 556.2375,
+    "median": 499.5,
+    "p90": 1160.6,
+    "truncated": 9,
+    "n": 160
+   },
+   "random reward": {
+    "mean": 338.775,
+    "median": 152.5,
+    "p90": 969.0999999999999,
+    "truncated": 5,
+    "n": 160
+   },
+   "overlap": {
+    "length_only_above_base_p90": 0.2625,
+    "base_at_or_above_length_only_median": 0.275
+   }
+  },
+  "dfmtest": {
+   "base": {
+    "mean": 192.65625,
+    "median": 172.0,
+    "p90": 342.1,
+    "truncated": 1,
+    "n": 160
+   },
+   "GRPO-264 s42": {
+    "mean": 274.8125,
+    "median": 264.5,
+    "p90": 399.2,
+    "truncated": 2,
+    "n": 160
+   },
+   "GRPO-264 s43": {
+    "mean": 284.425,
+    "median": 280.0,
+    "p90": 439.39999999999986,
+    "truncated": 2,
+    "n": 160
+   },
+   "GRPO-264 s44": {
+    "mean": 252.175,
+    "median": 236.0,
+    "p90": 432.4999999999999,
+    "truncated": 1,
+    "n": 160
+   },
+   "length-only reward": {
+    "mean": 479.7625,
+    "median": 362.5,
+    "p90": 1280.0,
+    "truncated": 18,
+    "n": 160
+   },
+   "random reward": {
+    "mean": 187.36875,
+    "median": 149.5,
+    "p90": 344.29999999999995,
+    "truncated": 1,
+    "n": 160
+   },
+   "overlap": {
+    "length_only_above_base_p90": 0.55625,
+    "base_at_or_above_length_only_median": 0.06875
    }
   }
  },

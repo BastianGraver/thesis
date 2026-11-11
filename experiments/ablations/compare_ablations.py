@@ -3,7 +3,8 @@
 Judge "dfm-scen" on our 40 held-out prompts and DFM's test split, paired by prompt, raw and at equal length
 (compare_seeds.seed_row). (1) Checkpoint curve, SFT / DPO side: epoch 1 against the final model, seeds with data.
 (2) Budget match, SFT side: GRPO-264 against SFT-264 on GRPO's schedule, paired by seed. (3, 4) Length-only and random
-reward (seed 42) against base and against GRPO-264's 3-seed mean. (5) Seeds 42-46 through compare_baselines (judge and
+reward (seed 42) against base and against GRPO-264's 3-seed mean, with the held-out answer lengths behind the
+equal-length readout. (5) Seeds 42-46 through compare_baselines (judge and
 refusal). Weight change per model, training checks, the hardware each run used. Each test is printed next to its
 expectation and reading rule. Counts and means only, never answer text.
 
@@ -15,6 +16,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+
+import numpy as np
 
 from lib import paths
 
@@ -89,8 +92,9 @@ def controls() -> dict:
     ln, rd = out["length-only reward"].get("scen"), out["random reward"].get("scen")
     if ln:
         g = ln["vs_base"]["raw"]
-        rule = ("judge adds little beyond length on this data" if abs(g - GRPO_MEAN3) <= 0.01 or g > GRPO_MEAN3 else
-                "judge carries signal beyond length" if g < GRPO_MEAN3 - 0.01 else "between the two")
+        rule = ("judge adds little beyond length on this data" if abs(g - GRPO_MEAN3) <= 0.01 else
+                "judge carries signal beyond length" if g < GRPO_MEAN3 - 0.01 else
+                "above GRPO-264's mean by more than 0.01: not covered by the reading rule")
         exp = 0 < g < GRPO_MEAN3
         out["length-only reward"]["reading"] = {"rule": rule, "expected_raw_between_0_and_grpo": exp}
         print(f"  length-only, our 40: raw {g:+.3f} against GRPO-264's {GRPO_MEAN3:+.3f} -> reading rule: {rule}; "
@@ -117,6 +121,31 @@ def checkpoint_curve() -> dict:
                   + cb.show_summary("equal length", d["equal_length"])
                   + f"  -> {'as expected' if ok else 'NOT as expected'} (within ±0.01)")
     print("  still to run: seed 42 at epoch 1; GRPO checkpoints 20 / 60 (B200)")
+    return out
+
+
+def length_overlap() -> dict:
+    """Held-out answer lengths (tokens) of base, GRPO-264 and the controls: how far the equal-length readout of the
+    length-only model must extrapolate. Truncated answers (1,280 tokens) are counted here but not judged."""
+    print("\n== held-out answer lengths (tokens): overlap of the length-only model with base")
+    tags = {"base": cb.BASE, **{f"GRPO-264 s{k}": GRPO[k] for k in (42, 43, 44)}, **CONTROLS}
+    out = {}
+    for s, label in SETS.items():
+        n = {name: np.array([r["n_tokens"] for r in cb.held(s, t)]) for name, t in tags.items()}
+        trunc = {name: sum(r["state"] == "truncated" for r in cb.held(s, t)) for name, t in tags.items()}
+        out[s] = {name: {"mean": float(v.mean()), "median": float(np.median(v)), "p90": float(np.percentile(v, 90)),
+                         "truncated": trunc[name], "n": len(v)} for name, v in n.items()}
+        b, ln = n["base"], n["length-only reward"]
+        out[s]["overlap"] = {"length_only_above_base_p90": float(np.mean(ln > np.percentile(b, 90))),
+                             "base_at_or_above_length_only_median": float(np.mean(b >= np.median(ln)))}
+        print(f"  {label}:")
+        for name, v in out[s].items():
+            if name != "overlap":
+                print(f"    {name:20s} mean {v['mean']:5.0f}  median {v['median']:5.0f}  p90 {v['p90']:5.0f}  "
+                      f"truncated {v['truncated']}/{v['n']}")
+        o = out[s]["overlap"]
+        print(f"    length-only answers above base's 90th percentile: {o['length_only_above_base_p90']:.0%}; "
+              f"base answers at or above length-only's median: {o['base_at_or_above_length_only_median']:.0%}")
     return out
 
 
@@ -162,7 +191,8 @@ def main() -> None:
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-    res = {"checkpoint_curve": checkpoint_curve(), "budget_match": budget_match(), "controls": controls()}
+    res = {"checkpoint_curve": checkpoint_curve(), "budget_match": budget_match(), "controls": controls(),
+           "lengths": length_overlap()}
     print("\n== (5) seeds 42-46 (extension of the 2026-11-09 pre-registration)")
     res["seeds5"], miss = cb.seed_scores(seeds=SEEDS5)
     res["seeds5_refusal"], miss_r = cb.seed_refusal(seeds=SEEDS5)
