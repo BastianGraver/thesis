@@ -25,3 +25,5 @@ data/sft/source/
 # DFM's data-generation pipeline (third-party clone, jjzha/synthetic-danish-values-pipeline). experiments/datagen/
 # checks it is at commit da1d8fec and records the commit in each run's meta.json.
 external/
+
+data/incoming/
