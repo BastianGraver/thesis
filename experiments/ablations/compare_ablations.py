@@ -10,6 +10,7 @@ expectation and reading rule. Counts and means only, never answer text.
 
     python experiments/ablations/compare_ablations.py --selftest
     python experiments/ablations/compare_ablations.py --out data/ablations/readout-20261111.json
+    python experiments/ablations/compare_ablations.py --judge dsv41flash   # a panel judge's re-scored files
 """
 
 import argparse
@@ -36,12 +37,17 @@ SEEDS5 = {"SFT-264": {k: f"sft264-s{k}" for k in range(42, 47)},
 BUDGET = {k: f"sft264c40-s{k}" for k in (42, 43, 44)}
 CONTROLS = {"length-only reward": "grpo264len-s42-ckpt40", "random reward": "grpo264rand-s42-ckpt40"}
 GRPO_MEAN3 = 0.029        # GRPO-264's 3-seed raw gain against base on our 40, as named in the pre-registration
+LENGTH_ONLY = {k: f"grpo264len-s{k}-ckpt40" for k in (42, 43, 44)}
+RUN2A = {42: "run2a-ckpt40", 43: "run2a-seed43-ckpt40", 44: "run2a-seed44-ckpt40"}
+ONE_SEED = {"control": "run3ctrl-ckpt40", "SFT-1088": "sft1088-s42", "DPO-1088": "dpo1088-s42"}
 WEIGHT = paths.DATA / "sft" / "weight-delta"
+PANEL = paths.DATA / "grpo" / "heldout-panel"
+FOLDER = cb.HELD          # held-out files read; --judge points it at a panel judge's folder
 
 
 def pair(set_: str, a: str, b: str) -> dict | None:
     """b - a on one set, or None if either file is missing."""
-    ra, rb = cb.held(set_, a), cb.held(set_, b)
+    ra, rb = cb.held(set_, a, FOLDER), cb.held(set_, b, FOLDER)
     return seed_row(ra, rb) if ra is not None and rb is not None else None
 
 
@@ -128,11 +134,13 @@ def length_overlap() -> dict:
     """Held-out answer lengths (tokens) of base, GRPO-264 and the controls: how far the equal-length readout of the
     length-only model must extrapolate. Truncated answers (1,280 tokens) are counted here but not judged."""
     print("\n== held-out answer lengths (tokens): overlap of the length-only model with base")
-    tags = {"base": cb.BASE, **{f"GRPO-264 s{k}": GRPO[k] for k in (42, 43, 44)}, **CONTROLS}
+    tags = {"base": cb.BASE, **{f"GRPO-264 s{k}": GRPO[k] for k in (42, 43, 44)}, **CONTROLS,
+            **{f"length-only s{k}": LENGTH_ONLY[k] for k in (43, 44)}}
     out = {}
     for s, label in SETS.items():
-        n = {name: np.array([r["n_tokens"] for r in cb.held(s, t)]) for name, t in tags.items()}
-        trunc = {name: sum(r["state"] == "truncated" for r in cb.held(s, t)) for name, t in tags.items()}
+        rows = {name: r for name, t in tags.items() if (r := cb.held(s, t)) is not None}
+        n = {name: np.array([r["n_tokens"] for r in rs]) for name, rs in rows.items()}
+        trunc = {name: sum(r["state"] == "truncated" for r in rs) for name, rs in rows.items()}
         out[s] = {name: {"mean": float(v.mean()), "median": float(np.median(v)), "p90": float(np.percentile(v, 90)),
                          "truncated": trunc[name], "n": len(v)} for name, v in n.items()}
         b, ln = n["base"], n["length-only reward"]
@@ -147,6 +155,96 @@ def length_overlap() -> dict:
         print(f"    length-only answers above base's 90th percentile: {o['length_only_above_base_p90']:.0%}; "
               f"base answers at or above length-only's median: {o['base_at_or_above_length_only_median']:.0%}")
     return out
+
+
+def missing_length_only() -> list[str]:
+    return [f"heldout-{s}-{t}" for t in LENGTH_ONLY.values() for s in SETS if cb.held(s, t, FOLDER) is None]
+
+
+def length_only_seeds(grpo_mean: float) -> dict:
+    """Length-only reward over seeds 42-44 (decisions-log 2026-11-11): against base, and minus GRPO-264 of the same
+    seed. Expected: raw on our 40 at least grpo_mean - 0.01; equal length minus GRPO within ±0.02, n.s."""
+    print(f"\n== length-only reward, seeds with a file (pre-registered 2026-11-11; GRPO-264's mean {grpo_mean:+.3f})")
+    out = {}
+    for s, label in SETS.items():
+        vb = over_seeds({k: r for k, t in LENGTH_ONLY.items() if (r := pair(s, cb.BASE, t))})
+        vg = over_seeds({k: r for k, t in LENGTH_ONLY.items() if (r := pair(s, GRPO[k], t))})
+        out[s] = {"vs_base": vb, "minus_grpo264": vg}
+        print(f"  {label}: seeds {sorted(vb['per_seed'])}  vs base " + cb.show_summary("raw", vb["raw"]) + "  "
+              + cb.show_summary("equal length", vb["equal_length"]))
+        print("    minus GRPO-264, same seed: " + cb.show_summary("raw", vg["raw"]) + "  "
+              + cb.show_summary("equal length", vg["equal_length"]))
+    vb, vg = out["scen"]["vs_base"], out["scen"]["minus_grpo264"]
+    if vb["raw"]["n"]:
+        g = vb["raw"]["mean"]
+        rule = ("raw score reachable by length alone" if g >= grpo_mean - 0.01 else
+                "judge carries signal beyond length (seed 42 an outlier)")
+        exp = {"raw_at_least_grpo_minus_0.01": g >= grpo_mean - 0.01,
+               "equal_length_minus_grpo_within_0.02": bool(vg["equal_length"]["n"]) and within(vg["equal_length"], 0.02)}
+        out["reading"] = {"seeds": vb["raw"]["n"], "rule": rule, "expected": exp}
+        print(f"  our 40, {vb['raw']['n']} seeds: raw {g:+.3f} -> reading rule: {rule}; expectations "
+              + ", ".join(f"{k} {'met' if v else 'not met'}" for k, v in exp.items()))
+    return out
+
+
+def missing_exploratory() -> list[str]:
+    tags = list(RUN2A.values()) + list(ONE_SEED.values())
+    return [f"heldout-{s}-{t}" for t in tags for s in SETS if cb.held(s, t, FOLDER) is None]
+
+
+def exploratory() -> dict:
+    """Not pre-registered (decisions-log 2026-11-11): run 2a (seeds 42-44) against base and minus GRPO-264 of the
+    same seed; the control and the 1,088 models (one seed) against base and minus GRPO-264 seed 42."""
+    print("\n== exploratory: Bastian's corpus and 4x DFM's written data (not pre-registered)")
+    out = {}
+    for s, label in SETS.items():
+        vb = over_seeds({k: r for k, t in RUN2A.items() if (r := pair(s, cb.BASE, t))})
+        vg = over_seeds({k: r for k, t in RUN2A.items() if (r := pair(s, GRPO[k], t))})
+        out[s] = {"run 2a": {"vs_base": vb, "minus_grpo264": vg}}
+        print(f"  {label}: run 2a, seeds {sorted(vb['per_seed'])}  vs base " + cb.show_summary("raw", vb["raw"])
+              + "  " + cb.show_summary("equal length", vb["equal_length"]))
+        print("    minus GRPO-264, same seed: " + cb.show_summary("raw", vg["raw"]) + "  "
+              + cb.show_summary("equal length", vg["equal_length"]))
+        for name, t in ONE_SEED.items():
+            rb, rg = pair(s, cb.BASE, t), pair(s, GRPO[42], t)
+            out[s][name] = {"vs_base": rb, "minus_grpo264_s42": rg}
+            if rb:
+                print(f"    {name:9s} vs base {cb.fmt(rb)}")
+            if rg:
+                print(f"    {name:9s} minus GRPO-264 s42 {rg['diff_mean']:+.3f} [{rg['ci95'][0]:+.3f}, "
+                      f"{rg['ci95'][1]:+.3f}]  equal length {rg['equal_length']['gain']:+.3f}")
+    return out
+
+
+def length_slope() -> dict:
+    """The judge's score per unit of log answer length (equal-length regression), GRPO-264 seeds 42-44 vs base."""
+    out = {}
+    for s, label in SETS.items():
+        v = [r["equal_length"]["per_log_length"] for k in (42, 43, 44) if (r := pair(s, cb.BASE, GRPO[k]))]
+        out[s] = {"seeds": len(v), "mean": sum(v) / len(v) if v else None}
+    print("\n== length slope (score per unit of log length): " + "; ".join(
+        f"{SETS[s]} {v['mean']:+.3f} ({v['seeds']} seeds)" for s, v in out.items() if v["mean"] is not None))
+    return out
+
+
+def panel(judge: str, out: Path | None) -> None:
+    """The readout for a panel judge: same answers, same contrasts, that judge's own scale."""
+    global FOLDER
+    FOLDER = PANEL / judge
+    if not FOLDER.is_dir():
+        raise SystemExit(f"no re-scored files in {FOLDER}")
+    print(f"panel judge {judge}: files in {FOLDER}")
+    res = {"judge": judge}
+    res["seeds"], miss = cb.seed_scores(folder=FOLDER)
+    grpo_mean = res["seeds"]["scen"]["vs base"]["GRPO-264"]["raw"]["mean"]
+    res["length_only"] = length_only_seeds(grpo_mean)
+    res["length_slope"] = length_slope()
+    res["exploratory"] = exploratory()
+    res["missing"] = sorted(set(miss + missing_length_only() + missing_exploratory()))
+    print("\n== not there yet: " + (", ".join(res["missing"]) or "nothing"))
+    out = out or paths.DATA / "judge-panel" / f"readout-{judge}.json"
+    out.write_text(json.dumps(res, indent=1, default=str) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
 
 
 def weight_change() -> dict:
@@ -188,11 +286,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--judge", default=None, help="a panel judge: read data/grpo/heldout-panel/<judge>/")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
+    if args.judge:
+        return panel(args.judge, args.out)
     res = {"checkpoint_curve": checkpoint_curve(), "budget_match": budget_match(), "controls": controls(),
-           "lengths": length_overlap()}
+           "length_only_seeds": length_only_seeds(GRPO_MEAN3), "lengths": length_overlap(),
+           "exploratory": exploratory()}
     print("\n== (5) seeds 42-46 (extension of the 2026-11-09 pre-registration)")
     res["seeds5"], miss = cb.seed_scores(seeds=SEEDS5)
     res["seeds5_refusal"], miss_r = cb.seed_refusal(seeds=SEEDS5)
@@ -210,7 +312,7 @@ def main() -> None:
     for r, t in res["training"].items():
         print(f"  {r:16s} {json.dumps(t, default=str)[:220]}")
     res["hardware"] = hardware()
-    res["missing"] = sorted(set(miss + miss_r))
+    res["missing"] = sorted(set(miss + miss_r + missing_length_only() + missing_exploratory()))
     print("\n== not there yet: " + (", ".join(res["missing"]) or "nothing"))
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
