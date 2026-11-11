@@ -51,16 +51,16 @@ def summary(values: list[float]) -> dict:
     return {"n": len(values), **across(values)}
 
 
-def seed_scores(folder: Path = HELD) -> tuple[dict, list[str]]:
+def seed_scores(folder: Path = HELD, seeds: dict = SEEDS) -> tuple[dict, list[str]]:
     """Per method the gain against base over seeds; per seed pair the clean contrasts; raw and at equal length."""
     res, missing = {}, []
     for s, label in SETS.items():
         base = held(s, BASE, folder)
-        rows = {m: {k: held(s, t, folder) for k, t in tags.items()} for m, tags in SEEDS.items()}
-        missing += [f"heldout-{s}-{t}" for m, tags in SEEDS.items() for k, t in tags.items() if rows[m][k] is None]
+        rows = {m: {k: held(s, t, folder) for k, t in tags.items()} for m, tags in seeds.items()}
+        missing += [f"heldout-{s}-{t}" for m, tags in seeds.items() for k, t in tags.items() if rows[m][k] is None]
         out = {"vs base": {}, "clean": {}}
         print(f"\n== seeds, {label}: gain against base (mean over seeds, SD, t interval on seeds)")
-        for m in SEEDS:
+        for m in seeds:
             per = {k: seed_row(base, r) for k, r in rows[m].items() if r is not None and base is not None}
             raw = summary([v["diff_mean"] for v in per.values()])
             eq = summary([v["equal_length"]["gain"] for v in per.values()])
@@ -72,7 +72,7 @@ def seed_scores(folder: Path = HELD) -> tuple[dict, list[str]]:
                                              for k, v in sorted(per.items())))
         print(f"== seeds, {label}: clean contrasts, GRPO-264 against each baseline, paired by seed")
         for b in ("SFT-264", "DPO-264"):
-            per = {k: seed_row(rows[b][k], rows["GRPO-264"][k]) for k in SEEDS[b]
+            per = {k: seed_row(rows[b][k], rows["GRPO-264"][k]) for k in seeds[b]
                    if rows[b][k] is not None and rows["GRPO-264"][k] is not None}
             raw = summary([v["diff_mean"] for v in per.values()])
             eq = summary([v["equal_length"]["gain"] for v in per.values()])
@@ -93,11 +93,11 @@ def show_summary(name: str, x: dict) -> str:
     return f"{name} {x['mean']:+.3f} (SD {x['sd']:.3f}) [{x['ci95'][0]:+.3f}, {x['ci95'][1]:+.3f}]"
 
 
-def seed_refusal() -> tuple[dict, list[str]]:
+def seed_refusal(seeds: dict = SEEDS) -> tuple[dict, list[str]]:
     lukas = json.loads(cr.REFERENCE.read_text(encoding="utf-8"))["all_rows"]["safety"]
     base, res, missing = cr.load(BASE), {}, []
     print("\n== seeds, XSTest / OR-Bench-Hard against base (points; mean over seeds, SD, per seed)")
-    for m, tags in SEEDS.items():
+    for m, tags in seeds.items():
         per = {}
         for k, t in tags.items():
             if (cr.OUT / t / "labels.jsonl").is_file():

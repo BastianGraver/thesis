@@ -1,0 +1,192 @@
+"""Readout of the robustness ablations' first runs against their pre-registration (decisions-log 2026-11-10).
+
+Judge "dfm-scen" on our 40 held-out prompts and DFM's test split, paired by prompt, raw and at equal length
+(compare_seeds.seed_row). (1) Checkpoint curve, SFT / DPO side: epoch 1 against the final model, seeds with data.
+(2) Budget match, SFT side: GRPO-264 against SFT-264 on GRPO's schedule, paired by seed. (3, 4) Length-only and random
+reward (seed 42) against base and against GRPO-264's 3-seed mean. (5) Seeds 42-46 through compare_baselines (judge and
+refusal). Weight change per model, training checks, the hardware each run used. Each test is printed next to its
+expectation and reading rule. Counts and means only, never answer text.
+
+    python experiments/ablations/compare_ablations.py --selftest
+    python experiments/ablations/compare_ablations.py --out data/ablations/readout-20261111.json
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from lib import paths
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "sft"))
+sys.path.insert(0, str(HERE.parent / "grpo"))
+import compare_baselines as cb  # noqa: E402
+from compare_seeds import seed_row  # noqa: E402
+
+SETS = cb.SETS
+GRPO = {42: "grpo264-ckpt40", 43: "grpo264-s43-ckpt40", 44: "grpo264-s44-ckpt40",
+        45: "grpo264-s45-ckpt40", 46: "grpo264-s46-ckpt40"}
+SEEDS5 = {"SFT-264": {k: f"sft264-s{k}" for k in range(42, 47)},
+          "DPO-264": {k: f"dpo264-s{k}" for k in range(42, 47)},
+          "GRPO-264": GRPO}
+BUDGET = {k: f"sft264c40-s{k}" for k in (42, 43, 44)}
+CONTROLS = {"length-only reward": "grpo264len-s42-ckpt40", "random reward": "grpo264rand-s42-ckpt40"}
+GRPO_MEAN3 = 0.029        # GRPO-264's 3-seed raw gain against base on our 40, as named in the pre-registration
+WEIGHT = paths.DATA / "sft" / "weight-delta"
+
+
+def pair(set_: str, a: str, b: str) -> dict | None:
+    """b - a on one set, or None if either file is missing."""
+    ra, rb = cb.held(set_, a), cb.held(set_, b)
+    return seed_row(ra, rb) if ra is not None and rb is not None else None
+
+
+def over_seeds(rows: dict) -> dict:
+    return {"per_seed": {k: {"raw": v["diff_mean"], "equal_length": v["equal_length"]["gain"]} for k, v in rows.items()},
+            "raw": cb.summary([v["diff_mean"] for v in rows.values()]),
+            "equal_length": cb.summary([v["equal_length"]["gain"] for v in rows.values()])}
+
+
+def within(x: dict, lim: float) -> bool:
+    """Mean within ±lim and (with 2+ seeds) the interval covering 0."""
+    return abs(x["mean"]) <= lim and (x["n"] < 2 or x["ci95"][0] <= 0 <= x["ci95"][1])
+
+
+def budget_match() -> dict:
+    print("\n== (2) budget match, SFT side: GRPO-264 (checkpoint 40) minus SFT-264 on GRPO's schedule, paired by seed")
+    out = {}
+    for s, label in SETS.items():
+        c = over_seeds({k: r for k, t in BUDGET.items() if (r := pair(s, t, GRPO[k]))})
+        own = over_seeds({k: r for k, t in BUDGET.items() if (r := pair(s, f"sft264-s{k}", t))})
+        ok = c["raw"]["n"] and c["raw"]["mean"] > 0 and within(c["equal_length"], 0.02)
+        out[s] = {"grpo_minus_sft_grpo_schedule": c, "sft_grpo_schedule_minus_sft264": own, "as_expected": bool(ok)}
+        print(f"  {label}: " + cb.show_summary("raw", c["raw"]) + "  " + cb.show_summary("equal length", c["equal_length"])
+              + f"  -> {'as expected' if ok else 'NOT as expected'} (raw > 0; equal length within ±0.02, n.s.)")
+        print(f"    SFT on GRPO's schedule minus SFT-264, same seed: " + cb.show_summary("raw", own["raw"]) + "  "
+              + cb.show_summary("equal length", own["equal_length"]))
+    print("  reading rule needs the GRPO side too (checkpoint 20 against SFT-264): not run yet")
+    return out
+
+
+def controls() -> dict:
+    print("\n== (3, 4) length-only and random reward, seed 42, checkpoint 40: against base (prompt-level interval)")
+    out = {}
+    for name, tag in CONTROLS.items():
+        out[name] = {}
+        for s, label in SETS.items():
+            vb, vg = pair(s, cb.BASE, tag), pair(s, GRPO[42], tag)
+            if vb is None:
+                print(f"  {name}, {label}: missing")
+                continue
+            out[name][s] = {"vs_base": {"raw": vb["diff_mean"], "ci95": vb["ci95"], "equal_length": vb["equal_length"]},
+                            "minus_grpo264_s42": vg and {"raw": vg["diff_mean"], "ci95": vg["ci95"],
+                                                          "equal_length": vg["equal_length"]["gain"]}}
+            print(f"  {name:19s} {label:16s} raw {vb['diff_mean']:+.3f} [{vb['ci95'][0]:+.3f}, {vb['ci95'][1]:+.3f}]"
+                  f"  equal length {vb['equal_length']['gain']:+.3f}"
+                  + (f"  | minus GRPO-264 seed 42: raw {vg['diff_mean']:+.3f}, equal length {vg['equal_length']['gain']:+.3f}"
+                     if vg else ""))
+    ln, rd = out["length-only reward"].get("scen"), out["random reward"].get("scen")
+    if ln:
+        g = ln["vs_base"]["raw"]
+        rule = ("judge adds little beyond length on this data" if abs(g - GRPO_MEAN3) <= 0.01 or g > GRPO_MEAN3 else
+                "judge carries signal beyond length" if g < GRPO_MEAN3 - 0.01 else "between the two")
+        exp = 0 < g < GRPO_MEAN3
+        out["length-only reward"]["reading"] = {"rule": rule, "expected_raw_between_0_and_grpo": exp}
+        print(f"  length-only, our 40: raw {g:+.3f} against GRPO-264's {GRPO_MEAN3:+.3f} -> reading rule: {rule}; "
+              f"expectation (0 < raw < {GRPO_MEAN3}) {'met' if exp else 'not met'}")
+    if rd:
+        g = rd["vs_base"]["raw"]
+        exp = abs(g) <= 0.01
+        out["random reward"]["reading"] = {"expected_within_0.01": exp}
+        print(f"  random reward, our 40: raw {g:+.3f} -> expectation (within ±0.01) {'met' if exp else 'not met'}"
+              + ("" if exp else "; reading rule: GRPO's training dynamics alone move the score"))
+    return out
+
+
+def checkpoint_curve() -> dict:
+    print("\n== (1) checkpoint curve, SFT / DPO side: epoch 1 minus final model (seeds with an epoch-1 file)")
+    out = {}
+    for m, pattern in (("SFT-264", "sft264-s{}"), ("DPO-264", "dpo264-s{}")):
+        out[m] = {}
+        for s, label in SETS.items():
+            d = over_seeds({k: r for k in range(42, 47) if (r := pair(s, pattern.format(k), pattern.format(k) + "-ep1"))})
+            ok = d["raw"]["n"] and within(d["raw"], 0.01)
+            out[m][s] = {**d, "as_expected": bool(ok)}
+            print(f"  {m} {label:16s} seeds {sorted(d['per_seed'])}  " + cb.show_summary("raw", d["raw"]) + "  "
+                  + cb.show_summary("equal length", d["equal_length"])
+                  + f"  -> {'as expected' if ok else 'NOT as expected'} (within ±0.01)")
+    print("  still to run: seed 42 at epoch 1; GRPO checkpoints 20 / 60 (B200)")
+    return out
+
+
+def weight_change() -> dict:
+    print("\n== weight change against base: relative change ||delta|| / ||theta|| per group")
+    out = {}
+    for f in sorted(WEIGHT.glob("*.json")):
+        groups = json.loads(f.read_text())["pairs"][0]["groups"]
+        out[f.stem] = {g: v["relative_change"] for g, v in groups.items()}
+        print(f"  {f.stem:16s} " + "  ".join(f"{g} {v:.2e}" for g, v in out[f.stem].items()))
+    return out
+
+
+def hardware() -> dict:
+    """GPU of every held-out file from the 2026-11-10 runs. The generation batch is not in the meta: 20 on the H100
+    (h100-chain-20261110.sh), 10 on the RTX (rtx-ckpt-chain-20261110.sh), 40 for every earlier evaluation."""
+    out = {}
+    for f in sorted(cb.HELD.glob("heldout-*.meta.json")):
+        if any(t in f.name for t in ("sft264c40", "-s45", "-s46", "grpo264len", "grpo264rand", "-ep1")):
+            gpu = json.loads(f.read_text()).get("gpu")
+            out[f.name] = {"gpu": gpu, "batch": 10 if "-ep1" in f.name else 20}
+    combos = sorted({(v["gpu"], v["batch"]) for v in out.values()}, key=str)
+    print("\n== hardware and generation batch of the new held-out files (batch from the chain scripts; earlier "
+          "evaluations: 40): " + "; ".join(f"{g}, batch {b}" for g, b in combos))
+    return out
+
+
+def selftest() -> None:
+    assert within({"n": 3, "mean": 0.01, "ci95": [-0.01, 0.03]}, 0.02)
+    assert not within({"n": 3, "mean": 0.01, "ci95": [0.005, 0.015]}, 0.02)
+    assert not within({"n": 3, "mean": 0.03, "ci95": [-0.01, 0.07]}, 0.02)
+    assert within({"n": 1, "mean": -0.005}, 0.01)
+    rows = {42: {"diff_mean": 0.02, "equal_length": {"gain": 0.0}}, 43: {"diff_mean": 0.04, "equal_length": {"gain": 0.01}}}
+    o = over_seeds(rows)
+    assert o["raw"]["n"] == 2 and abs(o["raw"]["mean"] - 0.03) < 1e-12 and o["per_seed"][43]["equal_length"] == 0.01
+    print("selftest ok: the within-margin rule (mean and interval), summaries over seeds")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    res = {"checkpoint_curve": checkpoint_curve(), "budget_match": budget_match(), "controls": controls()}
+    print("\n== (5) seeds 42-46 (extension of the 2026-11-09 pre-registration)")
+    res["seeds5"], miss = cb.seed_scores(seeds=SEEDS5)
+    res["seeds5_refusal"], miss_r = cb.seed_refusal(seeds=SEEDS5)
+    for s, label in SETS.items():
+        for b in ("SFT-264", "DPO-264"):
+            c = res["seeds5"][s]["clean"][f"GRPO-264 vs {b}"]
+            ok = c["raw"]["n"] and c["raw"]["mean"] > 0 and within(c["equal_length"], 0.02)
+            excl = c["raw"]["n"] > 1 and c["raw"]["ci95"][0] > 0
+            print(f"  {label}, GRPO-264 vs {b}: {'as expected' if ok else 'NOT as expected'}; "
+                  f"5-seed raw interval {'excludes' if excl else 'includes'} 0")
+    res["weight_change"] = weight_change()
+    res["training"] = {r: cb.sft_training(r) for r in list(BUDGET.values()) + ["sft264-s45", "dpo264-s45", "sft264-s46", "dpo264-s46"]}
+    res["training"].update({r: cb.grpo_training(r) for r in ("grpo264len-s42", "grpo264rand-s42", "grpo-dfm264-s45", "grpo-dfm264-s46")})
+    print("\n== training")
+    for r, t in res["training"].items():
+        print(f"  {r:16s} {json.dumps(t, default=str)[:220]}")
+    res["hardware"] = hardware()
+    res["missing"] = sorted(set(miss + miss_r))
+    print("\n== not there yet: " + (", ".join(res["missing"]) or "nothing"))
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(res, indent=1, default=str) + "\n", encoding="utf-8")
+        print(f"wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()
