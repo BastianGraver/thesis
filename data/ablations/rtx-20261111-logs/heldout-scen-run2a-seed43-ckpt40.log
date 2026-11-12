@@ -1,0 +1,10 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+[rejudge] 20 / 157
+[rejudge] 40 / 157
+[rejudge] 60 / 157
+[rejudge] 80 / 157
+[rejudge] 100 / 157
+[rejudge] 120 / 157
+[rejudge] 140 / 157
+[rejudge] 157 / 157
+[done] /work/code/data/grpo/heldout/heldout-scen-run2a-seed43-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.7891, truncated 3, 819 s
