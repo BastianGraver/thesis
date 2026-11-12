@@ -192,7 +192,54 @@ def decide_verdict(d: dict, ctx: dict) -> tuple[dict, dict]:
     return {k: float(k == lab) for k in LABELS}, {"output": msg.content, "reasoning_returned": thought}
 
 
-BACKENDS = {"vllm": decide_vllm, "pplx": decide_pplx, "jev": decide_jev, "verdict": decide_verdict}
+# Clef (Cloudflare, 27B decision model; judge panel, decisions-log 2026-11-12): one decision per record, the question
+# exactly as pplx gets it (pplx_row), so only the judge differs; the decisions of one answer go through in one batch.
+# Clef sorts a choice question's options, so probabilities are read by option name. Only the reviewed
+# joint_schema_model.py (sha256 below, revision 171287b2) is ever loaded.
+CLEF_CODE_SHA256 = "0e304cf7c6500e8bb59bef7e2afd2c6373f82596dfb3b57d1aa93c175e2dc3a3"
+CLEF_BATCH = 16
+
+
+def clef_record(d: dict) -> dict:
+    return {"id": d["id"], "state": d["state"], "questions": {d["id"]: pplx_row(d)["question"]}}
+
+
+def clef_load(path: Path) -> dict:
+    """Clef from a local folder through its own loader; refuses any joint_schema_model.py but the reviewed one."""
+    import importlib.util
+    code = path / "joint_schema_model.py"
+    if hashlib.sha256(code.read_bytes()).hexdigest() != CLEF_CODE_SHA256:
+        raise SystemExit(f"{code} is not the reviewed file (sha256 {CLEF_CODE_SHA256[:12]}...)")
+    import torch
+    spec = importlib.util.spec_from_file_location("clef_joint_schema_model", code)
+    jsm = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(jsm)
+    model, processor = jsm.load_release_model(path, device="cuda")
+    return {"jsm": jsm, "model": model, "processor": processor, "inference": torch.inference_mode,
+            "revision": (path / "REVISION").read_text().strip()}
+
+
+def decide_clef_many(ds: list[dict], ctx: dict) -> list[tuple[dict, dict]]:
+    c = ctx["clef"]
+    tok = c["processor"].tokenizer
+    device = next(c["model"].parameters()).device
+    out = []
+    for s in range(0, len(ds), CLEF_BATCH):
+        encs = [c["jsm"].encode_record(tok, clef_record(d), processor=c["processor"]) for d in ds[s:s + CLEF_BATCH]]
+        with c["inference"]():
+            logits = c["model"](c["jsm"].collate_records(encs, tok.pad_token_id, device))
+        for enc, rec in zip(encs, logits):
+            p = dict(zip(enc.questions[0].option_ids, rec[0].float().softmax(-1).tolist()))
+            out.append((from_list(p, LABELS), {"input_tokens": len(enc.input_ids)}))
+    return out
+
+
+def decide_clef(d: dict, ctx: dict) -> tuple[dict, dict]:
+    return decide_clef_many([d], ctx)[0]
+
+
+BACKENDS = {"vllm": decide_vllm, "pplx": decide_pplx, "jev": decide_jev, "verdict": decide_verdict,
+            "clef": decide_clef}
 
 
 # --- reward --------------------------------------------------------------------
@@ -237,7 +284,20 @@ def judge(r: dict, ctx: dict) -> dict:
     if not ds:
         return {**out, "state": "no_sections", "sections": [], "decisions": []}
     rows, started = [], time.monotonic()
-    for d in ds:
+    if ctx["backend"] == "clef":     # every decision of the answer in one batch, retried as a whole
+        for attempt in range(1, ATTEMPTS + 1):
+            t0 = time.monotonic()
+            try:
+                got = decide_clef_many(ds, ctx)
+                ms = int((time.monotonic() - t0) * 1000 / len(ds))
+                rows = [{"id": d["id"], "p": {k: round(v, 6) for k, v in p.items()}, "latency_ms": ms, **diag}
+                        for d, (p, diag) in zip(ds, got)]
+                break
+            except Exception as exc:     # noqa: BLE001  as below: retried, then recorded
+                if attempt == ATTEMPTS:
+                    return {**out, "state": "failed", "sections": ctx["cmap"][r["class"]], "decisions": [],
+                            "error": f"clef batch: {type(exc).__name__}: {exc}"[:500]}
+    for d in ds if ctx["backend"] != "clef" else []:
         for attempt in range(1, ATTEMPTS + 1):
             t0 = time.monotonic()
             try:
@@ -428,6 +488,54 @@ def selftest() -> None:
             return type("R", (), {"choices": [type("C", (), {"message": msg})()]})()
     p, diag = decide_verdict(d, {"client": Fake("[1]"), "model": "m", "timeout": 5})
     assert p == {LABELS[0]: 1.0, LABELS[1]: 0.0, LABELS[2]: 0.0} and diag["reasoning_returned"] is False
+    # clef backend with a stand-in model: one record per decision, pplx's exact question, options read by name
+    import contextlib
+    import tempfile
+    sent = []
+
+    class Logit:   # what Clef returns per question: .float().softmax(-1).tolist() in its sorted option order
+        def __init__(self, ids): self.ids = ids
+        def float(self): return self
+        def softmax(self, dim): return self
+        def tolist(self): return [{"na": 0.1, "no": 0.2, "yes": 0.7}[i] for i in self.ids]
+
+    class StubModel:
+        fail = False
+        def parameters(self): return iter([NS(device="cpu")])
+        def __call__(self, batch):
+            if self.fail:
+                raise RuntimeError("CUDA out of memory")
+            return [[Logit(e.questions[0].option_ids)] for e in batch]
+
+    def encode(tok, record, processor=None):
+        sent.append(record)
+        (qid, q), = record["questions"].items()
+        return NS(input_ids=[0] * 7, questions=[NS(question_id=qid, option_ids=tuple(sorted(q["criteria"])))])
+    stub = NS(encode_record=encode, collate_records=lambda encs, pad, dev: encs)
+    cctx = ctx | {"backend": "clef", "instrument": {}, "clef": {
+        "jsm": stub, "model": StubModel(), "processor": NS(tokenizer=NS(pad_token_id=0)),
+        "inference": contextlib.nullcontext, "revision": "x"}}
+    r = recs[keys[0]]
+    global CLEF_BATCH
+    CLEF_BATCH, batch_was = 3, CLEF_BATCH       # several batches per answer
+    row = judge(r, cctx)
+    ds = decisions(r, ctx)
+    assert row["state"] == "ok" and [x["id"] for x in row["decisions"]] == [d["id"] for d in ds]
+    assert all(x["p"] == {"yes": 0.7, "no": 0.2, "na": 0.1} for x in row["decisions"])
+    assert sent == [clef_record(d) for d in ds] and all(len(s["questions"]) == 1 for s in sent)
+    assert sent[0]["questions"][ds[0]["id"]] == pplx_row(ds[0])["question"] and sent[0]["state"] == ds[0]["state"]
+    cctx["clef"]["model"].fail = True
+    assert judge(r, cctx)["state"] == "failed"
+    CLEF_BATCH = batch_was
+    print("selftest ok (clef): one record per decision with pplx's question and options, read by option name, "
+          "several batches per answer, a GPU error recorded as failed, an unreviewed joint_schema_model.py refused")
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "joint_schema_model.py").write_text("print('not the reviewed file')\n")
+        try:
+            clef_load(Path(tmp))
+            raise AssertionError("an unreviewed joint_schema_model.py was accepted")
+        except SystemExit as exc:
+            assert "not the reviewed file" in str(exc)
     print(f"selftest ok: decisions = run_judge's questions minus C1, text verbatim; one-hot = reward.score "
           f"on {n} odin-2 rows; all-na None; vLLM prefill and id parsing; pplx/JEV mapping; plain verdicts parsed by the shown order; retries then failed; default prompt unchanged, reversed order maps back, JEV thinking sent only when set; "
           f"ODIN: {len(recs)} records preset by the class map (written-for section first), hand_score presets the same, instrument says odin")
@@ -476,6 +584,10 @@ def main() -> None:
     elif args.backend == "jev":
         import httpx
         ctx["http"] = httpx.Client()
+    elif args.backend == "clef":
+        ctx["clef"] = clef_load(Path(args.model))
+        args.model_revision = ctx["clef"]["revision"]
+        args.workers = 1          # one GPU, in-process
     else:
         ckpt = Path(args.model)
         if not ckpt.is_dir():
@@ -493,7 +605,9 @@ def main() -> None:
         ctx["instrument"]["jev_thinking"] = args.jev_thinking
     if args.backend == "verdict":
         ctx["instrument"]["verdict_request"] = VERDICT_REQUEST
-    recs = {key(r): r for r in load_run(Path(args.run))}
+    if args.backend == "clef":
+        ctx["instrument"] |= {"clef_code_sha256": CLEF_CODE_SHA256, "clef_mode": "one question per record"}
+    recs ={key(r): r for r in load_run(Path(args.run))}
     keys = (sorted(recs) if args.set == "all"
             else [tuple(k) for k in json.loads(Path(args.set).read_text())])[:args.limit]
     out = Path(args.out) if args.out else paths.SCORES / f"jev-{setting.replace('/', '_')}.jsonl"

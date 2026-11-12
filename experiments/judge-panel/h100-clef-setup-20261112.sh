@@ -12,7 +12,7 @@ VENV=$TW/venv-clef
 echo "[$(date -u +%T)] preflight"
 test -s $TW/hf-token
 df -h $TW | tail -1
-echo "UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) | RTX thesis_work"
+echo "UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) | thesis_work of this job"
 
 echo "[$(date -u +%T)] venv $VENV"
 test -x $VENV/bin/python || python3 -m venv $VENV

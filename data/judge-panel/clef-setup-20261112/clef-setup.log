@@ -1,0 +1,19 @@
+[09:03:01] preflight
+ucloud          7.2P  5.5P  1.7P  78% /work/thesis_work
+UCloud job 12457587 | NVIDIA B200 | RTX thesis_work
+[09:03:01] venv /work/thesis_work/venv-clef
+torch 2.11.0+cu130 | transformers 5.10.2 | cuda True
+[09:04:09] download Cloudflare/clef to /work/thesis_work/models/clef (~55 GB)
+Fetching 27 files:   0%|          | 0/27 [00:00<?, ?it/s]Fetching 27 files:   4%|▎         | 1/27 [00:00<00:10,  2.52it/s]Fetching 27 files:  15%|█▍        | 4/27 [00:00<00:02,  9.57it/s]Fetching 27 files:  33%|███▎      | 9/27 [00:00<00:01, 13.36it/s]Fetching 27 files:  41%|████      | 11/27 [00:08<00:17,  1.12s/it]Fetching 27 files:  48%|████▊     | 13/27 [00:13<00:21,  1.55s/it]Fetching 27 files:  52%|█████▏    | 14/27 [00:15<00:20,  1.60s/it]Fetching 27 files:  56%|█████▌    | 15/27 [00:17<00:18,  1.54s/it]Fetching 27 files:  59%|█████▉    | 16/27 [00:18<00:16,  1.49s/it]Fetching 27 files:  63%|██████▎   | 17/27 [00:18<00:12,  1.24s/it]Fetching 27 files:  67%|██████▋   | 18/27 [00:19<00:09,  1.02s/it]Fetching 27 files:  70%|███████   | 19/27 [00:20<00:08,  1.02s/it]Fetching 27 files:  74%|███████▍  | 20/27 [00:20<00:05,  1.18it/s]Fetching 27 files:  78%|███████▊  | 21/27 [00:21<00:05,  1.09it/s]Fetching 27 files:  81%|████████▏ | 22/27 [00:23<00:05,  1.13s/it]Fetching 27 files:  85%|████████▌ | 23/27 [00:25<00:06,  1.54s/it]Fetching 27 files:  89%|████████▉ | 24/27 [00:27<00:04,  1.58s/it]Fetching 27 files:  93%|█████████▎| 25/27 [00:28<00:03,  1.51s/it]Fetching 27 files:  96%|█████████▋| 26/27 [00:29<00:01,  1.37s/it]Fetching 27 files: 100%|██████████| 27/27 [00:30<00:00,  1.00s/it]Fetching 27 files: 100%|██████████| 27/27 [00:30<00:00,  1.11s/it]
+revision 171287b2571042abec9e7b99752aee58216b0ed0
+52G	/work/thesis_work/models/clef
+[09:04:40] files for review
+total 48
+drwxr-xr-x. 1 ucloud ucloud     0 Nov 12 10:04 .
+drwxr-x---. 1 ucloud ucloud     0 Nov 12 10:04 ..
+-rw-r--r--. 1 ucloud ucloud 11105 Nov 12 10:04 README.md
+-rw-r--r--. 1 ucloud ucloud    41 Nov 12 10:04 REVISION
+-rw-r--r--. 1 ucloud ucloud  3688 Nov 12 10:04 config.json
+-rw-r--r--. 1 ucloud ucloud   119 Nov 12 10:04 joint_head_config.json
+-rw-r--r--. 1 ucloud ucloud 23263 Nov 12 10:04 joint_schema_model.py
+[09:04:40] all done

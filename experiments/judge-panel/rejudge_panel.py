@@ -37,7 +37,9 @@ SRC = paths.DATA / "grpo" / "heldout"
 OUT = paths.DATA / "grpo" / "heldout-panel"
 SPLITS = {"scen": HERE.parent / "grpo/sets/run3-split.json", "dfmtest": HERE.parent / "grpo/sets/dfmtest-split.json"}
 JUDGES = {"dsv41flash": {"backend": "verdict", "base_url": "https://ai.cloud.sdu.dk/v1",
-                         "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017"}}
+                         "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017"},
+          # Clef in-process on one GPU, from the B200 thesis_work (revision 171287b2, reviewed code; jev_judge.clef_load)
+          "clef": {"backend": "clef", "base_url": "local", "model": "/work/thesis_work/models/clef"}}
 # decisions-log 2026-11-11 (judge panel): base, SFT-264, DPO-264, GRPO-264 and the length-only model, seeds 42-44;
 # exploratory: Bastian's corpus (the control, run 2a seeds 42-44) and 4x DFM's written data (SFT-1088, DPO-1088)
 TAGS = (["base-521b40b3"] + [f"sft264-s{k}" for k in (42, 43, 44)] + [f"dpo264-s{k}" for k in (42, 43, 44)]
@@ -52,10 +54,17 @@ def make_ctx(judge: str, client=None) -> dict:
     j = JUDGES[judge]
     ctx = jj.base_ctx(DOC) | {"backend": j["backend"], "model": j["model"], "base_url": j["base_url"],
                               "timeout": 120, "jev_thinking": None}
-    ctx["client"] = client if client is not None else jj.verdict_client(j["base_url"])
-    ctx["instrument"] = jj.instrument(ctx, j["backend"], j["base_url"], j["model"], None, f"panel-{judge}")
+    revision = None
+    if j["backend"] == "clef":
+        ctx["clef"] = client if client is not None else jj.clef_load(Path(j["model"]))
+        revision = ctx["clef"]["revision"]
+    else:
+        ctx["client"] = client if client is not None else jj.verdict_client(j["base_url"])
+    ctx["instrument"] = jj.instrument(ctx, j["backend"], j["base_url"], j["model"], revision, f"panel-{judge}")
     if j["backend"] == "verdict":
         ctx["instrument"]["verdict_request"] = jj.VERDICT_REQUEST
+    if j["backend"] == "clef":
+        ctx["instrument"] |= {"clef_code_sha256": jj.CLEF_CODE_SHA256, "clef_mode": "one question per record"}
     check_instrument(ctx["instrument"], DOC)     # the same questions and class map as every held-out file
     return ctx
 
@@ -159,6 +168,8 @@ def main() -> None:
     if not args.judge:
         raise SystemExit("--judge names the panel judge")
     ctx = make_ctx(args.judge)
+    if JUDGES[args.judge]["backend"] == "clef":
+        args.workers = 1          # one GPU, in-process; an answer's decisions are batched inside
     print(f"panel judge {args.judge}: {ctx['instrument']['model_requested']} ({ctx['instrument']['backend']}), "
           f"{len(args.tags)} tags × {len(args.sets)} sets, {args.workers} at a time")
     for tag in args.tags:
