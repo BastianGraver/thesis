@@ -23,6 +23,9 @@ C = {"GRPO-264": "#0072B2", "run 2a": "#D55E00", "SFT-264": "#009E73", "DPO-264"
      "length-only": "#E69F00", "base": "#999999"}
 plt.rcParams.update({"figure.dpi": 150, "font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.color": "#e5e5e5", "grid.linewidth": 0.6, "legend.frameon": False})
+# reported names (decisions-log 2026-11-16); data keys stay as reward_curve.py / compare_ablations.py write them
+NAME = {"GRPO-264": "GRPO-DFM264", "run 2a": "GRPO-DA112", "SFT-264": "SFT-DFM264", "DPO-264": "DPO-DFM264",
+        "length-only": "GRPO-DFM264\nlength-only"}
 SETS = {"scen": "our 40 held-out (Danish)", "dfmtest": "DFM test split (English)"}
 
 
@@ -38,7 +41,7 @@ def fig_raw(rc, out):
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     for run in ("GRPO-264", "run 2a"):
         c = rc[run]["curve"]
-        band(ax, c["round"], c["raw"], C[run], f"{run} ({len(c['seeds'])} seeds)")
+        band(ax, c["round"], c["raw"], C[run], f"{NAME[run]} ({len(c['seeds'])} seeds)")
     ax.set(xlabel="generation round (8 prompts x 5 answers; 2 updates each)", ylabel="training reward (judge score)",
            title="Raw training reward per round", ylim=(0.6, 1.0))
     ax.legend(loc="lower right")
@@ -57,7 +60,7 @@ def fig_adj(rc, out):
             band(ax, c["round"], c["adj_live"], "#333333", "groups with signal only", dots=False)
         ax.axhline(0, color="#777", lw=0.8)
         ax.set(xlabel="generation round", ylabel="reward minus base score on the same prompt",
-               title=f"{run}: reward relative to base ({len(c['seeds'])} seeds)")
+               title=f"{NAME[run]}: reward relative to base ({len(c['seeds'])} seeds)")
         ax.legend(loc="upper left")
     fig.tight_layout(); fig.savefig(out / "2-reward-relative-to-base.png"); plt.close(fig)
     return [r for r in ("GRPO-264", "run 2a") if r not in runs]
@@ -67,8 +70,8 @@ def fig_dead_length(rc, out):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.8, 3.2))
     for run in ("GRPO-264", "run 2a"):
         c = rc[run]["curve"]
-        band(a1, c["round"], c["dead_share"], C[run], run, dots=False)
-        band(a2, c["round"], c["length"], C[run], run, dots=False)
+        band(a1, c["round"], c["dead_share"], C[run], NAME[run], dots=False)
+        band(a2, c["round"], c["length"], C[run], NAME[run], dots=False)
     a1.set(xlabel="generation round", ylabel="share of groups", title="Groups with no signal (spread < 0.05)", ylim=(0, 1))
     a2.set(xlabel="generation round", ylabel="tokens", title="Mean answer length in training")
     a1.legend(loc="upper left")
@@ -86,7 +89,7 @@ def fig_scatter(rc, out):
                label=f"no signal, spread < 0.05 ({len(dead)})", linewidths=0)
     ax.axhline(0.05, color="#777", lw=0.8, ls="--")
     ax.set(xlabel="base Mimir's mean score on the prompt", ylabel="spread of the 5 answers (max - min)",
-           title="Run 2a, every group of 3 seeds: easy prompts give no signal")
+           title="GRPO-DA112, every group of 3 seeds: easy prompts give no signal")
     ax.legend(loc="upper right")
     fig.tight_layout(); fig.savefig(out / "4-scatter-base-level-vs-spread.png"); plt.close(fig)
 
@@ -105,7 +108,7 @@ def fig_heldout(rc, out):
         ax.set(xlabel="training step (0 = base)", ylabel="held-out judge score", title=label, xticks=ck)
     miss = [c for c in [int(c) for c in h["scen"]] if h["scen"][str(c)]["missing"]]
     axes[0].legend(loc="upper left")
-    fig.suptitle("GRPO-264: held-out judge score per checkpoint (thin: seeds 42-44)", fontsize=10)
+    fig.suptitle("GRPO-DFM264: held-out judge score per checkpoint (thin: seeds 42-44)", fontsize=10)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     if miss:
         fig.text(0.01, 0.01, "not there yet: " + ", ".join(f"step {c} ({len(h['scen'][str(c)]['missing'])} of 3 seeds)"
@@ -126,7 +129,7 @@ def fig_weights(out):
     fig, ax = plt.subplots(figsize=(5.6, 3.2))
     groups, width = ("H", "L", "embed/head"), 0.8 / max(len(got), 1)
     for i, (m, v) in enumerate(got.items()):
-        ax.bar([j + i * width for j in range(3)], [v[g] * 1e3 for g in groups], width, color=C[m], label=f"{m} ({v['n']} seeds)")
+        ax.bar([j + i * width for j in range(3)], [v[g] * 1e3 for g in groups], width, color=C[m], label=f"{NAME[m]} ({v['n']} seeds)")
     ax.set_xticks([j + width * (len(got) - 1) / 2 for j in range(3)], ["H module", "L module", "embeddings / head"])
     ax.set(ylabel="relative change ||delta|| / ||theta|| (x 1e-3)", title="Weight change against base, per module")
     ax.legend(loc="upper right")
@@ -136,7 +139,7 @@ def fig_weights(out):
 
 def fig_gain(readout, out):
     d = json.loads(readout.read_text())
-    fig, axes = plt.subplots(1, 2, figsize=(8.8, 3.4), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.6), sharey=True)
     for ax, (s, label) in zip(axes, SETS.items()):
         rows = [(m, d["seeds5"][s]["vs base"][m]) for m in ("SFT-264", "DPO-264", "GRPO-264")]
         rows.append(("length-only", d["length_only_seeds"][s]["vs_base"]))
@@ -148,7 +151,7 @@ def fig_gain(readout, out):
                 ax.errorbar(x, v["mean"], yerr=[[v["mean"] - v["ci95"][0]], [v["ci95"][1] - v["mean"]]], fmt="none",
                             ecolor="#333", lw=0.8, capsize=2)
         ax.axhline(0, color="#777", lw=0.8)
-        ax.set_xticks(range(len(rows)), [f"{m}\n({r['raw']['n']} seeds)" for m, r in rows])
+        ax.set_xticks(range(len(rows)), [f"{NAME[m]}\n({r['raw']['n']} seeds)" for m, r in rows], fontsize=7.5)
         ax.set(title=label)
     axes[0].set_ylabel("gain over base (judge score)")
     fig.suptitle("Gain over base: raw (solid) and at equal answer length (light), 95 % t-interval over seeds", fontsize=10)
