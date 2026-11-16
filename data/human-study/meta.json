@@ -1,0 +1,43 @@
+{
+ "created": "2026-11-16T13:18:53.430609+00:00",
+ "code_commit": "7d64f8320263de86b5b2eaf6b9256a5798e162b8",
+ "seed": 20261117,
+ "set_sha": "16d8968ef4b57711",
+ "max_ratio": 1.2,
+ "shared": {
+  "base": 2,
+  "sft": 2,
+  "dpo": 2
+ },
+ "own": {
+  "base": 5,
+  "sft": 5,
+  "dpo": 4
+ },
+ "sources": {
+  "grpo264-ckpt40": "3024b7e1fc978814",
+  "grpo264-s43-ckpt40": "d9a9c3ebe59181e2",
+  "grpo264-s44-ckpt40": "b4be6e1fa17bf177",
+  "base-521b40b3": "65d81e4fe31feacc",
+  "sft264-s42": "4e2981ecda67ed5a",
+  "sft264-s43": "f9bbd04dc87ef487",
+  "sft264-s44": "59921753a10d2cc9",
+  "dpo264-s42": "54316ca79a21da10",
+  "dpo264-s43": "348efa4df35904fd",
+  "dpo264-s44": "9d1a5e1340069a76"
+ },
+ "split": {
+  "file": "run3-split.json",
+  "sha16": "54ffa5db70ac4670"
+ },
+ "corpus": {
+  "file": "mimir-corpus-20261011.jsonl",
+  "sha16": "d3c002f6a046aab6"
+ },
+ "report": [
+  "48 distinct pairs: base 17, sft 17, dpo 14",
+  "seeds per opponent: base 5/6/6; sft 6/6/5; dpo 5/5/4",
+  "length ratio median 1.029, max 1.184; prompts used 40 of 40",
+  "GRPO on side A: R1 10/20, R2 9/20, R3 11/20"
+ ]
+}

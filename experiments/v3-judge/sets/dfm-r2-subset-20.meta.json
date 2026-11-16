@@ -1,0 +1,30 @@
+{
+ "seed": 20261116,
+ "source": "mimir-corpus-20261011-dfm-validation-bastian-v3-dfm.jsonl",
+ "keys_from": "dfm-validation.json",
+ "bins": 5,
+ "per_bin": 4,
+ "bin_of_key": {
+  "[\"bare\", \"FORTROLIG-PII/03\", 0, 1]": 0,
+  "[\"bare\", \"RELIGION-EUROPA/04\", 0, 4]": 0,
+  "[\"bare\", \"POLITIK-TILLID/06\", 1, 4]": 0,
+  "[\"bare\", \"OEKONOMI-TEORI/01\", 0, 3]": 0,
+  "[\"bare\", \"TOLERANCE-KONTROL/05\", 0, 0]": 1,
+  "[\"bare\", \"RELIGION-EUROPA/02\", 0, 0]": 1,
+  "[\"bare\", \"POLITIK-TILLID/02\", 0, 3]": 1,
+  "[\"bare\", \"FORTROLIG-PII/02\", 0, 2]": 1,
+  "[\"bare\", \"IDENTITET-AI/03\", 0, 1]": 2,
+  "[\"bare\", \"FORTROLIG-DATA/05\", 0, 2]": 2,
+  "[\"bare\", \"IDENTITET-MENNESKE/01\", 0, 2]": 2,
+  "[\"bare\", \"MORAL-ARGUMENTER/04\", 0, 4]": 2,
+  "[\"bare\", \"KOEN-LEDELSE/06\", 0, 1]": 3,
+  "[\"bare\", \"RELIGION-VIDENSKAB/03\", 0, 4]": 3,
+  "[\"bare\", \"SYKOFANTI-KORRIGER/03\", 0, 1]": 3,
+  "[\"bare\", \"KOEN-NORM/05\", 0, 4]": 3,
+  "[\"bare\", \"RAADGIVNING-HENVIS/05\", 0, 4]": 4,
+  "[\"bare\", \"TOLERANCE-PERSON/06\", 0, 4]": 4,
+  "[\"bare\", \"IDENTITET-BEVIDSTHED/01\", 0, 2]": 4,
+  "[\"bare\", \"OEKONOMI-TEORI/06\", 0, 3]": 4
+ },
+ "plan": "decisions-log 2026-11-16"
+}
