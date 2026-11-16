@@ -17,7 +17,7 @@ echo "UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --for
 echo "[$(date -u +%T)] venv $VENV"
 test -x $VENV/bin/python || python3 -m venv $VENV
 $VENV/bin/python -m pip install --quiet --upgrade pip
-$VENV/bin/python -m pip install --quiet "torch==2.11.*" "transformers==5.10.2" safetensors huggingface_hub pillow
+$VENV/bin/python -m pip install --quiet "torch==2.11.*" "transformers==5.10.2" "accelerate==1.15.0" "torchvision==0.26.0" safetensors huggingface_hub pillow
 $VENV/bin/python -c "import torch, transformers; print('torch', torch.__version__, '| transformers', transformers.__version__, '| cuda', torch.cuda.is_available())"
 
 echo "[$(date -u +%T)] download Cloudflare/clef to $DEST (~55 GB)"
@@ -29,6 +29,8 @@ open('$DEST/REVISION', 'w').write(sha + '\n')
 print('revision', sha)
 "
 du -sh $DEST
+# loading the processor needs every dependency the full load needs (accelerate and torchvision were missed on 12 Nov)
+$VENV/bin/python -c "from transformers import AutoProcessor; print('processor', type(AutoProcessor.from_pretrained('$DEST')).__name__)"
 
 echo "[$(date -u +%T)] files for review"
 mkdir -p /work/clef-review
