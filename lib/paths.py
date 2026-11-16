@@ -13,6 +13,7 @@ DATA = ROOT / "data"
 RUNS = DATA / "runs"
 SCORES = DATA / "scores"
 VERIFICATION = DATA / "verification"
+PLOTS = ROOT / "plots"
 ENV = ROOT / ".env"
 VAULT = ROOT.parent / "vault"
 
