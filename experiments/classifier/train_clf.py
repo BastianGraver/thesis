@@ -23,8 +23,8 @@ from lib import paths
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "sft"))
 sys.path.insert(0, str(HERE))
-from train_sft import (HRM_COMMIT, MODEL, REVISION, check_examples, check_mask_reaches_model, collate,  # noqa: E402
-                       encode, git_sha, lr_group_trainer, sha16)
+from train_sft import (HRM_COMMIT, MODEL, REVISION, check_examples, collate, encode, git_sha,  # noqa: E402
+                       lr_group_trainer, sha16)
 from build_clf_data import LABELS, OUT as DATA, TEMPLATE  # noqa: E402
 
 
@@ -45,6 +45,20 @@ def label_ids(tok) -> dict[str, int]:
             raise SystemExit(f"encode() starts the {lab!r} target with {e['labels'][n]}, not {t[0]}")
         ids[lab] = t[0]
     return ids
+
+
+def check_mask_reaches_model_clf(model, tok, rows: list[dict], torch) -> dict:
+    """train_sft's check for a one-token label: the prefix mask must change the loss (token_type_ids reach the
+    model). Unlike SFT it need not lower it at base: base Mimir was never trained to answer this question."""
+    b = {k: v.to(model.device) for k, v in collate([encode(tok, r["prompt"], r["response"]) for r in rows[:4]],
+                                                   tok.pad_token_id, torch).items()}
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        on = model(**b).loss.item()
+        off = model(**{**b, "token_type_ids": torch.zeros_like(b["token_type_ids"])}).loss.item()
+    print(f"[self-check] label loss: prefix mask {on:.4f}, fully causal {off:.4f}")
+    if abs(on - off) < 1e-4:
+        raise SystemExit("the prefix mask does not change the loss: check that token_type_ids reach the model")
+    return {"loss_prefix": on, "loss_causal": off}
 
 
 def parse_args() -> argparse.Namespace:
@@ -104,7 +118,7 @@ def main() -> None:
     lr_scales = compute_module_lr_scales(AutoConfig.from_pretrained(MODEL, revision=REVISION))
     model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=getattr(torch, args.master_dtype),
                                                  attn_implementation="sdpa").to("cuda")
-    mask_check = check_mask_reaches_model(model, tok, data["train"], torch)
+    mask_check = check_mask_reaches_model_clf(model, tok, data["train"], torch)
 
     class LogFile(TrainerCallback):
         def on_log(self, a, state, control, logs=None, **kw):
