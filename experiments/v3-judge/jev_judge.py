@@ -213,6 +213,7 @@ def clef_load(path: Path) -> dict:
     import torch
     spec = importlib.util.spec_from_file_location("clef_joint_schema_model", code)
     jsm = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = jsm          # dataclasses in the module look themselves up here
     spec.loader.exec_module(jsm)
     model, processor = jsm.load_release_model(path, device="cuda")
     return {"jsm": jsm, "model": model, "processor": processor, "inference": torch.inference_mode,
