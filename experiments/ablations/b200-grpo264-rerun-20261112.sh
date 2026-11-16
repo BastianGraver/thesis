@@ -6,7 +6,8 @@
 # Per seed: train; held-out checkpoints 20 and 60 on both sets; checkpoint 40 compared with the original's weights
 # (weight_delta.py; seed 42 also checkpoint 60). If a compared checkpoint is not identical, the rerun's checkpoint 40
 # is also evaluated, so the rerun's own 20 / 40 / 60 form the curve. Resumable: trained runs and complete files skip.
-#   nohup env PYTHONUNBUFFERED=1 bash b200-grpo264-rerun-20261112.sh > /work/grpo264-rerun.log 2>&1 &
+#   nohup env PYTHONUNBUFFERED=1 bash b200-grpo264-rerun-20261112.sh 42 > /work/grpo264-rerun-s42.log 2>&1 &
+# Seeds as arguments, one B200 per seed in parallel; none given = 42 43 44 in turn.
 set -euo pipefail
 trap 'pkill -f judge_server.py || true' EXIT
 PY=/work/thesis_work/venv-grpo/bin/python
@@ -15,6 +16,7 @@ G=/work/code/experiments/grpo
 SETS=$G/sets
 M=/work/thesis_work/models
 D=/work/code/data/grpo
+SEEDS=${*:-42 43 44}
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 done_or_park() {   # $1 result path without .jsonl: true if complete (160 rows); a partial one is moved aside
@@ -41,7 +43,7 @@ identical() {   # $1 weight_delta json: true if no weight changed at all
 echo "[$(date -u +%T)] preflight"
 ls $M/pplx-decider-v1.1-27b/config.json /work/hrm-text-rlvr/train_grpo.py $SETS/dfm264-split.json $SETS/dfm264-add-prompts.jsonl $SETS/run3-split.json $SETS/dfmtest-split.json > /dev/null
 ls $M/grpo-dfm264-s42/trainer/checkpoint-40/config.json $M/grpo-dfm264-s42/trainer/checkpoint-60/config.json $M/grpo-dfm264-s43/trainer/checkpoint-40/config.json $M/grpo-dfm264-s44/trainer/checkpoint-40/config.json > /dev/null
-echo "code $(git -C /work/code rev-parse --short HEAD) | UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) × $(nvidia-smi --query-gpu=name --format=csv,noheader | wc -l) | B200 thesis_work"
+echo "code $(git -C /work/code rev-parse --short HEAD) | UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) × $(nvidia-smi --query-gpu=name --format=csv,noheader | wc -l) | B200 thesis_work | seeds $SEEDS"
 
 echo "[$(date -u +%T)] judge dfm-scen (GPU 0)"
 CUDA_VISIBLE_DEVICES=0 $DEC /work/code/experiments/v3-judge/judge_server.py --model $M/pplx-decider-v1.1-27b --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port 8100 --doc dfm-scen > /work/judge-8100.log 2>&1 &
@@ -57,7 +59,7 @@ else:
     raise SystemExit('judge not up after 30 min')
 "
 
-for s in 42 43 44; do
+for s in $SEEDS; do
   r=grpo-dfm264r-s$s
   if [ -e $M/$r/trainer/checkpoint-60/config.json ]; then
     echo "[$(date -u +%T)] seed $s: trained before, skip training"

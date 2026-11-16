@@ -1,0 +1,26 @@
+nohup: ignoring input
+[09:05:30] preflight
+code ea17bbb | UCloud job 12457484 | NVIDIA B200 × 1 | generation batch 40 | thesis_work ucloud
+  grpo264-ckpt20: NOT FOUND, skipped
+  grpo264-ckpt60: /work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-60
+  grpo264-s43-ckpt20: NOT FOUND, skipped
+  grpo264-s43-ckpt60: NOT FOUND, skipped
+  grpo264-s44-ckpt20: NOT FOUND, skipped
+  grpo264-s44-ckpt60: NOT FOUND, skipped
+  run2a-ckpt40: /work/thesis_work/models/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40
+  run2a-seed43-ckpt40: /work/thesis_work/models/grpo-run2a-seed43-20261104/trainer/checkpoint-40
+  run2a-seed44-ckpt40: /work/thesis_work/models/grpo-run2a-seed44-20261104/trainer/checkpoint-40
+[09:05:30] judge dfm-scen (GPU 0)
+[09:06:10] part 1: run 2a on DFM's test split
+[09:06:10] dfmtest-run2a-ckpt40 from /work/thesis_work/models/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-run2a-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.8791, truncated 3, 467 s
+[09:14:18] dfmtest-run2a-seed43-ckpt40 from /work/thesis_work/models/grpo-run2a-seed43-20261104/trainer/checkpoint-40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-run2a-seed43-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8685, truncated 0, 322 s
+[09:19:52] dfmtest-run2a-seed44-ckpt40 from /work/thesis_work/models/grpo-run2a-seed44-20261104/trainer/checkpoint-40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-run2a-seed44-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.8839, truncated 1, 392 s
+[09:26:35] part 2: GRPO-264 checkpoints 20 and 60, both sets
+[09:26:35] scen-grpo264-ckpt60 from /work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-60
+[done] /work/code/data/grpo/heldout/heldout-scen-grpo264-ckpt60.jsonl: 160 answers, 157 scored, mean reward 0.7754, truncated 3, 667 s
+[09:37:54] dfmtest-grpo264-ckpt60 from /work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-60
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-grpo264-ckpt60.jsonl: 160 answers, 159 scored, mean reward 0.9071, truncated 1, 414 s
+[09:44:59] all done
