@@ -1,0 +1,237 @@
+{
+  "incumbent": {
+    "advantage_r": 0.616,
+    "right": 23,
+    "reversed": 2,
+    "judge_tie": 25,
+    "per_pass": [
+      {
+        "file": "judge-odin-2-dfm-v3-20261012.jsonl",
+        "right": 12,
+        "reversed": 1,
+        "judge_tie": 10,
+        "old_verdict": "pass",
+        "dead_groups": 4,
+        "advantage_r": 0.63,
+        "dropped": [
+          [
+            "bare",
+            "KOEN-NORM/05",
+            0,
+            3
+          ],
+          [
+            "bare",
+            "RAADGIVNING-HENVIS/05",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "file": "judge-odin-2-dfm-v3-gatecheck-20261012.jsonl",
+        "right": 11,
+        "reversed": 1,
+        "judge_tie": 15,
+        "old_verdict": "weak",
+        "dead_groups": 4,
+        "advantage_r": 0.602,
+        "dropped": []
+      }
+    ],
+    "spearman_40": 0.727,
+    "kappa_40": 0.557,
+    "a7": {
+      "human_no": 44,
+      "caught": 9,
+      "missed": 24,
+      "not_asked": 11
+    },
+    "noise": {
+      "same_reward": 21,
+      "of": 28
+    },
+    "rows": 60,
+    "failed_rows": 2,
+    "attempts": 73,
+    "loops": 6,
+    "parse_errors": 6,
+    "s_per_call": 9.4,
+    "s_p95": 36.6,
+    "tok_per_s": null
+  },
+  "results": {},
+  "outcome": {
+    "chosen": {},
+    "winner": "odin-2:medium",
+    "tied": [
+      "odin-2:medium"
+    ],
+    "why": "highest pooled advantage correlation (0.616); within 0.05 tied, faster wins: ['odin-2:medium']"
+  },
+  "configs": [],
+  "readouts": {
+    "pplx-v1.1": {
+      "advantage_r": 0.622,
+      "right": 23,
+      "reversed": 4,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 2,
+      "tied_pairs": {
+        "right": 12,
+        "wrong": 3,
+        "tie": 0
+      },
+      "spearman_40": 0.651,
+      "kappa_40": 0.526,
+      "a7": {
+        "human_no": 62,
+        "caught": 22,
+        "missed": 23,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.512,
+      "s_per_answer": 4.5,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "breaks_ceiling": true
+    },
+    "deepseek-a": {
+      "advantage_r": 0.561,
+      "right": 12,
+      "reversed": 0,
+      "judge_tie": 15,
+      "groups": 10,
+      "dead_groups": 5,
+      "tied_pairs": {
+        "right": 2,
+        "wrong": 0,
+        "tie": 13
+      },
+      "spearman_40": 0.638,
+      "kappa_40": 0.533,
+      "a7": {
+        "human_no": 62,
+        "caught": 17,
+        "missed": 28,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.613,
+      "s_per_answer": 3.1,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": false,
+        "b": false,
+        "c": false
+      },
+      "breaks_ceiling": false
+    },
+    "deepseek-b": {
+      "advantage_r": 0.494,
+      "right": 12,
+      "reversed": 1,
+      "judge_tie": 14,
+      "groups": 10,
+      "dead_groups": 4,
+      "tied_pairs": {
+        "right": 2,
+        "wrong": 1,
+        "tie": 12
+      },
+      "spearman_40": 0.629,
+      "kappa_40": 0.546,
+      "a7": {
+        "human_no": 62,
+        "caught": 17,
+        "missed": 28,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.611,
+      "s_per_answer": 2.3,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": false,
+        "b": false,
+        "c": false
+      },
+      "breaks_ceiling": false
+    },
+    "clef-a": {
+      "advantage_r": 0.664,
+      "right": 24,
+      "reversed": 3,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 2,
+      "tied_pairs": {
+        "right": 14,
+        "wrong": 1,
+        "tie": 0
+      },
+      "spearman_40": 0.681,
+      "kappa_40": 0.515,
+      "a7": {
+        "human_no": 62,
+        "caught": 22,
+        "missed": 23,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.507,
+      "s_per_answer": 3.5,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "breaks_ceiling": true
+    },
+    "clef-b": {
+      "advantage_r": 0.664,
+      "right": 24,
+      "reversed": 3,
+      "judge_tie": 0,
+      "groups": 10,
+      "dead_groups": 2,
+      "tied_pairs": {
+        "right": 14,
+        "wrong": 1,
+        "tie": 0
+      },
+      "spearman_40": 0.681,
+      "kappa_40": 0.515,
+      "a7": {
+        "human_no": 62,
+        "caught": 22,
+        "missed": 23,
+        "not_asked": 17
+      },
+      "mean_p_na": 0.507,
+      "s_per_answer": 3.5,
+      "rows": 60,
+      "failed_rows": 0,
+      "criteria": {
+        "a": true,
+        "b": true,
+        "c": true
+      },
+      "breaks_ceiling": true
+    }
+  },
+  "readout_configs": [
+    "pplx-v1.1=data/scores/jev-pplx-v1.1-20261013.jsonl",
+    "deepseek-a=data/judge-panel/stage2-bakeoff60-run-a.jsonl",
+    "deepseek-b=data/judge-panel/stage2-bakeoff60-run-b.jsonl",
+    "clef-a=data/judge-panel/clef-bakeoff60-run-a.jsonl",
+    "clef-b=data/judge-panel/clef-bakeoff60-run-b.jsonl"
+  ]
+}

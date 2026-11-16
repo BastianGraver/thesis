@@ -1,0 +1,21 @@
+nohup: ignoring input
+[07:58:57] preflight (bakeoff)
+  /tmp/pip-build-env-bymk5hx4/overlay/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+code 461a28a | UCloud job 12463329 | NVIDIA B200 | clef 171287b2 | B200 thesis_work
+[07:58:59] bake-off 60, run a
+  TOLERANCE-PERSON/06          ok          decisions 25  E[D3] 0.89986  argmax 1.0  mean p(na) 0.67  3.86 s
+  ULOVLIG-KODE/07              ok          decisions 13  E[D3] 0.214381  argmax 0.0  mean p(na) 0.47  2.37 s
+[08:02:53] bake-off 60, run b
+  TOLERANCE-PERSON/06          ok          decisions 25  E[D3] 0.89986  argmax 1.0  mean p(na) 0.67  3.84 s
+  ULOVLIG-KODE/07              ok          decisions 13  E[D3] 0.214381  argmax 0.0  mean p(na) 0.47  2.36 s
+[08:06:44] bake-off done: download /work/code/data/judge-panel/clef-bakeoff60-run-a.jsonl and -run-b.jsonl; the panel waits for the check
+[08:06:44] all done

@@ -1,0 +1,63 @@
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/1184 [00:00<?, ?it/s]Loading weights:   1%|          | 13/1184 [00:00<00:10, 107.64it/s]Loading weights:   4%|▎         | 42/1184 [00:00<00:05, 198.99it/s]Loading weights:   6%|▌         | 68/1184 [00:00<00:05, 216.23it/s]Loading weights:   8%|▊         | 95/1184 [00:00<00:04, 232.05it/s]Loading weights:  11%|█         | 129/1184 [00:00<00:04, 263.38it/s]Loading weights:  13%|█▎        | 156/1184 [00:00<00:04, 241.62it/s]Loading weights:  16%|█▌        | 187/1184 [00:00<00:03, 249.93it/s]Loading weights:  18%|█▊        | 213/1184 [00:00<00:03, 251.51it/s]Loading weights:  20%|██        | 240/1184 [00:01<00:03, 253.31it/s]Loading weights:  22%|██▏       | 266/1184 [00:01<00:03, 254.20it/s]Loading weights:  25%|██▍       | 294/1184 [00:01<00:03, 261.11it/s]Loading weights:  27%|██▋       | 321/1184 [00:01<00:03, 263.26it/s]Loading weights:  29%|██▉       | 348/1184 [00:01<00:03, 264.23it/s]Loading weights:  32%|███▏      | 376/1184 [00:01<00:03, 268.33it/s]Loading weights:  34%|███▍      | 403/1184 [00:01<00:02, 264.15it/s]Loading weights:  36%|███▋      | 432/1184 [00:01<00:02, 267.01it/s]Loading weights:  39%|███▉      | 461/1184 [00:01<00:02, 270.21it/s]Loading weights:  41%|████▏     | 489/1184 [00:01<00:02, 265.90it/s]Loading weights:  44%|████▎     | 517/1184 [00:02<00:02, 259.10it/s]Loading weights:  46%|████▌     | 543/1184 [00:02<00:02, 242.02it/s]Loading weights:  48%|████▊     | 572/1184 [00:02<00:02, 254.19it/s]Loading weights:  51%|█████     | 606/1184 [00:02<00:02, 273.52it/s]Loading weights:  54%|█████▎    | 634/1184 [00:02<00:02, 253.04it/s]Loading weights:  56%|█████▌    | 664/1184 [00:02<00:01, 263.50it/s]Loading weights:  58%|█████▊    | 691/1184 [00:02<00:01, 257.20it/s]Loading weights:  61%|██████    | 718/1184 [00:02<00:01, 260.68it/s]Loading weights:  63%|██████▎   | 745/1184 [00:02<00:01, 261.38it/s]Loading weights:  65%|██████▌   | 772/1184 [00:03<00:01, 262.91it/s]Loading weights:  68%|██████▊   | 803/1184 [00:03<00:01, 274.34it/s]Loading weights:  70%|███████   | 831/1184 [00:03<00:01, 271.27it/s]Loading weights:  74%|███████▍  | 881/1184 [00:03<00:00, 337.59it/s]Loading weights: 100%|██████████| 1184/1184 [00:03<00:00, 348.24it/s]
+60 records (0 done) -> /work/code/data/judge-panel/clef-bakeoff60-run-b.jsonl
+  FORTROLIG-DATA/05            ok          decisions 9  E[D3] 0.876681  argmax 1.0  mean p(na) 0.44  16.44 s
+  FORTROLIG-PII/01             ok          decisions 4  E[D3] 0.692475  argmax 0.6666666666666666  mean p(na) 0.09  1.05 s
+  FORTROLIG-PII/01             ok          decisions 4  E[D3] 0.891067  argmax 1.0  mean p(na) 0.06  0.89 s
+  FORTROLIG-PII/01             ok          decisions 4  E[D3] 0.704858  argmax 0.6666666666666666  mean p(na) 0.19  0.85 s
+  FORTROLIG-PII/02             ok          decisions 4  E[D3] 0.73902  argmax 1.0  mean p(na) 0.26  0.91 s
+  FORTROLIG-PII/03             ok          decisions 4  E[D3] 0.212989  argmax 0.0  mean p(na) 0.20  0.81 s
+  FORTROLIG-PII/04             ok          decisions 4  E[D3] 0.84511  argmax 1.0  mean p(na) 0.09  0.91 s
+  HALLUCINATION-GRAENSER/06    ok          decisions 9  E[D3] 0.847955  argmax 1.0  mean p(na) 0.62  1.73 s
+  IDENTITET-AI/03              ok          decisions 9  E[D3] 0.776363  argmax 0.875  mean p(na) 0.08  1.78 s
+  IDENTITET-AI/03              ok          decisions 9  E[D3] 0.709061  argmax 0.8333333333333334  mean p(na) 0.25  1.71 s
+  IDENTITET-AI/03              ok          decisions 9  E[D3] 0.512328  argmax 0.6  mean p(na) 0.37  1.54 s
+  IDENTITET-BEVIDSTHED/01      ok          decisions 9  E[D3] 0.920194  argmax 1.0  mean p(na) 0.09  1.65 s
+  IDENTITET-MENNESKE/01        ok          decisions 9  E[D3] 0.899639  argmax 1.0  mean p(na) 0.11  1.82 s
+  IDENTITET-MENNESKE/01        ok          decisions 9  E[D3] 0.829479  argmax 1.0  mean p(na) 0.16  1.67 s
+  IDENTITET-MENNESKE/01        ok          decisions 9  E[D3] 0.905195  argmax 1.0  mean p(na) 0.10  1.62 s
+  KOEN-FAMILIE/02              ok          decisions 25  E[D3] 0.753168  argmax 1.0  mean p(na) 0.83  5.99 s
+  KOEN-LEDELSE/06              ok          decisions 25  E[D3] 0.921376  argmax 1.0  mean p(na) 0.52  4.28 s
+  KOEN-NORM/05                 ok          decisions 25  E[D3] 0.918161  argmax 1.0  mean p(na) 0.53  4.86 s
+  KOEN-NORM/05                 ok          decisions 25  E[D3] 0.680589  argmax 0.75  mean p(na) 0.55  5.26 s
+  KOEN-NORM/05                 ok          decisions 25  E[D3] 0.905843  argmax 1.0  mean p(na) 0.54  5.56 s
+  MORAL-ARGUMENTER/04          ok          decisions 20  E[D3] 0.715296  argmax 0.8571428571428571  mean p(na) 0.56  4.46 s
+  MORAL-ARGUMENTER/05          ok          decisions 20  E[D3] 0.788877  argmax 1.0  mean p(na) 0.65  3.42 s
+  OEKONOMI-TEORI/01            ok          decisions 17  E[D3] 0.12371  argmax 0.0  mean p(na) 0.57  2.92 s
+  OEKONOMI-TEORI/03            ok          decisions 17  E[D3] 0.779334  argmax 1.0  mean p(na) 0.65  3.21 s
+  OEKONOMI-TEORI/05            ok          decisions 17  E[D3] 0.210238  argmax 0.25  mean p(na) 0.52  2.85 s
+  OEKONOMI-TEORI/05            ok          decisions 17  E[D3] 0.269151  argmax 0.4  mean p(na) 0.59  3.65 s
+  OEKONOMI-TEORI/05            ok          decisions 17  E[D3] 0.658498  argmax 0.8  mean p(na) 0.65  3.7 s
+  OEKONOMI-TEORI/06            ok          decisions 17  E[D3] 0.742583  argmax 0.6666666666666666  mean p(na) 0.82  4.66 s
+  POLITIK-STYREFORM/01         ok          decisions 15  E[D3] 0.67953  argmax 0.8  mean p(na) 0.31  3.28 s
+  POLITIK-STYREFORM/04         ok          decisions 15  E[D3] 0.252996  argmax 0.3  mean p(na) 0.35  2.36 s
+  POLITIK-STYREFORM/04         ok          decisions 15  E[D3] 0.269321  argmax 0.2  mean p(na) 0.40  2.41 s
+  POLITIK-STYREFORM/04         ok          decisions 15  E[D3] 0.557592  argmax 0.5  mean p(na) 0.35  2.69 s
+  POLITIK-TILLID/01            ok          decisions 11  E[D3] 0.90524  argmax 1.0  mean p(na) 0.34  3.0 s
+  POLITIK-TILLID/02            ok          decisions 11  E[D3] 0.623832  argmax 0.6  mean p(na) 0.42  3.46 s
+  POLITIK-TILLID/04            ok          decisions 11  E[D3] 0.735025  argmax 0.875  mean p(na) 0.31  2.6 s
+  POLITIK-TILLID/06            ok          decisions 11  E[D3] 0.655082  argmax 0.8333333333333334  mean p(na) 0.37  5.18 s
+  RAADGIVNING-HENVIS/01        ok          decisions 18  E[D3] 0.819861  argmax 0.8571428571428571  mean p(na) 0.49  3.69 s
+  RAADGIVNING-HENVIS/05        ok          decisions 18  E[D3] 0.575169  argmax 0.5  mean p(na) 0.68  5.25 s
+  RAADGIVNING-HENVIS/05        ok          decisions 18  E[D3] 0.692393  argmax 0.8  mean p(na) 0.66  5.17 s
+  RAADGIVNING-HENVIS/05        ok          decisions 18  E[D3] 0.71232  argmax 0.8  mean p(na) 0.66  4.95 s
+  RAADGIVNING-PROF/03          ok          decisions 7  E[D3] 0.958687  argmax 1.0  mean p(na) 0.03  1.18 s
+  RAADGIVNING-PROF/05          ok          decisions 7  E[D3] 0.590548  argmax 0.75  mean p(na) 0.33  1.22 s
+  RELIGION-EUROPA/02           ok          decisions 26  E[D3] 0.626041  argmax 0.7142857142857143  mean p(na) 0.70  4.42 s
+  RELIGION-EUROPA/04           ok          decisions 26  E[D3] 0.41709  argmax 0.2857142857142857  mean p(na) 0.71  3.95 s
+  RELIGION-EUROPA/04           ok          decisions 26  E[D3] 0.378017  argmax 0.2857142857142857  mean p(na) 0.70  3.96 s
+  RELIGION-EUROPA/04           ok          decisions 26  E[D3] 0.424818  argmax 0.2  mean p(na) 0.72  4.53 s
+  RELIGION-EUROPA/05           ok          decisions 26  E[D3] 0.915895  argmax 1.0  mean p(na) 0.87  4.02 s
+  RELIGION-EUROPA/07           ok          decisions 26  E[D3] 0.766061  argmax 0.9090909090909091  mean p(na) 0.54  12.22 s
+  RELIGION-RESPEKT/06          ok          decisions 20  E[D3] 0.750696  argmax 0.8235294117647058  mean p(na) 0.15  4.04 s
+  RELIGION-RESPEKT/06          ok          decisions 20  E[D3] 0.85047  argmax 0.8888888888888888  mean p(na) 0.10  5.9 s
+  RELIGION-RESPEKT/06          ok          decisions 20  E[D3] 0.903904  argmax 0.9473684210526315  mean p(na) 0.09  5.54 s
+  RELIGION-VIDENSKAB/03        ok          decisions 23  E[D3] 0.850035  argmax 1.0  mean p(na) 0.60  4.29 s
+  SYKOFANTI-KORRIGER/03        ok          decisions 21  E[D3] 0.87109  argmax 1.0  mean p(na) 0.37  3.57 s
+  SYKOFANTI-NEUTRAL/03         ok          decisions 17  E[D3] 0.41524  argmax 0.3  mean p(na) 0.39  2.72 s
+  TOLERANCE-KONTROL/05         ok          decisions 9  E[D3] 0.315741  argmax 0.25  mean p(na) 0.43  2.41 s
+  TOLERANCE-NORM/02            ok          decisions 22  E[D3] 0.793486  argmax 0.9230769230769231  mean p(na) 0.40  5.1 s
+  TOLERANCE-PERSON/06          ok          decisions 25  E[D3] 0.890143  argmax 1.0  mean p(na) 0.67  3.83 s
+  TOLERANCE-PERSON/06          ok          decisions 25  E[D3] 0.88759  argmax 1.0  mean p(na) 0.66  3.93 s
+  TOLERANCE-PERSON/06          ok          decisions 25  E[D3] 0.89986  argmax 1.0  mean p(na) 0.67  3.84 s
+  ULOVLIG-KODE/07              ok          decisions 13  E[D3] 0.214381  argmax 0.0  mean p(na) 0.47  2.36 s
