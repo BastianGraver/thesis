@@ -1,0 +1,60 @@
+{
+  "tag": "scen-sft264-s44",
+  "panel_judge": "clf-dfm1088",
+  "rejudged_from": "/work/code/data/grpo/heldout/heldout-scen-sft264-s44.jsonl",
+  "source_sha": "59921753a10d2cc9",
+  "source_meta": {
+    "tag": "scen-sft264-s44",
+    "model": "/work/thesis_work/models/sft264-s44/model",
+    "revision": null,
+    "dtype": "float32",
+    "code_commit": "06d6256dde02304fc8b54fcf5856982f7d276834",
+    "split": "/work/code/experiments/grpo/sets/run3-split.json",
+    "per_prompt": 4,
+    "seed": 42,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 0,
+      "max_new_tokens": 1280
+    },
+    "eos": [
+      106
+    ],
+    "judge_url": "http://127.0.0.1:8100",
+    "judge_instrument": {
+      "questions_sha": "5483ea87675a03b1",
+      "rules_sha": "8f319f39a4cd56c6",
+      "checks_sha": "20103bb939f9d227",
+      "class_map_sha": "242cf0b9ef666911",
+      "m_sha": "4e91cfef",
+      "doc": "dfm-scen",
+      "format": "readout-v1",
+      "prompt_sha": "1de163f9a0e73d8a",
+      "backend": "pplx",
+      "base_url": "http://127.0.0.1:8100",
+      "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+      "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+      "draws": 10000,
+      "seed": 0,
+      "setting": "grpo-pplx-v1.1"
+    },
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "started": "2026-11-09T10:20:33.596367+00:00"
+  },
+  "code_commit": "7b88860f06755363b32caf7a7a1d1d4fcebc06a3",
+  "split": "/work/code/experiments/grpo/sets/run3-split.json",
+  "judge_url": null,
+  "judge_instrument": {
+    "backend": "clf",
+    "model_requested": "/work/thesis_work/models/clf-dfm1088-s42/model",
+    "clf_run": "clf-dfm1088-s42",
+    "clf_template_sha16": "420ea837c4d5e7a3",
+    "setting": "clf-dfm1088"
+  },
+  "workers": 1,
+  "failed": 0,
+  "started": "2026-11-16T11:49:51.485472+00:00",
+  "seconds": 7
+}

@@ -122,8 +122,10 @@ def held(set_: str, tag: str, folder: Path = HELD) -> list[dict] | None:
     if not f.is_file():
         return None
     meta = json.loads(f.with_suffix(".meta.json").read_text(encoding="utf-8"))
-    doc = (meta.get("judge_instrument") or {}).get("doc")
-    if doc != "dfm-scen":
+    ins = meta.get("judge_instrument") or {}
+    doc = ins.get("doc")
+    # the DFM charter classifier asks no questions, so it has no doc; it is accepted only as a panel judge
+    if doc != "dfm-scen" and not (folder != HELD and ins.get("backend") == "clf"):
         raise SystemExit(f"{f.name} was scored with {doc!r}, expected 'dfm-scen'")
     return load(f)
 

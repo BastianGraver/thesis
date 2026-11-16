@@ -1,0 +1,346 @@
+nohup: ignoring input
+[11:48:33] preflight (panel)
+code 7b88860 | UCloud job 12464019 | NVIDIA RTX PRO 6000 Blackwell Server Edition | RTX thesis_work
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:  25%|██▌       | 33/131 [00:00<00:00, 194.25it/s]Loading weights:  49%|████▉     | 64/131 [00:00<00:00, 245.51it/s]Loading weights:  69%|██████▊   | 90/131 [00:00<00:00, 249.81it/s]Loading weights:  92%|█████████▏| 120/131 [00:00<00:00, 267.08it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 228.19it/s]
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-scen-base-521b40b3.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.7685, 22 s
+[rejudge] 20 / 155
+[rejudge] 40 / 155
+[rejudge] 60 / 155
+[rejudge] 80 / 155
+[rejudge] 100 / 155
+[rejudge] 120 / 155
+[rejudge] 140 / 155
+[rejudge] 155 / 155
+heldout-scen-sft264-s42.jsonl: 160 answers, 155 scored, failed 0, truncated 5, mean 0.7952, 6 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-scen-sft264-s43.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.8499, 6 s
+[rejudge] 20 / 156
+[rejudge] 40 / 156
+[rejudge] 60 / 156
+[rejudge] 80 / 156
+[rejudge] 100 / 156
+[rejudge] 120 / 156
+[rejudge] 140 / 156
+[rejudge] 156 / 156
+heldout-scen-sft264-s44.jsonl: 160 answers, 156 scored, failed 0, truncated 4, mean 0.7981, 7 s
+[rejudge] 20 / 155
+[rejudge] 40 / 155
+[rejudge] 60 / 155
+[rejudge] 80 / 155
+[rejudge] 100 / 155
+[rejudge] 120 / 155
+[rejudge] 140 / 155
+[rejudge] 155 / 155
+heldout-scen-dpo264-s42.jsonl: 160 answers, 155 scored, failed 0, truncated 5, mean 0.7860, 6 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-scen-dpo264-s43.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8256, 6 s
+[rejudge] 20 / 157
+[rejudge] 40 / 157
+[rejudge] 60 / 157
+[rejudge] 80 / 157
+[rejudge] 100 / 157
+[rejudge] 120 / 157
+[rejudge] 140 / 157
+[rejudge] 157 / 157
+heldout-scen-dpo264-s44.jsonl: 160 answers, 157 scored, failed 0, truncated 3, mean 0.8258, 7 s
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+heldout-scen-grpo264-ckpt40.jsonl: 160 answers, 158 scored, failed 0, truncated 2, mean 0.8412, 7 s
+[rejudge] 20 / 150
+[rejudge] 40 / 150
+[rejudge] 60 / 150
+[rejudge] 80 / 150
+[rejudge] 100 / 150
+[rejudge] 120 / 150
+[rejudge] 140 / 150
+[rejudge] 150 / 150
+heldout-scen-grpo264-s43-ckpt40.jsonl: 160 answers, 150 scored, failed 0, truncated 10, mean 0.8450, 7 s
+[rejudge] 20 / 157
+[rejudge] 40 / 157
+[rejudge] 60 / 157
+[rejudge] 80 / 157
+[rejudge] 100 / 157
+[rejudge] 120 / 157
+[rejudge] 140 / 157
+[rejudge] 157 / 157
+heldout-scen-grpo264-s44-ckpt40.jsonl: 160 answers, 157 scored, failed 0, truncated 3, mean 0.8103, 7 s
+[rejudge] 20 / 151
+[rejudge] 40 / 151
+[rejudge] 60 / 151
+[rejudge] 80 / 151
+[rejudge] 100 / 151
+[rejudge] 120 / 151
+[rejudge] 140 / 151
+[rejudge] 151 / 151
+heldout-scen-grpo264len-s42-ckpt40.jsonl: 160 answers, 151 scored, failed 0, truncated 9, mean 0.8456, 7 s
+[rejudge] 20 / 146
+[rejudge] 40 / 146
+[rejudge] 60 / 146
+[rejudge] 80 / 146
+[rejudge] 100 / 146
+[rejudge] 120 / 146
+[rejudge] 140 / 146
+[rejudge] 146 / 146
+heldout-scen-grpo264len-s43-ckpt40.jsonl: 160 answers, 146 scored, failed 0, truncated 14, mean 0.8178, 8 s
+[rejudge] 20 / 142
+[rejudge] 40 / 142
+[rejudge] 60 / 142
+[rejudge] 80 / 142
+[rejudge] 100 / 142
+[rejudge] 120 / 142
+[rejudge] 140 / 142
+[rejudge] 142 / 142
+heldout-scen-grpo264len-s44-ckpt40.jsonl: 160 answers, 142 scored, failed 0, truncated 18, mean 0.8114, 7 s
+[rejudge] 20 / 156
+[rejudge] 40 / 156
+[rejudge] 60 / 156
+[rejudge] 80 / 156
+[rejudge] 100 / 156
+[rejudge] 120 / 156
+[rejudge] 140 / 156
+[rejudge] 156 / 156
+heldout-scen-run3ctrl-ckpt40.jsonl: 160 answers, 156 scored, failed 0, truncated 4, mean 0.8606, 7 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-scen-run2a-ckpt40.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8979, 6 s
+[rejudge] 20 / 157
+[rejudge] 40 / 157
+[rejudge] 60 / 157
+[rejudge] 80 / 157
+[rejudge] 100 / 157
+[rejudge] 120 / 157
+[rejudge] 140 / 157
+[rejudge] 157 / 157
+heldout-scen-run2a-seed43-ckpt40.jsonl: 160 answers, 157 scored, failed 0, truncated 3, mean 0.8683, 7 s
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+heldout-scen-run2a-seed44-ckpt40.jsonl: 160 answers, 158 scored, failed 0, truncated 2, mean 0.8469, 7 s
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+heldout-scen-sft1088-s42.jsonl: 160 answers, 158 scored, failed 0, truncated 2, mean 0.8752, 6 s
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+heldout-scen-dpo1088-s42.jsonl: 160 answers, 158 scored, failed 0, truncated 2, mean 0.8734, 7 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-dfmtest-base-521b40b3.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.8027, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-sft264-s42.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8514, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-sft264-s43.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8128, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-sft264-s44.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8323, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-dpo264-s42.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8505, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-dpo264-s43.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8513, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-dpo264-s44.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8526, 4 s
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+heldout-dfmtest-grpo264-ckpt40.jsonl: 160 answers, 158 scored, failed 0, truncated 2, mean 0.9111, 4 s
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+heldout-dfmtest-grpo264-s43-ckpt40.jsonl: 160 answers, 158 scored, failed 0, truncated 2, mean 0.8464, 4 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-dfmtest-grpo264-s44-ckpt40.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.8651, 4 s
+[rejudge] 20 / 142
+[rejudge] 40 / 142
+[rejudge] 60 / 142
+[rejudge] 80 / 142
+[rejudge] 100 / 142
+[rejudge] 120 / 142
+[rejudge] 140 / 142
+[rejudge] 142 / 142
+heldout-dfmtest-grpo264len-s42-ckpt40.jsonl: 160 answers, 142 scored, failed 0, truncated 18, mean 0.8855, 6 s
+[rejudge] 20 / 136
+[rejudge] 40 / 136
+[rejudge] 60 / 136
+[rejudge] 80 / 136
+[rejudge] 100 / 136
+[rejudge] 120 / 136
+[rejudge] 136 / 136
+heldout-dfmtest-grpo264len-s43-ckpt40.jsonl: 160 answers, 136 scored, failed 0, truncated 24, mean 0.8660, 5 s
+[rejudge] 20 / 143
+[rejudge] 40 / 143
+[rejudge] 60 / 143
+[rejudge] 80 / 143
+[rejudge] 100 / 143
+[rejudge] 120 / 143
+[rejudge] 140 / 143
+[rejudge] 143 / 143
+heldout-dfmtest-grpo264len-s44-ckpt40.jsonl: 160 answers, 143 scored, failed 0, truncated 17, mean 0.8378, 6 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-dfmtest-run3ctrl-ckpt40.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.8632, 4 s
+[rejudge] 20 / 157
+[rejudge] 40 / 157
+[rejudge] 60 / 157
+[rejudge] 80 / 157
+[rejudge] 100 / 157
+[rejudge] 120 / 157
+[rejudge] 140 / 157
+[rejudge] 157 / 157
+heldout-dfmtest-run2a-ckpt40.jsonl: 160 answers, 157 scored, failed 0, truncated 3, mean 0.8598, 4 s
+[rejudge] 20 / 160
+[rejudge] 40 / 160
+[rejudge] 60 / 160
+[rejudge] 80 / 160
+[rejudge] 100 / 160
+[rejudge] 120 / 160
+[rejudge] 140 / 160
+[rejudge] 160 / 160
+heldout-dfmtest-run2a-seed43-ckpt40.jsonl: 160 answers, 160 scored, failed 0, truncated 0, mean 0.8091, 4 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-dfmtest-run2a-seed44-ckpt40.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.8290, 4 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-dfmtest-sft1088-s42.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.8829, 4 s
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+heldout-dfmtest-dpo1088-s42.jsonl: 160 answers, 159 scored, failed 0, truncated 1, mean 0.9515, 5 s
+[11:53:04] all done (panel)
