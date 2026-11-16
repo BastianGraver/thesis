@@ -1,0 +1,91 @@
+{
+ "base": "danish-foundation-models/DFM-Mimir-v1.5@521b40b36a79918014544b970d4c2669ff1530eb",
+ "pairs": [
+  {
+   "from": "/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40",
+   "to": "/work/thesis_work/models/grpo-dfm264r-s42/trainer/checkpoint-40",
+   "dtypes_from": [
+    "torch.float32"
+   ],
+   "dtypes_to": [
+    "torch.float32"
+   ],
+   "unmatched_in_to": [],
+   "only_in_from": [],
+   "groups": {
+    "H": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999916696140909,
+     "relative_change": 0.0032136194929751768,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999996804511518,
+      "1e-3..1e-2": 0.9999967077889942,
+      ">=1e-2": 0.9999870470061377
+     },
+     "elements_by_size": {
+      "<1e-4": 2433321,
+      "1e-4..1e-3": 21905884,
+      "1e-3..1e-2": 202903155,
+      ">=1e-2": 263491208
+     }
+    },
+    "L": {
+     "elements": 490733568,
+     "tensors": 64,
+     "share_changed": 0.9999685939560589,
+     "relative_change": 0.0008572003871372706,
+     "share_changed_by_size": {
+      "<1e-4": 1.0,
+      "1e-4..1e-3": 0.9999994030281991,
+      "1e-3..1e-2": 0.9999885329980279,
+      ">=1e-2": 0.9999546824007766
+     },
+     "elements_by_size": {
+      "<1e-4": 2050523,
+      "1e-4..1e-3": 18426331,
+      "1e-3..1e-2": 174587918,
+      ">=1e-2": 295668796
+     }
+    },
+    "embed/head": {
+     "elements": 805306368,
+     "tensors": 2,
+     "share_changed": 0.5195646521945795,
+     "relative_change": 0.0009121246285731943,
+     "share_changed_by_size": {
+      "<1e-4": 0.07009505845069332,
+      "1e-4..1e-3": 0.23304108694085224,
+      "1e-3..1e-2": 0.41927674995919567,
+      ">=1e-2": 0.7417762794198145
+     },
+     "elements_by_size": {
+      "<1e-4": 27111740,
+      "1e-4..1e-3": 70422084,
+      "1e-3..1e-2": 387323974,
+      ">=1e-2": 320448570
+     }
+    },
+    "other": {
+     "elements": 1536,
+     "tensors": 1,
+     "share_changed": 0.0,
+     "relative_change": 0.0,
+     "share_changed_by_size": {
+      "<1e-4": null,
+      "1e-4..1e-3": 0.0,
+      "1e-3..1e-2": 0.0,
+      ">=1e-2": 0.0
+     },
+     "elements_by_size": {
+      "<1e-4": 0,
+      "1e-4..1e-3": 1,
+      "1e-3..1e-2": 13,
+      ">=1e-2": 1522
+     }
+    }
+   }
+  }
+ ]
+}

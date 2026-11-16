@@ -35,6 +35,9 @@ SEEDS5 = {"SFT-264": {k: f"sft264-s{k}" for k in range(42, 47)},
           "DPO-264": {k: f"dpo264-s{k}" for k in range(42, 47)},
           "GRPO-264": GRPO}
 BUDGET = {k: f"sft264c40-s{k}" for k in (42, 43, 44)}
+# GRPO-264 trained again on 2026-11-16 (seeds 42-44, settings unchanged): not weight-identical to the originals, so the
+# curve and the budget match's GRPO side use the rerun's own checkpoints (decisions-log 2026-11-16)
+GRPO_R = {c: {k: f"grpo264r-s{k}-ckpt{c}" for k in (42, 43, 44)} for c in (20, 40, 60)}
 CONTROLS = {"length-only reward": "grpo264len-s42-ckpt40", "random reward": "grpo264rand-s42-ckpt40"}
 GRPO_MEAN3 = 0.029        # GRPO-264's 3-seed raw gain against base on our 40, as named in the pre-registration
 LENGTH_ONLY = {k: f"grpo264len-s{k}-ckpt40" for k in (42, 43, 44)}
@@ -74,7 +77,72 @@ def budget_match() -> dict:
               + f"  -> {'as expected' if ok else 'NOT as expected'} (raw > 0; equal length within ±0.02, n.s.)")
         print(f"    SFT on GRPO's schedule minus SFT-264, same seed: " + cb.show_summary("raw", own["raw"]) + "  "
               + cb.show_summary("equal length", own["equal_length"]))
-    print("  reading rule needs the GRPO side too (checkpoint 20 against SFT-264): not run yet")
+    return out
+
+
+def grpo_curve(budget: dict) -> dict:
+    """GRPO side of the checkpoint curve and of the budget match (pre-registered 2026-11-10), on the rerun's own
+    checkpoints 20 / 40 / 60; plus rerun minus original at checkpoint 40 (same seed, same settings)."""
+    print("\n== (1) checkpoint curve, GRPO side: GRPO-264 rerun at checkpoints 20 / 40 / 60, seeds 42-44")
+    out = {"vs_base": {}, "vs_sft": {}, "vs_dpo": {}, "rerun_minus_original_ckpt40": {}}
+    for s, label in SETS.items():
+        for key, ref in (("vs_base", lambda k: cb.BASE), ("vs_sft", lambda k: f"sft264-s{k}"),
+                         ("vs_dpo", lambda k: f"dpo264-s{k}")):
+            out[key][s] = {c: over_seeds({k: r for k, t in tags.items() if (r := pair(s, ref(k), t))})
+                           for c, tags in GRPO_R.items()}
+        out["rerun_minus_original_ckpt40"][s] = over_seeds(
+            {k: r for k, t in GRPO_R[40].items() if (r := pair(s, GRPO[k], t))})
+        vb = out["vs_base"][s]
+        print(f"  {label}: against base, raw / equal length per checkpoint: " + "  ".join(
+            f"{c}: {v['raw']['mean']:+.3f} / {v['equal_length']['mean']:+.3f} ({v['raw']['n']} seeds)"
+            for c, v in vb.items() if v["raw"]["n"]))
+        for c in GRPO_R:
+            for key, name in (("vs_sft", "SFT-264"), ("vs_dpo", "DPO-264")):
+                v = out[key][s][c]
+                if v["raw"]["n"]:
+                    print(f"    checkpoint {c} minus {name}: " + cb.show_summary("raw", v["raw"]) + "  "
+                          + cb.show_summary("equal length", v["equal_length"]))
+        rr = out["rerun_minus_original_ckpt40"][s]
+        print(f"    rerun minus original at checkpoint 40, same seed: " + cb.show_summary("raw", rr["raw"]) + "  "
+              + cb.show_summary("equal length", rr["equal_length"]) + "  per seed "
+              + " ".join(f"{k}:{v['raw']:+.3f}" for k, v in rr["per_seed"].items()))
+    exp = {}
+    for s, label in SETS.items():
+        vb = out["vs_base"][s]
+        if not all(vb[c]["raw"]["n"] for c in (20, 60)):
+            continue
+        e = {"raw_rises_20_to_60": vb[60]["raw"]["mean"] > vb[20]["raw"]["mean"],
+             "equal_length_change_20_to_60": vb[60]["equal_length"]["mean"] - vb[20]["equal_length"]["mean"]}
+        for key in ("vs_sft", "vs_dpo"):
+            v = out[key][s][60]
+            e[f"{key}_ckpt60_raw_positive"] = v["raw"]["mean"] > 0
+            e[f"{key}_ckpt60_equal_length_within_0.02_ns"] = within(v["equal_length"], 0.02)
+        exp[s] = e
+        print(f"  expectations, {label}: raw gain rises 20 -> 60 {'met' if e['raw_rises_20_to_60'] else 'not met'}; "
+              f"equal-length gain 20 -> 60 {e['equal_length_change_20_to_60']:+.3f} (expected about flat); at 60 vs "
+              f"SFT / DPO raw > 0 {'met' if e['vs_sft_ckpt60_raw_positive'] else 'not met'} / "
+              f"{'met' if e['vs_dpo_ckpt60_raw_positive'] else 'not met'}, equal length within ±0.02 n.s. "
+              f"{'met' if e['vs_sft_ckpt60_equal_length_within_0.02_ns'] else 'not met'} / "
+              f"{'met' if e['vs_dpo_ckpt60_equal_length_within_0.02_ns'] else 'not met'}")
+    out["expectations"] = exp
+    print("\n== (2) budget match, GRPO side: rerun checkpoint 20 (sum of LR 2.0e-4) minus SFT-264 (1.75e-4), paired by seed")
+    rule = {}
+    for s, label in SETS.items():
+        g = out["vs_sft"][s][20]
+        sft_side = budget[s]["grpo_minus_sft_grpo_schedule"]["raw"]
+        if not g["raw"]["n"]:
+            continue
+        both_le0 = g["raw"]["mean"] <= 0 and sft_side["mean"] <= 0
+        rule[s] = {"grpo_side_raw": g["raw"]["mean"], "sft_side_raw": sft_side["mean"], "both_le_0": both_le0}
+        print(f"  {label}: " + cb.show_summary("raw", g["raw"]) + "  " + cb.show_summary("equal length", g["equal_length"])
+              + f"  | SFT side raw {sft_side['mean']:+.3f}")
+    if len(rule) == len(SETS):
+        attr = all(v["both_le_0"] for v in rule.values())
+        print("  reading rule (raw <= 0 in the mean on both sets, GRPO and SFT side): "
+              + ("met -> GRPO's raw edge is attributed to its larger budget" if attr
+                 else "not met -> the raw edge is not attributed to budget alone"))
+        rule["attributed_to_budget"] = attr
+    out["budget_match_grpo_side"] = rule
     return out
 
 
@@ -120,13 +188,15 @@ def checkpoint_curve() -> dict:
     for m, pattern in (("SFT-264", "sft264-s{}"), ("DPO-264", "dpo264-s{}")):
         out[m] = {}
         for s, label in SETS.items():
-            d = over_seeds({k: r for k in range(42, 47) if (r := pair(s, pattern.format(k), pattern.format(k) + "-ep1"))})
+            # seed 42's epoch-1 checkpoint was not kept; its rerun (2026-11-16, final weights within 7.5e-5 of the
+            # original, relative, H module) stands in, against the original final model
+            ep1 = lambda k: pattern.replace("264-", "264r-").format(k) + "-ep1" if k == 42 else pattern.format(k) + "-ep1"
+            d = over_seeds({k: r for k in range(42, 47) if (r := pair(s, pattern.format(k), ep1(k)))})
             ok = d["raw"]["n"] and within(d["raw"], 0.01)
             out[m][s] = {**d, "as_expected": bool(ok)}
             print(f"  {m} {label:16s} seeds {sorted(d['per_seed'])}  " + cb.show_summary("raw", d["raw"]) + "  "
                   + cb.show_summary("equal length", d["equal_length"])
                   + f"  -> {'as expected' if ok else 'NOT as expected'} (within ±0.01)")
-    print("  still to run: seed 42 at epoch 1; GRPO checkpoints 20 / 60 (B200)")
     return out
 
 
@@ -292,9 +362,10 @@ def main() -> None:
         return selftest()
     if args.judge:
         return panel(args.judge, args.out)
-    res = {"checkpoint_curve": checkpoint_curve(), "budget_match": budget_match(), "controls": controls(),
-           "length_only_seeds": length_only_seeds(GRPO_MEAN3), "lengths": length_overlap(),
-           "exploratory": exploratory()}
+    res = {"checkpoint_curve": checkpoint_curve(), "budget_match": budget_match()}
+    res["grpo_curve"] = grpo_curve(res["budget_match"])
+    res |= {"controls": controls(), "length_only_seeds": length_only_seeds(GRPO_MEAN3), "lengths": length_overlap(),
+            "exploratory": exploratory()}
     print("\n== (5) seeds 42-46 (extension of the 2026-11-09 pre-registration)")
     res["seeds5"], miss = cb.seed_scores(seeds=SEEDS5)
     res["seeds5_refusal"], miss_r = cb.seed_refusal(seeds=SEEDS5)

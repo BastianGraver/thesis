@@ -1,0 +1,40 @@
+{
+  "tag": "scen-sft264r-s42-ep1",
+  "model": "/work/code/data/sft/sft264r-s42/trainer/checkpoint-17",
+  "revision": null,
+  "dtype": "float32",
+  "code_commit": "16c2f2d0e33dc6369dd09ed264f53366e6feea10",
+  "split": "/work/code/experiments/grpo/sets/run3-split.json",
+  "per_prompt": 4,
+  "seed": 42,
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 0,
+    "max_new_tokens": 1280
+  },
+  "eos": [
+    106
+  ],
+  "judge_url": "http://127.0.0.1:8100",
+  "judge_instrument": {
+    "questions_sha": "5483ea87675a03b1",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "242cf0b9ef666911",
+    "m_sha": "4e91cfef",
+    "doc": "dfm-scen",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "pplx",
+    "base_url": "http://127.0.0.1:8100",
+    "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+    "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "grpo-pplx-v1.1"
+  },
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "started": "2026-11-16T08:22:06.071269+00:00"
+}

@@ -39,11 +39,11 @@ RUNS = {
                "base": [SCORES / "jev-pplx-v1.1-corpus-20261013.jsonl"]},
 }
 ODIN = {"folders": ["grpo-a3-odin-20261027"], "base": [SCORES / "jev-pplx-v1.1-odin-corpus-20261027.jsonl"]}
-# held-out tags per checkpoint and seed; 20 / 60 for seeds 43 / 44 (and 20 for 42) come from the 2026-11-16 retraining
+# held-out tags per checkpoint and seed: the 2026-11-16 retraining's own checkpoints (not weight-identical to the
+# original runs, so not mixed with them); the original checkpoint 40 kept as a separate reference
 HELDOUT = {"GRPO-264": {0: {s: "base-521b40b3" for s in (42, 43, 44)},
-                        20: {s: f"grpo264r-s{s}-ckpt20" for s in (42, 43, 44)},
-                        40: {42: "grpo264-ckpt40", 43: "grpo264-s43-ckpt40", 44: "grpo264-s44-ckpt40"},
-                        60: {42: "grpo264-ckpt60", 43: "grpo264r-s43-ckpt60", 44: "grpo264r-s44-ckpt60"}}}
+                        **{c: {s: f"grpo264r-s{s}-ckpt{c}" for s in (42, 43, 44)} for c in (20, 40, 60)}},
+           "GRPO-264 original": {40: {42: "grpo264-ckpt40", 43: "grpo264-s43-ckpt40", 44: "grpo264-s44-ckpt40"}}}
 SETS = {"scen": "our 40 held-out", "dfmtest": "DFM test split"}
 
 
@@ -224,7 +224,7 @@ def main() -> None:
     for name, spec in RUNS.items():
         res[name] = run_curve(spec)
         show(name, res[name])
-    res["heldout"] = {"GRPO-264": heldout("GRPO-264")}
+    res["heldout"] = {k: heldout(k) for k in HELDOUT}
     print("\n== held-out judge score per checkpoint, GRPO-264 (0 = base)")
     for s, label in SETS.items():
         h = res["heldout"]["GRPO-264"][s]

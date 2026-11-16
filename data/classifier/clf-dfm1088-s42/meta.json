@@ -1,0 +1,79 @@
+{
+  "run_id": "clf-dfm1088-s42",
+  "started": "2026-11-16T11:05:49.162831+00:00",
+  "model": "danish-foundation-models/DFM-Mimir-v1.5",
+  "revision": "521b40b36a79918014544b970d4c2669ff1530eb",
+  "data": {
+    "train": {
+      "file": "dfm1088-train.jsonl",
+      "sha16": "1d7142557a4ba34d",
+      "rows": 1952
+    },
+    "val": {
+      "file": "dfm1088-val.jsonl",
+      "sha16": "f6e2f9ceae6ea0b8",
+      "rows": 224
+    }
+  },
+  "data_meta": {
+    "dataset": "danish-foundation-models/synthetic-values-model-charter",
+    "dataset_revision": "5c14264c4bd5901fe93c0c8bbf9d296cde658fcc",
+    "source_sha16": {
+      "dpo_train": "908e2a658c49ec14",
+      "dpo_test": "e6f81926552326df"
+    },
+    "template_sha16": "420ea837c4d5e7a3",
+    "val_share": 0.1,
+    "seed": 42
+  },
+  "label_ids": {
+    "yes": 4443,
+    "no": 1904
+  },
+  "code_commit": "7b88860f06755363b32caf7a7a1d1d4fcebc06a3",
+  "hrm_commit": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "hrm_commit_expected": "1e2fc33fe2ef8a5493498079a4b54f021899a0cf",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.19.0"
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "args": {
+    "dry_run": false,
+    "selftest": false,
+    "smoke": false,
+    "hrm_dir": "/work/hrm-text-rlvr",
+    "run_id": "clf-dfm1088-s42",
+    "epochs": 2,
+    "per_device_train_batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 1e-05,
+    "max_length": 1536,
+    "master_dtype": "float32",
+    "seed": 42
+  },
+  "lr_scales": {
+    "H": 2,
+    "L": 6
+  },
+  "weight_dtypes": [
+    "torch.float32"
+  ],
+  "token_lengths": {
+    "max": 1417,
+    "p95": 675,
+    "median": 329
+  },
+  "mask_check": {
+    "loss_prefix": 1.5432956218719482,
+    "loss_causal": 1.5399160385131836
+  },
+  "planned_steps": 244,
+  "env": {
+    "CUDA_VISIBLE_DEVICES": "0",
+    "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"
+  },
+  "finished": "2026-11-16T11:21:25.985559+00:00",
+  "best_checkpoint": "/work/code/data/classifier/clf-dfm1088-s42/trainer/checkpoint-122",
+  "best_eval_loss": 0.04184126853942871
+}

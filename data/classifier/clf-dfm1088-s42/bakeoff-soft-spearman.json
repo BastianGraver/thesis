@@ -1,0 +1,25 @@
+{
+ "arm": "C",
+ "results": {
+  "pplx-v1.1": {
+   "n": 40,
+   "spearman_40_soft": 0.848
+  },
+  "clef": {
+   "n": 40,
+   "spearman_40_soft": 0.794
+  },
+  "deepseek-a": {
+   "n": 40,
+   "spearman_40_soft": 0.638
+  },
+  "deepseek-b": {
+   "n": 40,
+   "spearman_40_soft": 0.629
+  },
+  "classifier": {
+   "n": 40,
+   "spearman_40_soft": 0.584
+  }
+ }
+}

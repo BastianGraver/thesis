@@ -1,0 +1,4 @@
+nohup: ignoring input
+[08:19:41] preflight (dpo)
+code 16c2f2d | UCloud job 12463397 | NVIDIA RTX PRO 6000 Blackwell Server Edition | run dpo264r-s42 | RTX thesis_work
+[08:19:42] training dpo264r-s42 from /work/thesis_work/models/sft264-s42/model

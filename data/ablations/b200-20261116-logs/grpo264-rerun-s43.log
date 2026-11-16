@@ -1,0 +1,20 @@
+nohup: ignoring input
+[07:44:37] preflight
+code 95a818b | UCloud job 12463295 | NVIDIA B200 × 3 | B200 thesis_work | seeds 43 | GPU 1, port 8101
+[07:44:37] judge dfm-scen (GPU 1, port 8101)
+[07:45:17] seed 43: training grpo-dfm264r-s43
+[08:30:09] scen-grpo264r-s43-ckpt20
+[done] /work/code/data/grpo/heldout/heldout-scen-grpo264r-s43-ckpt20.jsonl: 160 answers, 156 scored, mean reward 0.7703, truncated 4, 704 s
+[08:42:24] dfmtest-grpo264r-s43-ckpt20
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-grpo264r-s43-ckpt20.jsonl: 160 answers, 160 scored, mean reward 0.8847, truncated 0, 277 s
+[08:47:31] scen-grpo264r-s43-ckpt60
+[done] /work/code/data/grpo/heldout/heldout-scen-grpo264r-s43-ckpt60.jsonl: 160 answers, 151 scored, mean reward 0.7825, truncated 9, 694 s
+[08:59:35] dfmtest-grpo264r-s43-ckpt60
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-grpo264r-s43-ckpt60.jsonl: 160 answers, 159 scored, mean reward 0.8952, truncated 1, 363 s
+[09:06:06] seed 43: weights against the original run
+  checkpoint 40 NOT identical to the original
+[09:06:35] scen-grpo264r-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-grpo264r-s43-ckpt40.jsonl: 160 answers, 152 scored, mean reward 0.7577, truncated 8, 608 s
+[09:17:08] dfmtest-grpo264r-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-grpo264r-s43-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8924, truncated 0, 289 s
+[09:22:19] all done

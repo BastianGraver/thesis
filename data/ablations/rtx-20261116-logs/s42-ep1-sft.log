@@ -1,0 +1,11 @@
+nohup: ignoring input
+[08:15:17] preflight (sft)
+code 16c2f2d | UCloud job 12463397 | NVIDIA RTX PRO 6000 Blackwell Server Edition | run sft264r-s42 | RTX thesis_work
+[08:15:17] training sft264r-s42
+[08:18:58] final model against the original sft264-s42
+  final model NOT identical to the original (versions in /work/code/data/sft/sft264r-s42/meta.json)
+[08:20:00] epoch 1 on both held-out sets
+[08:20:00] preflight
+code 16c2f2d | UCloud job 12463397 | NVIDIA RTX PRO 6000 Blackwell Server Edition | 1 checkpoints
+[08:20:00] judge dfm-scen (GPU 0)
+[08:21:40]   sft264r-s42 epoch 1

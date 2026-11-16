@@ -104,11 +104,16 @@ def fig_heldout(rc, out):
             ax.plot(xs, [h[s][str(c)]["per_seed"][str(seed)] for c in xs], "o-", ms=3, lw=0.8, color=C["GRPO-264"],
                     alpha=0.35)
         xs = [c for c in ck if h[s][str(c)]["mean"] is not None]
-        ax.plot(xs, [h[s][str(c)]["mean"] for c in xs], "o-", ms=5, lw=2, color=C["GRPO-264"], label="mean over seeds")
+        ax.plot(xs, [h[s][str(c)]["mean"] for c in xs], "o-", ms=5, lw=2, color=C["GRPO-264"],
+                label="retrained run, mean over seeds")
+        orig = rc["heldout"].get("GRPO-264 original", {}).get(s, {}).get("40")
+        if orig and orig["mean"] is not None:
+            ax.plot([40], [orig["mean"]], "D", ms=7, mfc="white", mec=C["GRPO-264"], mew=1.5,
+                    label=f"original run, checkpoint 40 ({len(orig['per_seed'])} seeds)")
         ax.set(xlabel="training step (0 = base)", ylabel="held-out judge score", title=label, xticks=ck)
     miss = [c for c in [int(c) for c in h["scen"]] if h["scen"][str(c)]["missing"]]
     axes[0].legend(loc="upper left")
-    fig.suptitle("GRPO-DFM264: held-out judge score per checkpoint (thin: seeds 42-44)", fontsize=10)
+    fig.suptitle("GRPO-DFM264: held-out judge score per checkpoint (thin lines: seeds 42-44 of the retrained run)", fontsize=10)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     if miss:
         fig.text(0.01, 0.01, "not there yet: " + ", ".join(f"step {c} ({len(h['scen'][str(c)]['missing'])} of 3 seeds)"

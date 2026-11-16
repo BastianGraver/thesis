@@ -1,0 +1,25 @@
+nohup: ignoring input
+[11:05:18] preflight (train)
+code 7b88860 | UCloud job 12463848 | NVIDIA RTX PRO 6000 Blackwell Server Edition | RTX thesis_work
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:08<00:00,  8.33s/it]Writing model shards: 100%|██████████| 1/1 [00:08<00:00,  8.33s/it]
+[done] /work/code/data/classifier/clf-dfm1088-s42 (best checkpoint /work/code/data/classifier/clf-dfm1088-s42/trainer/checkpoint-122, eval loss 0.04184126853942871)
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:  18%|█▊        | 24/131 [00:00<00:00, 234.76it/s]Loading weights:  46%|████▌     | 60/131 [00:00<00:00, 304.27it/s]Loading weights:  69%|██████▉   | 91/131 [00:00<00:00, 297.08it/s]Loading weights:  98%|█████████▊| 129/131 [00:00<00:00, 255.20it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 263.56it/s]
+{
+ "split": "val",
+ "rows": 224,
+ "pairs": 112,
+ "accuracy_at_0.5": 0.9732142857142857,
+ "pairs_chosen_above_rejected": 0.9821428571428571,
+ "share_yes": 0.49107142857142855,
+ "mean_p": {
+  "chosen": 0.9646244194871432,
+  "rejected": 0.022116431020946882
+ },
+ "p_quartiles": [
+  0.0,
+  0.1832,
+  0.9998
+ ],
+ "share_extreme": 0.9732142857142857
+}
+[11:21:57] all done (train)

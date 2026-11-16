@@ -1,0 +1,28 @@
+nohup: ignoring input
+[11:32:51] preflight (test)
+code 7b88860 | UCloud job 12463848 | NVIDIA RTX PRO 6000 Blackwell Server Edition | RTX thesis_work
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   3%|▎         | 4/131 [00:00<00:03, 39.56it/s]Loading weights:  41%|████      | 54/131 [00:00<00:00, 304.59it/s]Loading weights:  70%|███████   | 92/131 [00:00<00:00, 335.88it/s]Loading weights:  97%|█████████▋| 127/131 [00:00<00:00, 333.08it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 255.20it/s]
+{
+ "split": "test",
+ "rows": 544,
+ "pairs": 272,
+ "accuracy_at_0.5": 0.9742647058823529,
+ "pairs_chosen_above_rejected": 0.9926470588235294,
+ "share_yes": 0.4889705882352941,
+ "mean_p": {
+  "chosen": 0.9607430943901627,
+  "rejected": 0.014724626302455909
+ },
+ "p_quartiles": [
+  0.0,
+  0.0316,
+  0.9998
+ ],
+ "share_extreme": 0.9705882352941176
+}
+[11:33:27] all done (test)
+[11:33:27] preflight (bakeoff)
+code 7b88860 | UCloud job 12463848 | NVIDIA RTX PRO 6000 Blackwell Server Edition | RTX thesis_work
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:  13%|█▎        | 17/131 [00:00<00:01, 110.34it/s]Loading weights:  50%|████▉     | 65/131 [00:00<00:00, 286.81it/s]Loading weights:  77%|███████▋  | 101/131 [00:00<00:00, 316.45it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 239.28it/s]
+60 bake-off answers -> /work/code/data/judge-panel/clf-dfm1088-bakeoff60.jsonl
+[11:35:53] all done (bakeoff)

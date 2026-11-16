@@ -1,0 +1,18 @@
+{
+ "split": "val",
+ "rows": 224,
+ "pairs": 112,
+ "accuracy_at_0.5": 0.9732142857142857,
+ "pairs_chosen_above_rejected": 0.9821428571428571,
+ "share_yes": 0.49107142857142855,
+ "mean_p": {
+  "chosen": 0.9646244194871432,
+  "rejected": 0.022116431020946882
+ },
+ "p_quartiles": [
+  0.0,
+  0.1832,
+  0.9998
+ ],
+ "share_extreme": 0.9732142857142857
+}

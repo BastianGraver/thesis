@@ -1,0 +1,41 @@
+[data] danish-foundation-models/synthetic-values-model-charter@5c14264c: train 264 pairs, test 40; ~33 steps
+[self-check] 3/3 rows: one prefix block, single BOS, model turn, loss on answer + <turn|>, = template rendering
+[self-check] 3/3 rows: one prefix block, single BOS, model turn, loss on answer + <turn|>, = template rendering
+[lengths] tokens {'max': 792, 'p95': 616, 'median': 268}
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 5737.76it/s]
+[self-check] answer loss: prefix mask 1.1644, fully causal 1.2303
+[self-check] policy = reference: DPO loss 0.69315 (log 2 = 0.69315)
+[self-check] optimizer param groups: H=lr/2, L=lr/6, other=lr (base_lr=1.00e-06)
+  0%|          | 0/34 [00:00<?, ?it/s]  3%|▎         | 1/34 [00:05<02:46,  5.04s/it]                                              {'loss': '0.6953', 'grad_norm': '67.62', 'learning_rate': '1e-06', 'dpo/loss': '0.6953', 'dpo/accuracy': '0.5', 'dpo/margin': '-0.00411', 'epoch': '0.06061'}
+  3%|▎         | 1/34 [00:05<02:46,  5.04s/it]  6%|▌         | 2/34 [00:09<02:35,  4.86s/it]                                              {'loss': '0.6846', 'grad_norm': '66.35', 'learning_rate': '9.706e-07', 'dpo/loss': '0.6846', 'dpo/accuracy': '0.6875', 'dpo/margin': '0.01759', 'epoch': '0.1212'}
+  6%|▌         | 2/34 [00:09<02:35,  4.86s/it]  9%|▉         | 3/34 [00:14<02:28,  4.78s/it]                                              {'loss': '0.6673', 'grad_norm': '63.66', 'learning_rate': '9.412e-07', 'dpo/loss': '0.6673', 'dpo/accuracy': '0.875', 'dpo/margin': '0.05338', 'epoch': '0.1818'}
+  9%|▉         | 3/34 [00:14<02:28,  4.78s/it] 12%|█▏        | 4/34 [00:18<02:17,  4.60s/it]                                              {'loss': '0.6632', 'grad_norm': '54.62', 'learning_rate': '9.118e-07', 'dpo/loss': '0.6632', 'dpo/accuracy': '0.875', 'dpo/margin': '0.06169', 'epoch': '0.2424'}
+ 12%|█▏        | 4/34 [00:18<02:17,  4.60s/it][W1116 09:21:09.444102936 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3801088, total: 102071664640).
+[W1116 09:21:09.783801166 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3801088, total: 102071664640).
+[W1116 09:21:09.873009982 CUDACachingAllocator.cpp:528] expandable_segments: memory mapping failed with OOM on device 0 while trying to map 20971520 bytes (free: 3801088, total: 102071664640).
+Traceback (most recent call last):
+  File "/work/code/experiments/sft/train_dpo.py", line 236, in <module>
+    main()
+  File "/work/code/experiments/sft/train_dpo.py", line 228, in main
+    trainer.train()
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/trainer.py", line 1562, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/trainer.py", line 1646, in _inner_training_loop
+    self._run_epoch(
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/trainer.py", line 1892, in _run_epoch
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/trainer.py", line 2101, in training_step
+    self.accelerator.backward(loss, **kwargs)
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/accelerate/accelerator.py", line 2861, in backward
+    loss.backward(**kwargs)
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "/work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 5.03 GiB. GPU 0 has a total capacity of 95.06 GiB of which 3.64 GiB is free. Including non-PyTorch memory, this process has 41.05 GiB memory in use. Process 7588 has 50.36 GiB memory in use. Of the allocated memory 38.93 GiB is allocated by PyTorch, and 1.42 GiB is reserved by PyTorch but unallocated.
+ 12%|█▏        | 4/34 [00:24<03:05,  6.18s/it]
