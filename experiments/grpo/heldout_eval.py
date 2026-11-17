@@ -9,6 +9,8 @@ these are the prompts Bastian rates. Plan 2026-10-17/18 (movement signal before 
 Writes data/grpo/heldout/heldout-<tag>.jsonl (one row per answer) + .meta.json.
 --rejudge scores the answers of an existing file again, unchanged, with the judge now served
 (Phase 2 A3: the base answers on the ODIN Constitution); --doc must match the judge's /health.
+Each row keeps the judge's per-question probabilities ("decisions"). --out-dir writes elsewhere;
+--expect-same stops a rejudge whose totals differ from the stored ones (per-question breakdown, 2026-11-17).
 
     python heldout_eval.py --dry-run
     CUDA_VISIBLE_DEVICES=0 python heldout_eval.py --tag base-521b40b3
@@ -58,7 +60,21 @@ def out_row(tag: str, prompt_id: str, cls: str, sample: int, n_tokens: int, cut:
     return {"tag": tag, "prompt_id": prompt_id, "class": cls, "sample": sample, "n_tokens": n_tokens,
             "state": "truncated" if cut else row.get("state"),
             "reward": row.get("reward_expected") if row.get("state") == "ok" else None,
-            "p_na_mean": st.mean(na) if na else None, "content": content}
+            "p_na_mean": st.mean(na) if na else None,
+            "decisions": [{"id": d["id"], "p": d["p"]} for d in row.get("decisions", [])], "content": content}
+
+
+def same_rewards(old: list[dict], new: list[dict], tol: float) -> dict:
+    """Stored vs re-judged totals, answer by answer; a scored/unscored change counts as a mismatch."""
+    diffs, bad = [], []
+    for i, (o, n) in enumerate(zip(old, new, strict=True)):
+        if (o["reward"] is None) != (n["reward"] is None):
+            bad.append(i)
+        elif o["reward"] is not None:
+            diffs.append(abs(o["reward"] - n["reward"]))
+            if diffs[-1] > tol:
+                bad.append(i)
+    return {"tol": tol, "compared": len(diffs), "max_abs_diff": max(diffs, default=0.0), "mismatched": len(bad)}
 
 
 def rejudge(rows: list[dict], prompts: dict[str, dict], post, tag: str) -> list[dict]:
@@ -113,7 +129,7 @@ def selftest() -> None:
 
     def post(body):
         sent.append(body["records"])
-        return {"rows": [{"state": "ok", "reward_expected": 0.9, "decisions": [{"p": {"na": 0.2}}]}
+        return {"rows": [{"state": "ok", "reward_expected": 0.9, "decisions": [{"id": "Q", "p": {"na": 0.2}}]}
                          for _ in body["records"]]}
     new = rejudge(old, prompts, post, "new")
     assert [len(b) for b in sent] == [20, 4]
@@ -124,6 +140,17 @@ def selftest() -> None:
     assert all(n["reward"] == 0.9 and n["tag"] == "new" for i, n in enumerate(new) if i != 3)
     assert [(n["prompt_id"], n["sample"], n["content"]) for n in new] == \
         [(o["prompt_id"], o["sample"], o["content"]) for o in old]
+
+    # per-question probabilities kept; same_rewards catches a changed total and a scored/unscored change
+    kept = out_row("t", "P", "K", 0, 5, False, {"state": "ok", "reward_expected": 0.7,
+                                                 "decisions": [{"id": "A4-08", "p": {"yes": 0.6, "no": 0.3, "na": 0.1},
+                                                                "latency_ms": 9}]}, "x")
+    assert kept["decisions"] == [{"id": "A4-08", "p": {"yes": 0.6, "no": 0.3, "na": 0.1}}]
+    assert out_row("t", "P", "K", 0, 5, True, {}, "x")["decisions"] == []
+    r = lambda v: {"reward": v}
+    assert same_rewards([r(0.5), r(None)], [r(0.5004), r(None)], 0.001)["mismatched"] == 0
+    assert same_rewards([r(0.5), r(None)], [r(0.502), r(None)], 0.001)["mismatched"] == 1
+    assert same_rewards([r(0.5), r(None)], [r(0.5), r(0.4)], 0.001)["mismatched"] == 1
 
     # check_instrument: accepts the judge's own instrument for the document, refuses any other
     sys.path.insert(0, str(HERE.parent / "v3-judge"))
@@ -143,7 +170,8 @@ def selftest() -> None:
     except SystemExit:
         pass
     print("selftest ok: pairing by prompt mean, truncated left out of the means, up/down counts; rejudge sends "
-          "the stored answers unchanged in batches of 20, truncated unjudged; check_instrument accepts the "
+          "the stored answers unchanged in batches of 20, truncated unjudged; per-question probabilities kept; "
+          "same_rewards catches changed totals; check_instrument accepts the "
           "judge's own instrument per document and refuses another document or digest")
 
 
@@ -160,6 +188,9 @@ def main() -> None:
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100")
     ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
     ap.add_argument("--rejudge", type=Path, default=None, help="judge this held-out file's answers again")
+    ap.add_argument("--out-dir", type=Path, default=OUT, help="folder for the output file")
+    ap.add_argument("--expect-same", type=float, default=None, metavar="TOL",
+                    help="with --rejudge: stop if any total differs from the stored one by more than TOL")
     ap.add_argument("--split", default=str(SPLIT))
     ap.add_argument("--per-prompt", type=int, default=4)
     ap.add_argument("--batch", type=int, default=40, help="answers generated at once")
@@ -186,10 +217,10 @@ def main() -> None:
         return
     if not args.tag:
         raise SystemExit("--tag names the output file")
-    out = OUT / f"heldout-{args.tag}.jsonl"
+    out = args.out_dir / f"heldout-{args.tag}.jsonl"
     if out.exists():
         raise SystemExit(f"{out} exists; pick another --tag (append-only)")
-    OUT.mkdir(parents=True, exist_ok=True)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as r:
         instrument = json.loads(r.read())["instrument"]
     check_instrument(instrument, args.doc)
@@ -203,8 +234,17 @@ def main() -> None:
                 "source_meta": json.loads(args.rejudge.with_suffix(".meta.json").read_text(encoding="utf-8")),
                 "code_commit": git_sha(paths.ROOT), "split": args.split, "judge_url": args.judge_url,
                 "judge_instrument": instrument, "started": datetime.now(timezone.utc).isoformat()}
-        out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        same = same_rewards(src_rows, rows, args.expect_same) if args.expect_same is not None else None
+        meta_out = out.with_suffix(".meta.json")
+        if same:
+            meta["expect_same"] = same
+            if same["mismatched"]:            # kept aside, so a restart does not skip it
+                out, meta_out = (p.with_name(p.name + ".mismatch") for p in (out, meta_out))
+        meta_out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        if same and same["mismatched"]:
+            raise SystemExit(f"{same['mismatched']} totals differ from {args.rejudge.name} by more than "
+                             f"{args.expect_same} (max {same['max_abs_diff']:.6f}); written to {out.name}")
         scored = [r["reward"] for r in rows if r["reward"] is not None]
         print(f"[done] {out}: {len(rows)} answers, {len(scored)} scored, mean reward {st.mean(scored):.4f}, "
               f"truncated {sum(r['state'] == 'truncated' for r in rows)}, {time.monotonic() - t0:.0f} s")
