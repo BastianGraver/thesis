@@ -549,7 +549,8 @@ def base_ctx(doc: str = "dfm") -> dict:
             "rules": rj.RULES.read_text(encoding="utf-8"),
             "cmap": json.loads(rj.CLASS_MAPS[doc].read_text(encoding="utf-8"))["classes"],
             "checks": json.loads(rj.CHECKS.read_text(encoding="utf-8"))["checks"],
-            "kinds": reward.load_kinds()}
+            # the document's own kinds too, for a question file outside reward.QFILES (open models' sets)
+            "kinds": {**reward.load_kinds(), **reward.load_kinds([qpath])}}
 
 
 def main() -> None:

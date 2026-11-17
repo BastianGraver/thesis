@@ -38,6 +38,11 @@ DOCS = {
 }
 MODEL = "odin-2-large"
 TEMPERATURE = 0      # BINEVAL's setting; whether Ordbogen honours it, the runs show
+# Open models on the UCloud AI endpoint, same M and settings (decisions-log 2026-11-17); ODIN-2 reasons by default,
+# so these get reasoning effort high. The key comes from code/.env (UCLOUD_INFERENCE_TOK), never printed.
+UCLOUD = {"dsv41flash": "deepseek-ai/DeepSeek-V4.1-Flash-1017", "glm-5.3": "zai-org/GLM-5.3"}
+UCLOUD_REQUEST = {"temperature": TEMPERATURE, "max_tokens": 32768, "reasoning_effort": "high"}
+MODELS = [MODEL, *UCLOUD]
 
 REASONS = {"purpose", "heading", "conflict_rule", "note",
            "covered_by_C1", "covered_by_C2", "covered_by_C3",
@@ -221,7 +226,23 @@ def selftest() -> None:
     assert missing, got["uncovered"]
     assert len(got["schema_errors"]) == 2, got["schema_errors"]
     assert not got["ok"]
-    print("selftest ok: paraphrase caught, dropped sentence caught, schema errors caught")
+
+    # an open model's reply becomes a record of the same shape as ODIN-2's; the request carries M and the settings
+    sent = []
+    reply = {"id": "r1", "model": UCLOUD["glm-5.3"], "usage": {"completion_tokens": 9},
+             "choices": [{"message": {"content": '{"requirements": [], "questions": [], "not_questions": []}',
+                                      "reasoning_content": "t"}, "finish_reason": "stop"}]}
+    rec = one("dfm", 7, 0, "m", model="glm-5.3", post=lambda b: sent.append(b) or reply)
+    assert sent[0]["model"] == UCLOUD["glm-5.3"] and sent[0]["messages"][0]["content"] == build_prompt(7, "dfm")
+    assert {k: sent[0][k] for k in UCLOUD_REQUEST} == UCLOUD_REQUEST
+    assert rec["state"] == "ok" and rec["parsed"] == {"requirements": [], "questions": [], "not_questions": []}
+    assert rec["model_requested"] == UCLOUD["glm-5.3"] and rec["trace"] == "t" and rec["checks"] is not None
+    odin_keys = {"doc", "section", "title", "run", "model_requested", "model", "temperature", "m_sha", "section_sha",
+                 "source_sha", "ts", "latency_ms", "usage", "response_id", "state", "finish_reason", "content",
+                 "trace", "error", "parsed", "parse_error", "checks"}
+    assert odin_keys <= set(rec), odin_keys - set(rec)
+    print("selftest ok: paraphrase caught, dropped sentence caught, schema errors caught; an open model's reply "
+          "becomes a record of ODIN-2's shape, the request carrying M verbatim and the fixed settings")
     print(f"  uncovered: {got['uncovered']}")
 
 
@@ -232,6 +253,7 @@ def main() -> None:
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--workers", type=int, default=2,
                     help="parallel requests; keep at 1-2, Ordbogen rate-limits at 5")
+    ap.add_argument("--model", choices=MODELS, default=MODEL)
     ap.add_argument("--out", default=None)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
@@ -259,12 +281,16 @@ def main() -> None:
                 bad = [u for u in units(body) if len(locate(u, n)) != 1]
                 print(f"    {len(subs)} sub-articles · units not in exactly one: {len(bad)}")
             print()
-        print(f"M sha {m_sha} · model {MODEL} · temperature {TEMPERATURE}")
+        sent = UCLOUD.get(args.model, args.model)
+        print(f"M sha {m_sha} · model {sent} · temperature {TEMPERATURE}"
+              + (f" · {UCLOUD_REQUEST}" if args.model in UCLOUD else ""))
         print(f"{len(secs) * args.runs} requests")
         return
 
-    # ODIN keeps its old file name so earlier runs stay where they are.
+    # ODIN keeps its old file name so earlier runs stay where they are; another model gets its own file.
     name = "meta-prompt" if doc == "odin" else f"meta-prompt-{doc}"
+    if args.model != MODEL:
+        name += f"-{args.model}"
     out = Path(args.out) if args.out else paths.VERIFICATION / f"{name}-{date.today():%Y%m%d}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
@@ -284,7 +310,8 @@ def main() -> None:
     # interleave. They land in finishing order, which nothing depends on.
     with out.open("a", encoding="utf-8") as fh, \
             ThreadPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(one, doc, n, k, m_sha) for n, k in cells]
+        post = ucloud_post() if args.model in UCLOUD else None
+        futures = [pool.submit(one, doc, n, k, m_sha, args.model, post) for n, k in cells]
         for fut in as_completed(futures):
             rec = fut.result()
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -297,8 +324,61 @@ def main() -> None:
                   f"{rec['parse_error'] or ''}", flush=True)
 
 
-def one(doc: str, n: int, k: int, m_sha: str) -> dict:
+def ucloud_post():
+    """POST to the UCloud AI endpoint with the key from code/.env; transient errors retried with back-off."""
+    import sys
+    import time
+    sys.path.insert(0, str(HERE.parent / "datagen"))
+    from api_client import Transient, http_post, token
+    raw = http_post(token())
+
+    def post(body: dict) -> dict:
+        for attempt in range(4):
+            try:
+                return raw(body)
+            except Transient:
+                if attempt == 3:
+                    raise
+                time.sleep(20 * (attempt + 1))
+    return post
+
+
+def one_open(doc: str, n: int, k: int, m_sha: str, model: str, post) -> dict:
+    """As one(), for a model on the UCloud endpoint: the same prompt, settings fixed in UCLOUD_REQUEST."""
+    import time
+    from datetime import datetime, timezone
+    title, body = section(n, doc)
+    req = {"model": UCLOUD[model], "messages": [{"role": "user", "content": build_prompt(n, doc)}], **UCLOUD_REQUEST}
+    t0, err, resp = time.monotonic(), None, {}
+    try:
+        resp = post(req)
+    except Exception as exc:          # noqa: BLE001  recorded, the cell is retried on the next start
+        err = f"{type(exc).__name__}: {exc}"[:500]
+    ch = (resp.get("choices") or [{}])[0]
+    msg = ch.get("message") or {}
+    content = msg.get("content")
+    rec = {"doc": doc, "section": n, "title": title, "run": k, "model_requested": UCLOUD[model],
+           "model": resp.get("model"), "request": {k_: v for k_, v in req.items() if k_ != "messages"},
+           "temperature": TEMPERATURE, "m_sha": m_sha, "section_sha": sha(body),
+           "source_sha": sha(DOCS[doc]["file"].read_text(encoding="utf-8")),
+           "ts": datetime.now(timezone.utc).isoformat(), "latency_ms": int((time.monotonic() - t0) * 1000),
+           "usage": resp.get("usage"), "response_id": resp.get("id"),
+           "state": "error" if err else odin.OK if content else "empty", "finish_reason": ch.get("finish_reason"),
+           "content": content, "trace": msg.get("reasoning_content") or msg.get("reasoning"), "error": err,
+           "parsed": None, "parse_error": None, "checks": None}
+    if content:
+        try:
+            rec["parsed"] = extract_json(content)
+            rec["checks"] = check(rec["parsed"], body, title, header(n, title, doc))
+        except (ValueError, json.JSONDecodeError) as exc:
+            rec["parse_error"] = f"{type(exc).__name__}: {exc}"
+    return rec
+
+
+def one(doc: str, n: int, k: int, m_sha: str, model: str = MODEL, post=None) -> dict:
     """One request for section n of doc, run k, as a finished record."""
+    if model in UCLOUD:
+        return one_open(doc, n, k, m_sha, model, post)
     title, body = section(n, doc)
     res = odin.call([{"role": "user", "content": build_prompt(n, doc)}],
                     n=1, model=MODEL, temperature=TEMPERATURE)

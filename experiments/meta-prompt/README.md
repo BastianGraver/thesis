@@ -26,3 +26,18 @@ Section text is sliced from `vault/02-Constitution/odin-constitution-overview.md
 at run time, never paraphrased.
 
 Design and results: `vault/03-Pipeline-Design/rubric-v3-design-direction.md`.
+
+**Open models (2026-11-17).** Does the method depend on ODIN-2 for its questions? The same M, articles and settings
+with DeepSeek-V4.1-Flash and GLM-5.3 on the UCloud AI endpoint; each set built as generated (first run passing the
+checks, no edits, own ids), compared with ODIN-2's, and used by pplx on the 60 bake-off answers. Plan and expectation:
+decisions-log 2026-11-17.
+
+```bash
+python run_m.py --doc dfm --model glm-5.3 --dry-run           # 36 requests, no calls
+python run_m.py --doc dfm --model glm-5.3 --sections 3 --runs 1  # one call
+python run_m.py --doc dfm --model glm-5.3                     # the other 35
+python review.py --doc dfm --model glm-5.3                    # -> questions/dfm-charter-glm-5.3.json
+python compare_m.py --sheet glm-5.3                           # -> review/m-compare-glm-5.3.md / .json to fill in
+python compare_m.py --counts dsv41flash glm-5.3
+```
+Then `b200-m-bakeoff.sh` on UCloud, and `classifier/clf_bakeoff_soft.py` with the three pplx files.

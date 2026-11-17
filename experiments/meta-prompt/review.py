@@ -10,6 +10,8 @@ everything else as generated. Questions M split from one clause are marked
 
     python review.py                 # ODIN Constitution
     python review.py --doc dfm       # DFM charter; questions get their sub-article
+    python review.py --doc dfm --model glm-5.3   # an open model's runs, as generated (2026-11-17)
+    python review.py --selftest
 
 ODIN: review of 2026-09-29, author answers applied 2026-10-07.
 See vault/03-Pipeline-Design/rubric-v3-design-direction.md.
@@ -179,10 +181,84 @@ def build(doc: str, n: int) -> tuple[list[dict], int, int]:
     return out, len(rec["parsed"]["questions"]), unselected
 
 
+PREFIX = {"dsv41flash": "dsv", "glm-5.3": "glm"}
+
+
+def problems(rec: dict) -> int:
+    c = rec.get("checks") or {}
+    return len(c.get("not_verbatim", [])) + len(c.get("uncovered", [])) + len(c.get("schema_errors", []))
+
+
+def auto_base(runs: list[dict], n: int) -> dict:
+    """An open model's set (decisions-log 2026-11-17): the first run passing the checks, else the one with fewest
+    problems; fixed before any run is read, where ODIN-2's base run was chosen by hand."""
+    cands = sorted((r for r in runs if r["section"] == n and r["m_sha"].startswith(M_SHA) and r.get("parsed")),
+                   key=lambda r: r["run"])
+    if not cands:
+        raise SystemExit(f"no parsed run for {run_m.label(n, 'dfm')}")
+    ok = [r for r in cands if (r.get("checks") or {}).get("ok")]
+    pick = ok[0] if ok else min(cands, key=lambda r: (problems(r), r["run"]))
+    return {"base": pick["run"], "rule": "first passing" if ok else f"fewest problems ({problems(pick)})"}
+
+
+def open_model(model: str, runs_file: str | None) -> dict:
+    """DOCS["dfm"] for an open model's runs: no edits, no links, own question ids and output file."""
+    files = [paths.VERIFICATION / runs_file] if runs_file else \
+        sorted(paths.VERIFICATION.glob(f"meta-prompt-dfm-{model}-*.jsonl"))
+    if len(files) != 1:
+        raise SystemExit(f"name the runs file with --runs (found {[f.name for f in files]})")
+    runs = [json.loads(x) for x in files[0].read_text(encoding="utf-8").splitlines() if x.strip()]
+    if {r.get("model_requested") for r in runs} != {run_m.UCLOUD[model]}:
+        raise SystemExit(f"{files[0].name} holds runs of another model")
+    review = {n: auto_base(runs, n) for n in run_m.DOCS["dfm"]["sections"]}
+    return {**DOCS["dfm"], "review": review, "runs": files[0].name, "out": f"dfm-charter-{model}.json",
+            "qid": f"{PREFIX[model]}-A{{n}}-{{i:02d}}", "reviewed_on": None, "model": run_m.UCLOUD[model],
+            "review_process": "none: used as generated, base run per article by rule (first run passing the "
+                              "checks, else fewest problems); decisions-log 2026-11-17"}
+
+
+def selftest() -> None:
+    """The open-model path on ODIN-2's own DFM runs relabelled: base run by rule, own ids, no edits."""
+    import tempfile
+    runs = [json.loads(x) for x in (paths.VERIFICATION / DOCS["dfm"]["runs"]).read_text(encoding="utf-8").splitlines()]
+    keep, saved = paths.VERIFICATION, DOCS["dfm"]
+    with tempfile.TemporaryDirectory() as t:
+        paths.VERIFICATION = Path(t)
+        try:
+            (Path(t) / "meta-prompt-dfm-glm-5.3-x.jsonl").write_text(
+                "".join(json.dumps({**r, "model_requested": run_m.UCLOUD["glm-5.3"]}) + "\n" for r in runs))
+            d = DOCS["dfm"] = open_model("glm-5.3", None)
+            for n, r in d["review"].items():          # first passing run, as the records show
+                first = min(x["run"] for x in runs if x["section"] == n and (x.get("checks") or {}).get("ok"))
+                assert r == {"base": first, "rule": "first passing"}, (n, r, first)
+            qs = [q for n in d["review"] for q in build("dfm", n)[0]]
+            assert qs and all(q["id"].startswith("glm-A") and q["origin"] == "M" and not q["linked"] for q in qs)
+            (Path(t) / "meta-prompt-dfm-glm-5.3-x.jsonl").write_text(json.dumps({**runs[0], "model_requested": "x"}))
+            try:
+                open_model("glm-5.3", None)
+                raise AssertionError("another model's runs must be refused")
+            except SystemExit:
+                pass
+        finally:
+            paths.VERIFICATION, DOCS["dfm"] = keep, saved
+    print(f"selftest ok: base run per article by rule (first passing), {len(qs)} questions with own ids, untouched, "
+          "unlinked; another model's runs refused")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--doc", choices=sorted(DOCS), default="odin")
-    doc = ap.parse_args().doc
+    ap.add_argument("--model", choices=sorted(PREFIX), default=None, help="an open model's runs (DFM charter only)")
+    ap.add_argument("--runs", default=None, help="its runs file in data/verification, if more than one")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+    doc = args.doc
+    if args.model:
+        if doc != "dfm":
+            raise SystemExit("--model is for the DFM charter")
+        DOCS["dfm"] = open_model(args.model, args.runs)     # build() and base_record() read DOCS["dfm"]
     d = DOCS[doc]
     if not d["review"]:
         raise SystemExit(f"no review recorded for {doc} yet")
@@ -217,12 +293,16 @@ def main() -> None:
 
     out = HERE / "questions" / d["out"]
     out.parent.mkdir(exist_ok=True)
+    if args.model and out.exists():
+        raise SystemExit(f"{out.name} exists; an open model's set is built once")
+    extra = ({"model": d["model"], "runs": d["runs"],
+              "base_runs": {f"A{n}": r for n, r in d["review"].items()}} if args.model else {})
     out.write_text(json.dumps({
         "constitution": d["constitution"],
         "source": d["source"],
-        "m_sha": M_SHA, "reviewed_by": "Bastian", "reviewed_on": d["reviewed_on"],
+        "m_sha": M_SHA, "reviewed_by": None if args.model else "Bastian", "reviewed_on": d["reviewed_on"],
         **({"review_process": d["review_process"]} if "review_process" in d else {}),
-        "counts": counts, "sections": sections,
+        **extra, "counts": counts, "sections": sections,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"-> {out}")
 
