@@ -1,0 +1,26 @@
+ * Waiting for node0
+ * Hostname: j-12465660-job-0.j-12465660.ucloud-apps.svc.cluster.local
+ * done!
+ * Starting OpenBSD Secure Shell server sshd
+   ...done.
+done!
+[2026/11/17 11:41:29:1021] N: ttyd 1.7.7-40e79c7 (libwebsockets 4.3.3-unknown)
+[2026/11/17 11:41:29:1023] N: tty configuration:
+[2026/11/17 11:41:29:1025] N:   start command: bash -c SHELL='/bin/bash' 'bash'
+[2026/11/17 11:41:29:1026] N:   close signal: SIGHUP (1)
+[2026/11/17 11:41:29:1027] N:   terminal type: xterm-256color
+[2026/11/17 11:41:29:1040] N:    /usr/lib/x86_64-linux-gnu/libwebsockets-evlib_uv.so
+[2026/11/17 11:41:29:1042] N: lws_create_context: LWS: 4.3.3-unknown, NET CLI SRV H1 H2 WS ConMon IPV6-off
+[2026/11/17 11:41:29:1061] N: elops_init_pt_uv:  Using foreign event loop...
+[2026/11/17 11:41:29:1062] N: __lws_lc_tag:  ++ [wsi|0|pipe] (1)
+[2026/11/17 11:41:29:1066] N: __lws_lc_tag:  ++ [vh|0|netlink] (1)
+[2026/11/17 11:41:29:1068] N: __lws_lc_tag:  ++ [vh|1|default||7681] (2)
+[2026/11/17 11:41:29:1070] N: [vh|1|default||7681]: lws_socket_bind: source ads 0.0.0.0
+[2026/11/17 11:41:29:1071] N: __lws_lc_tag:  ++ [wsi|1|listen|default||7681] (2)
+[2026/11/17 11:41:29:1072] N:  Listening on port: 7681
+[2026/11/17 12:25:40:7473] N: __lws_lc_tag:  ++ [wsisrv|0|adopted] (1)
+[2026/11/17 12:25:40:7478] N: HTTP / - 10.36.2.181
+[2026/11/17 12:25:40:9437] N: __lws_lc_tag:  ++ [wsisrv|1|adopted] (2)
+[2026/11/17 12:25:40:9439] N: HTTP /token - 10.36.2.181
+[2026/11/17 12:25:45:7522] N: __lws_lc_untag:  -- [wsisrv|0|adopted] (1) 5.004s
+[2026/11/17 12:25:45:9450] N: __lws_lc_untag:  -- [wsisrv|1|adopted] (0) 5.001s

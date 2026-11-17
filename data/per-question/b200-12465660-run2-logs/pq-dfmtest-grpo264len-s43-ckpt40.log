@@ -1,0 +1,9 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+[rejudge] 20 / 136
+[rejudge] 40 / 136
+[rejudge] 60 / 136
+[rejudge] 80 / 136
+[rejudge] 100 / 136
+[rejudge] 120 / 136
+[rejudge] 136 / 136
+[done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264len-s43-ckpt40.jsonl: 160 answers, 136 scored, mean reward 0.9129, truncated 24, 170 s

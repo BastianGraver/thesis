@@ -40,4 +40,5 @@ python review.py --doc dfm --model glm-5.3                    # -> questions/dfm
 python compare_m.py --sheet glm-5.3                           # -> review/m-compare-glm-5.3.md / .json to fill in
 python compare_m.py --counts dsv41flash glm-5.3
 ```
-Then `b200-m-bakeoff.sh` on UCloud, and `classifier/clf_bakeoff_soft.py` with the three pplx files.
+Then `b200-m-bakeoff.sh` on UCloud, and `classifier/clf_bakeoff_soft.py` with the three pplx files
+(`--bootstrap 10000 --against pplx-odin2-b200` for the paired interval; readouts `data/scores/readout-m-part3-*.json`).

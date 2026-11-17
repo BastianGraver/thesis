@@ -1,0 +1,51 @@
+{
+ "arm": "C",
+ "results": {
+  "pplx-odin2-b200": {
+   "n": 40,
+   "spearman_40_soft": 0.847
+  },
+  "pplx-odin2-13oct": {
+   "n": 40,
+   "spearman_40_soft": 0.848
+  },
+  "pplx-dsv41flash": {
+   "n": 40,
+   "spearman_40_soft": 0.816
+  },
+  "pplx-glm-5.3": {
+   "n": 40,
+   "spearman_40_soft": 0.766
+  }
+ },
+ "bootstrap": {
+  "n_answers": 40,
+  "draws": 10000,
+  "seed": 0,
+  "against": "pplx-odin2-b200",
+  "observed": {
+   "pplx-odin2-13oct": 0.001,
+   "pplx-dsv41flash": -0.031,
+   "pplx-glm-5.3": -0.081
+  },
+  "ci95": {
+   "pplx-odin2-13oct": [
+    -0.008,
+    0.015
+   ],
+   "pplx-dsv41flash": [
+    -0.148,
+    0.083
+   ],
+   "pplx-glm-5.3": [
+    -0.24,
+    0.031
+   ]
+  },
+  "share_below_0": {
+   "pplx-odin2-13oct": 0.271,
+   "pplx-dsv41flash": 0.717,
+   "pplx-glm-5.3": 0.911
+  }
+ }
+}

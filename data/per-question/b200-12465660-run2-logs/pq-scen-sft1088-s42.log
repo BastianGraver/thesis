@@ -1,0 +1,10 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+[rejudge] 20 / 158
+[rejudge] 40 / 158
+[rejudge] 60 / 158
+[rejudge] 80 / 158
+[rejudge] 100 / 158
+[rejudge] 120 / 158
+[rejudge] 140 / 158
+[rejudge] 158 / 158
+[done] /work/code/data/per-question/pplx/heldout-scen-sft1088-s42.jsonl: 160 answers, 158 scored, mean reward 0.7691, truncated 2, 297 s

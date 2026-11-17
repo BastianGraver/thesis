@@ -1,0 +1,10 @@
+nohup: ignoring input
+[12:46:57] preflight
+code 9a117d0 | UCloud job 12465660 | NVIDIA B200
+[12:46:57] ODIN-2's questions on this GPU: 60 bake-off answers, checked against 13 Oct
+  60 compared: mean +0.000151, mean abs 0.001509, max 0.009678
+[12:51:19] dfm-dsv41flash: 60 bake-off answers
+  60 answers, states {'ok': 60}
+[12:57:04] dfm-glm-5.3: 60 bake-off answers
+  60 answers, states {'ok': 60}
+[13:01:16] all done: download data/scores/jev-pplx-v1.1-dfm-b200.jsonl, jev-pplx-v1.1-dfm-dsv41flash.jsonl, jev-pplx-v1.1-dfm-glm-5.3.jsonl and /work/m-*.log

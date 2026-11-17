@@ -1,0 +1,10 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+[rejudge] 20 / 159
+[rejudge] 40 / 159
+[rejudge] 60 / 159
+[rejudge] 80 / 159
+[rejudge] 100 / 159
+[rejudge] 120 / 159
+[rejudge] 140 / 159
+[rejudge] 159 / 159
+[done] /work/code/data/per-question/pplx/heldout-dfmtest-sft1088-s42.jsonl: 160 answers, 159 scored, mean reward 0.8777, truncated 1, 181 s

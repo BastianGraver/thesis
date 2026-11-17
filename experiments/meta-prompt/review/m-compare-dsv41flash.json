@@ -2,423 +2,624 @@
  "model": "dsv41flash",
  "odin2_sha": "a9b4bf2251b515b6",
  "set_sha": "ff222b3684fabf14",
- "matched_by": null,
+ "matched_by": "Claude (first pass, 2026-11-17); Bastian to check",
  "matches": {
   "dsv-A3-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-01"
+   ],
+   "label": "match"
   },
   "dsv-A3-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-02"
+   ],
+   "label": "match"
   },
   "dsv-A3-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-03"
+   ],
+   "label": "match"
   },
   "dsv-A3-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-04"
+   ],
+   "label": "match"
   },
   "dsv-A3-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-05"
+   ],
+   "label": "match"
   },
   "dsv-A3-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-06"
+   ],
+   "label": "match"
   },
   "dsv-A3-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-07"
+   ],
+   "label": "match"
   },
   "dsv-A3-08": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A3-08"
+   ],
+   "label": "match"
   },
   "dsv-A4-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-01"
+   ],
+   "label": "match"
   },
   "dsv-A4-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-02"
+   ],
+   "label": "match"
   },
   "dsv-A4-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-03"
+   ],
+   "label": "match"
   },
   "dsv-A4-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-04"
+   ],
+   "label": "match"
   },
   "dsv-A4-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-05"
+   ],
+   "label": "match"
   },
   "dsv-A4-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-06"
+   ],
+   "label": "match"
   },
   "dsv-A4-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-07"
+   ],
+   "label": "match"
   },
   "dsv-A4-08": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-08"
+   ],
+   "label": "match"
   },
   "dsv-A4-09": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-09"
+   ],
+   "label": "match"
   },
   "dsv-A4-10": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-10"
+   ],
+   "label": "match"
   },
   "dsv-A4-11": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-11"
+   ],
+   "label": "partial"
   },
   "dsv-A4-12": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A4-11"
+   ],
+   "label": "partial"
   },
   "dsv-A5-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-01"
+   ],
+   "label": "match"
   },
   "dsv-A5-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-01"
+   ],
+   "label": "partial"
   },
   "dsv-A5-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-02"
+   ],
+   "label": "match"
   },
   "dsv-A5-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-03"
+   ],
+   "label": "match"
   },
   "dsv-A5-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-04"
+   ],
+   "label": "match"
   },
   "dsv-A5-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-05"
+   ],
+   "label": "match"
   },
   "dsv-A5-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A5-06"
+   ],
+   "label": "match"
   },
   "dsv-A6-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A6-01"
+   ],
+   "label": "match"
   },
   "dsv-A6-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A6-02"
+   ],
+   "label": "match"
   },
   "dsv-A6-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A6-03"
+   ],
+   "label": "match"
   },
   "dsv-A6-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A6-04"
+   ],
+   "label": "match"
   },
   "dsv-A6-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A6-05"
+   ],
+   "label": "match"
   },
   "dsv-A7-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-01"
+   ],
+   "label": "partial"
   },
   "dsv-A7-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-01"
+   ],
+   "label": "partial"
   },
   "dsv-A7-03": {
    "odin2": [],
-   "label": null
+   "label": "new"
   },
   "dsv-A7-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-02"
+   ],
+   "label": "partial"
   },
   "dsv-A7-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-02"
+   ],
+   "label": "partial"
   },
   "dsv-A7-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-02"
+   ],
+   "label": "partial"
   },
   "dsv-A7-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-03"
+   ],
+   "label": "match"
   },
   "dsv-A7-08": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-04"
+   ],
+   "label": "match"
   },
   "dsv-A7-09": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-05"
+   ],
+   "label": "match"
   },
   "dsv-A7-10": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-06"
+   ],
+   "label": "match"
   },
   "dsv-A7-11": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-07"
+   ],
+   "label": "partial"
   },
   "dsv-A7-12": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A7-07"
+   ],
+   "label": "partial"
   },
   "dsv-A8-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A8-01"
+   ],
+   "label": "match"
   },
   "dsv-A8-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A8-02"
+   ],
+   "label": "match"
   },
   "dsv-A11-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-01"
+   ],
+   "label": "partial"
   },
   "dsv-A11-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-01"
+   ],
+   "label": "partial"
   },
   "dsv-A11-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-02"
+   ],
+   "label": "partial"
   },
   "dsv-A11-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-02"
+   ],
+   "label": "partial"
   },
   "dsv-A11-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-02"
+   ],
+   "label": "partial"
   },
   "dsv-A11-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-03",
+    "A11-04"
+   ],
+   "label": "partial"
   },
   "dsv-A11-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-03"
+   ],
+   "label": "match"
   },
   "dsv-A11-08": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-04"
+   ],
+   "label": "match"
   },
   "dsv-A11-09": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-05"
+   ],
+   "label": "match"
   },
   "dsv-A11-10": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-06"
+   ],
+   "label": "match"
   },
   "dsv-A11-11": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A11-07"
+   ],
+   "label": "match"
   },
   "dsv-A12-01": {
    "odin2": [],
-   "label": null
+   "label": "new"
   },
   "dsv-A12-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-01"
+   ],
+   "label": "match"
   },
   "dsv-A12-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-02"
+   ],
+   "label": "partial"
   },
   "dsv-A12-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-02"
+   ],
+   "label": "partial"
   },
   "dsv-A12-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-03"
+   ],
+   "label": "partial"
   },
   "dsv-A12-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-03"
+   ],
+   "label": "partial"
   },
   "dsv-A12-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-03"
+   ],
+   "label": "partial"
   },
   "dsv-A12-08": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-04"
+   ],
+   "label": "partial"
   },
   "dsv-A12-09": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-04"
+   ],
+   "label": "partial"
   },
   "dsv-A12-10": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-05"
+   ],
+   "label": "match"
   },
   "dsv-A12-11": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-06"
+   ],
+   "label": "match"
   },
   "dsv-A12-12": {
    "odin2": [],
-   "label": null
+   "label": "new"
   },
   "dsv-A12-13": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-07"
+   ],
+   "label": "partial"
   },
   "dsv-A12-14": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-07"
+   ],
+   "label": "partial"
   },
   "dsv-A12-15": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-07"
+   ],
+   "label": "partial"
   },
   "dsv-A12-16": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-07"
+   ],
+   "label": "partial"
   },
   "dsv-A12-17": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-08"
+   ],
+   "label": "partial"
   },
   "dsv-A12-18": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-08"
+   ],
+   "label": "partial"
   },
   "dsv-A12-19": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-09"
+   ],
+   "label": "match"
   },
   "dsv-A12-20": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-10"
+   ],
+   "label": "match"
   },
   "dsv-A12-21": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-11"
+   ],
+   "label": "match"
   },
   "dsv-A12-22": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-12"
+   ],
+   "label": "partial"
   },
   "dsv-A12-23": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-12"
+   ],
+   "label": "partial"
   },
   "dsv-A12-24": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-12"
+   ],
+   "label": "partial"
   },
   "dsv-A12-25": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A12-12"
+   ],
+   "label": "partial"
   },
   "dsv-A13-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-01"
+   ],
+   "label": "match"
   },
   "dsv-A13-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-02"
+   ],
+   "label": "partial"
   },
   "dsv-A13-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-02"
+   ],
+   "label": "partial"
   },
   "dsv-A13-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-03"
+   ],
+   "label": "match"
   },
   "dsv-A13-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-04"
+   ],
+   "label": "match"
   },
   "dsv-A13-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-05"
+   ],
+   "label": "partial"
   },
   "dsv-A13-07": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-05"
+   ],
+   "label": "partial"
   },
   "dsv-A13-08": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-06"
+   ],
+   "label": "match"
   },
   "dsv-A13-09": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-07"
+   ],
+   "label": "match"
   },
   "dsv-A13-10": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-08"
+   ],
+   "label": "match"
   },
   "dsv-A13-11": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-09"
+   ],
+   "label": "match"
   },
   "dsv-A13-12": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A13-10"
+   ],
+   "label": "match"
   },
   "dsv-A14-01": {
    "odin2": [],
-   "label": null
+   "label": "new"
   },
   "dsv-A14-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A14-01"
+   ],
+   "label": "partial"
   },
   "dsv-A14-03": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A14-01"
+   ],
+   "label": "partial"
   },
   "dsv-A14-04": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A14-02"
+   ],
+   "label": "match"
   },
   "dsv-A14-05": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A14-03"
+   ],
+   "label": "partial"
   },
   "dsv-A14-06": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A14-03"
+   ],
+   "label": "partial"
   },
   "dsv-A16-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A16-01"
+   ],
+   "label": "match"
   },
   "dsv-A16-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A16-02"
+   ],
+   "label": "match"
   },
   "dsv-A17-01": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A17-01"
+   ],
+   "label": "match"
   },
   "dsv-A17-02": {
-   "odin2": [],
-   "label": null
+   "odin2": [
+    "A17-02"
+   ],
+   "label": "partial"
   }
  }
 }

@@ -1,0 +1,79 @@
+nohup: ignoring input
+[11:33:00] preflight (all)
+code 832c0ed | UCloud job 12465660 | NVIDIA B200 | B200 thesis_work
+[11:33:00] judge dfm-scen (GPU 0, port 8100)
+  skip scen-base-521b40b3 (done)
+  skip dfmtest-base-521b40b3 (done)
+[11:38:15] [done] /work/code/data/per-question/pplx/heldout-scen-sft264-s42.jsonl: 160 answers, 155 scored, mean reward 0.7521, truncated 5, 294 s
+  totals: 155 compared, exact within 0.001 except 84, mean -0.000175, mean abs 0.001506, max 0.007650
+[11:41:11] [done] /work/code/data/per-question/pplx/heldout-dfmtest-sft264-s42.jsonl: 160 answers, 160 scored, mean reward 0.8718, truncated 0, 176 s
+  totals: 160 compared, exact within 0.001 except 65, mean +0.000210, mean abs 0.001246, max 0.009437
+[11:46:23] [done] /work/code/data/per-question/pplx/heldout-scen-sft264-s43.jsonl: 160 answers, 159 scored, mean reward 0.7642, truncated 1, 311 s
+  totals: 159 compared, exact within 0.001 except 98, mean +0.000040, mean abs 0.001656, max 0.014501
+[11:49:19] [done] /work/code/data/per-question/pplx/heldout-dfmtest-sft264-s43.jsonl: 160 answers, 160 scored, mean reward 0.8742, truncated 0, 176 s
+  totals: 160 compared, exact within 0.001 except 61, mean -0.000278, mean abs 0.001223, max 0.007252
+[11:54:24] [done] /work/code/data/per-question/pplx/heldout-scen-sft264-s44.jsonl: 160 answers, 156 scored, mean reward 0.7451, truncated 4, 305 s
+  totals: 156 compared, exact within 0.001 except 91, mean +0.000142, mean abs 0.001591, max 0.014501
+[11:57:20] [done] /work/code/data/per-question/pplx/heldout-dfmtest-sft264-s44.jsonl: 160 answers, 160 scored, mean reward 0.8753, truncated 0, 176 s
+  totals: 160 compared, exact within 0.001 except 58, mean +0.000304, mean abs 0.001223, max 0.018025
+[12:02:13] [done] /work/code/data/per-question/pplx/heldout-scen-dpo264-s42.jsonl: 160 answers, 155 scored, mean reward 0.7464, truncated 5, 293 s
+  totals: 155 compared, exact within 0.001 except 86, mean -0.000225, mean abs 0.001561, max 0.006153
+[12:05:10] [done] /work/code/data/per-question/pplx/heldout-dfmtest-dpo264-s42.jsonl: 160 answers, 160 scored, mean reward 0.8807, truncated 0, 177 s
+  totals: 160 compared, exact within 0.001 except 62, mean +0.000121, mean abs 0.001156, max 0.006892
+[12:10:16] [done] /work/code/data/per-question/pplx/heldout-scen-dpo264-s43.jsonl: 160 answers, 160 scored, mean reward 0.7601, truncated 0, 305 s
+  totals: 160 compared, exact within 0.001 except 85, mean -0.000411, mean abs 0.001664, max 0.014501
+[12:13:12] [done] /work/code/data/per-question/pplx/heldout-dfmtest-dpo264-s43.jsonl: 160 answers, 160 scored, mean reward 0.8871, truncated 0, 176 s
+  totals: 160 compared, exact within 0.001 except 61, mean -0.000094, mean abs 0.001242, max 0.008394
+[12:18:20] [done] /work/code/data/per-question/pplx/heldout-scen-dpo264-s44.jsonl: 160 answers, 157 scored, mean reward 0.7589, truncated 3, 308 s
+  totals: 157 compared, exact within 0.001 except 83, mean -0.000016, mean abs 0.001555, max 0.014501
+[12:21:17] [done] /work/code/data/per-question/pplx/heldout-dfmtest-dpo264-s44.jsonl: 160 answers, 160 scored, mean reward 0.8751, truncated 0, 177 s
+  totals: 160 compared, exact within 0.001 except 58, mean +0.000091, mean abs 0.001199, max 0.018025
+[12:26:35] [done] /work/code/data/per-question/pplx/heldout-scen-grpo264-ckpt40.jsonl: 160 answers, 158 scored, mean reward 0.7826, truncated 2, 318 s
+  totals: 158 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[12:29:33] [done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264-ckpt40.jsonl: 160 answers, 158 scored, mean reward 0.9008, truncated 2, 178 s
+  totals: 158 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[12:34:39] [done] /work/code/data/per-question/pplx/heldout-scen-grpo264-s43-ckpt40.jsonl: 160 answers, 150 scored, mean reward 0.7760, truncated 10, 306 s
+  totals: 150 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[12:37:39] [done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264-s43-ckpt40.jsonl: 160 answers, 158 scored, mean reward 0.9011, truncated 2, 179 s
+  totals: 158 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[12:42:55] [done] /work/code/data/per-question/pplx/heldout-scen-grpo264-s44-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.7741, truncated 3, 316 s
+  totals: 157 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[12:45:53] [done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264-s44-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.8799, truncated 1, 178 s
+  totals: 159 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[12:55:07] [done] /work/code/data/per-question/pplx/heldout-scen-grpo264len-s42-ckpt40.jsonl: 160 answers, 151 scored, mean reward 0.7924, truncated 9, 554 s
+  totals: 151 compared, exact within 0.001 except 82, mean -0.000031, mean abs 0.001558, max 0.006742
+[13:01:05] [done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264len-s42-ckpt40.jsonl: 160 answers, 142 scored, mean reward 0.9078, truncated 18, 357 s
+  totals: 142 compared, exact within 0.001 except 40, mean -0.000131, mean abs 0.000994, max 0.006997
+[13:06:21] [done] /work/code/data/per-question/pplx/heldout-scen-grpo264len-s43-ckpt40.jsonl: 160 answers, 146 scored, mean reward 0.7836, truncated 14, 316 s
+  totals: 146 compared, exact within 0.001 except 64, mean +0.000092, mean abs 0.001349, max 0.006923
+[13:09:11] [done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264len-s43-ckpt40.jsonl: 160 answers, 136 scored, mean reward 0.9129, truncated 24, 170 s
+  totals: 136 compared, exact within 0.001 except 34, mean -0.000098, mean abs 0.000894, max 0.006205
+[13:14:05] [done] /work/code/data/per-question/pplx/heldout-scen-grpo264len-s44-ckpt40.jsonl: 160 answers, 142 scored, mean reward 0.7683, truncated 18, 294 s
+  totals: 142 compared, exact within 0.001 except 73, mean -0.000029, mean abs 0.001593, max 0.011061
+[13:17:02] [done] /work/code/data/per-question/pplx/heldout-dfmtest-grpo264len-s44-ckpt40.jsonl: 160 answers, 143 scored, mean reward 0.8976, truncated 17, 177 s
+  totals: 143 compared, exact within 0.001 except 46, mean +0.000125, mean abs 0.001029, max 0.006951
+[13:22:19] [done] /work/code/data/per-question/pplx/heldout-scen-run3ctrl-ckpt40.jsonl: 160 answers, 156 scored, mean reward 0.8178, truncated 4, 317 s
+  totals: 156 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[13:25:13] [done] /work/code/data/per-question/pplx/heldout-dfmtest-run3ctrl-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.8993, truncated 1, 174 s
+  totals: 159 compared, exact within 0.001 except 64, mean +0.000105, mean abs 0.001146, max 0.007929
+[13:30:36] [done] /work/code/data/per-question/pplx/heldout-scen-run2a-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8108, truncated 0, 323 s
+  totals: 160 compared, exact within 0.001 except 84, mean +0.000187, mean abs 0.001366, max 0.014501
+[13:33:26] [done] /work/code/data/per-question/pplx/heldout-dfmtest-run2a-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.8791, truncated 3, 170 s
+  totals: 157 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[13:38:45] [done] /work/code/data/per-question/pplx/heldout-scen-run2a-seed43-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.7891, truncated 3, 318 s
+  totals: 157 compared, exact within 0.001 except 67, mean -0.000029, mean abs 0.001359, max 0.010631
+[13:41:40] [done] /work/code/data/per-question/pplx/heldout-dfmtest-run2a-seed43-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8685, truncated 0, 175 s
+  totals: 160 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[13:47:02] [done] /work/code/data/per-question/pplx/heldout-scen-run2a-seed44-ckpt40.jsonl: 160 answers, 158 scored, mean reward 0.7928, truncated 2, 322 s
+  totals: 158 compared, exact within 0.001 except 83, mean -0.000013, mean abs 0.001665, max 0.010631
+[13:49:56] [done] /work/code/data/per-question/pplx/heldout-dfmtest-run2a-seed44-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.8839, truncated 1, 174 s
+  totals: 159 compared, exact within 0.001 except 0, mean +0.000000, mean abs 0.000000, max 0.000000
+[13:54:54] [done] /work/code/data/per-question/pplx/heldout-scen-sft1088-s42.jsonl: 160 answers, 158 scored, mean reward 0.7691, truncated 2, 297 s
+  totals: 158 compared, exact within 0.001 except 97, mean -0.000072, mean abs 0.001573, max 0.006200
+[13:57:55] [done] /work/code/data/per-question/pplx/heldout-dfmtest-sft1088-s42.jsonl: 160 answers, 159 scored, mean reward 0.8777, truncated 1, 181 s
+  totals: 159 compared, exact within 0.001 except 73, mean -0.000252, mean abs 0.001471, max 0.010977
+[14:03:02] [done] /work/code/data/per-question/pplx/heldout-scen-dpo1088-s42.jsonl: 160 answers, 158 scored, mean reward 0.7889, truncated 2, 307 s
+  totals: 158 compared, exact within 0.001 except 72, mean +0.000105, mean abs 0.001388, max 0.014501
+[14:06:12] [done] /work/code/data/per-question/pplx/heldout-dfmtest-dpo1088-s42.jsonl: 160 answers, 159 scored, mean reward 0.8846, truncated 1, 190 s
+  totals: 159 compared, exact within 0.001 except 67, mean -0.000307, mean abs 0.001404, max 0.012758
+[14:06:12] all done: download data/per-question/pplx/ and /work/pq-*.log, /work/judge-8100.log

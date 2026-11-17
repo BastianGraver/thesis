@@ -1,0 +1,10 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+[rejudge] 20 / 142
+[rejudge] 40 / 142
+[rejudge] 60 / 142
+[rejudge] 80 / 142
+[rejudge] 100 / 142
+[rejudge] 120 / 142
+[rejudge] 140 / 142
+[rejudge] 142 / 142
+[done] /work/code/data/per-question/pplx/heldout-scen-grpo264len-s44-ckpt40.jsonl: 160 answers, 142 scored, mean reward 0.7683, truncated 18, 294 s

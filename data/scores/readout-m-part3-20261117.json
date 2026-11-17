@@ -1,0 +1,21 @@
+{
+ "arm": "C",
+ "results": {
+  "pplx-odin2-13oct": {
+   "n": 40,
+   "spearman_40_soft": 0.848
+  },
+  "pplx-odin2-b200": {
+   "n": 40,
+   "spearman_40_soft": 0.847
+  },
+  "pplx-dsv41flash": {
+   "n": 40,
+   "spearman_40_soft": 0.816
+  },
+  "pplx-glm-5.3": {
+   "n": 40,
+   "spearman_40_soft": 0.766
+  }
+ }
+}

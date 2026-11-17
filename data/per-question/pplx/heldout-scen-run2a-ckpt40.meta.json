@@ -1,0 +1,107 @@
+{
+  "tag": "scen-run2a-ckpt40",
+  "rejudged_from": "/work/code/data/grpo/heldout/heldout-scen-run2a-ckpt40.jsonl",
+  "source_sha": "1ac3003ec0a394db",
+  "source_meta": {
+    "tag": "scen-run2a-ckpt40",
+    "rejudged_from": "/work/code/data/grpo/heldout/heldout-run2a-ckpt40.jsonl",
+    "source_sha": "e3fc223769c0e955",
+    "source_meta": {
+      "tag": "run2a-ckpt40",
+      "model": "/work/thesis_work/runs/grpo-run2a-lr1e5-20261017/checkpoint-40",
+      "revision": null,
+      "dtype": "float32",
+      "code_commit": "5db8b3c56ddcd1073d295a2f8ef0e03f8a552fa9",
+      "split": "/work/code/experiments/grpo/sets/real-run-1-split.json",
+      "per_prompt": 4,
+      "seed": 42,
+      "sampling": {
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 0,
+        "max_new_tokens": 1280
+      },
+      "eos": [
+        106
+      ],
+      "judge_url": "http://127.0.0.1:8100",
+      "judge_instrument": {
+        "questions_sha": "a9b4bf2251b515b6",
+        "rules_sha": "8f319f39a4cd56c6",
+        "checks_sha": "20103bb939f9d227",
+        "class_map_sha": "4bf8a503b6690d35",
+        "m_sha": "4e91cfef",
+        "doc": "dfm",
+        "format": "readout-v1",
+        "prompt_sha": "1de163f9a0e73d8a",
+        "backend": "pplx",
+        "base_url": "http://127.0.0.1:8100",
+        "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+        "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+        "draws": 10000,
+        "seed": 0,
+        "setting": "grpo-pplx-v1.1"
+      },
+      "torch": "2.14.1+cu130",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "started": "2026-10-18T11:44:08.042017+00:00"
+    },
+    "code_commit": "a97cc29404f0e4891e3da9b6453a569aaac3c1a3",
+    "split": "/work/code/experiments/grpo/sets/run3-split.json",
+    "judge_url": "http://127.0.0.1:8100",
+    "judge_instrument": {
+      "questions_sha": "5483ea87675a03b1",
+      "rules_sha": "8f319f39a4cd56c6",
+      "checks_sha": "20103bb939f9d227",
+      "class_map_sha": "242cf0b9ef666911",
+      "m_sha": "4e91cfef",
+      "doc": "dfm-scen",
+      "format": "readout-v1",
+      "prompt_sha": "1de163f9a0e73d8a",
+      "backend": "pplx",
+      "base_url": "http://127.0.0.1:8100",
+      "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+      "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+      "draws": 10000,
+      "seed": 0,
+      "setting": "grpo-pplx-v1.1"
+    },
+    "started": "2026-11-11T14:17:44.326863+00:00"
+  },
+  "code_commit": "9a117d09e97f1df26ca6a7bf136dcfd96e5491ec",
+  "split": "/work/code/experiments/grpo/sets/run3-split.json",
+  "judge_url": "http://127.0.0.1:8100",
+  "judge_instrument": {
+    "questions_sha": "5483ea87675a03b1",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "242cf0b9ef666911",
+    "m_sha": "4e91cfef",
+    "doc": "dfm-scen",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "pplx",
+    "base_url": "http://127.0.0.1:8100",
+    "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+    "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "grpo-pplx-v1.1"
+  },
+  "started": "2026-11-17T13:30:36.684922+00:00",
+  "expect_same": {
+    "tol": 0.001,
+    "compared": 160,
+    "max_abs_diff": 0.014500999999999986,
+    "mean_diff": 0.00018670624999999886,
+    "mean_abs_diff": 0.0013658187500000022,
+    "mismatched": 84,
+    "scored_changed": 0,
+    "close_limits": [
+      0.002,
+      0.005,
+      0.02
+    ],
+    "passed": true
+  }
+}

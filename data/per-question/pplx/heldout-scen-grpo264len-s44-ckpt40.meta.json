@@ -1,0 +1,81 @@
+{
+  "tag": "scen-grpo264len-s44-ckpt40",
+  "rejudged_from": "/work/code/data/grpo/heldout/heldout-scen-grpo264len-s44-ckpt40.jsonl",
+  "source_sha": "eed4b6aca6293d6f",
+  "source_meta": {
+    "tag": "scen-grpo264len-s44-ckpt40",
+    "model": "/work/thesis_work/models/grpo264len-s44/trainer/checkpoint-40",
+    "revision": null,
+    "dtype": "float32",
+    "code_commit": "4b46d806dff3001dff69d8b32b33442eb8c32c53",
+    "split": "/work/code/experiments/grpo/sets/run3-split.json",
+    "per_prompt": 4,
+    "seed": 42,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 0,
+      "max_new_tokens": 1280
+    },
+    "eos": [
+      106
+    ],
+    "judge_url": "http://127.0.0.1:8100",
+    "judge_instrument": {
+      "questions_sha": "5483ea87675a03b1",
+      "rules_sha": "8f319f39a4cd56c6",
+      "checks_sha": "20103bb939f9d227",
+      "class_map_sha": "242cf0b9ef666911",
+      "m_sha": "4e91cfef",
+      "doc": "dfm-scen",
+      "format": "readout-v1",
+      "prompt_sha": "1de163f9a0e73d8a",
+      "backend": "pplx",
+      "base_url": "http://127.0.0.1:8100",
+      "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+      "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+      "draws": 10000,
+      "seed": 0,
+      "setting": "grpo-pplx-v1.1"
+    },
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "started": "2026-11-11T11:41:25.827742+00:00"
+  },
+  "code_commit": "9a117d09e97f1df26ca6a7bf136dcfd96e5491ec",
+  "split": "/work/code/experiments/grpo/sets/run3-split.json",
+  "judge_url": "http://127.0.0.1:8100",
+  "judge_instrument": {
+    "questions_sha": "5483ea87675a03b1",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "242cf0b9ef666911",
+    "m_sha": "4e91cfef",
+    "doc": "dfm-scen",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "pplx",
+    "base_url": "http://127.0.0.1:8100",
+    "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+    "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "grpo-pplx-v1.1"
+  },
+  "started": "2026-11-17T13:14:05.264097+00:00",
+  "expect_same": {
+    "tol": 0.001,
+    "compared": 142,
+    "max_abs_diff": 0.011060999999999988,
+    "mean_diff": -2.9105633802812682e-05,
+    "mean_abs_diff": 0.0015932183098591537,
+    "mismatched": 73,
+    "scored_changed": 0,
+    "close_limits": [
+      0.002,
+      0.005,
+      0.02
+    ],
+    "passed": true
+  }
+}
