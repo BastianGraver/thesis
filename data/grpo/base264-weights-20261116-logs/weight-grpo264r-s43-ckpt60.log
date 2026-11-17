@@ -1,0 +1,10 @@
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 674.68it/s]
+
+== 521b40b36a79918014544b970d4c2669ff1530eb -> checkpoint-60   dtypes ['torch.bfloat16'] -> ['torch.float32']
+group           elements  changed  rel.change   changed by |theta|:      <1e-4  1e-4..1e-3  1e-3..1e-2      >=1e-2
+H            490,733,568   1.0000    3.26e-03                          1.0000      1.0000      1.0000      1.0000
+L            490,733,568   1.0000    8.93e-04                          1.0000      1.0000      1.0000      1.0000
+embed/head   805,306,368   0.5202    9.71e-04                          0.0701      0.2336      0.4197      0.7428
+other              1,536   0.0000    0.00e+00                               -      0.0000      0.0000      0.0000
+
+wrote /work/code/data/sft/weight-delta/grpo264r-s43-ckpt60.json

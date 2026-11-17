@@ -1,0 +1,11 @@
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:00,  7.37it/s]Fetching 7 files:  71%|███████▏  | 5/7 [00:00<00:00, 23.59it/s]Fetching 7 files: 100%|██████████| 7/7 [00:06<00:00,  1.05it/s]
+
+== 521b40b36a79918014544b970d4c2669ff1530eb -> checkpoint-40   dtypes ['torch.bfloat16'] -> ['torch.float32']
+group           elements  changed  rel.change   changed by |theta|:      <1e-4  1e-4..1e-3  1e-3..1e-2      >=1e-2
+H            490,733,568   1.0000    2.70e-03                          1.0000      1.0000      1.0000      1.0000
+L            490,733,568   1.0000    7.19e-04                          1.0000      1.0000      1.0000      0.9999
+embed/head   805,306,368   0.5158    7.29e-04                          0.0693      0.2310      0.4154      0.7375
+other              1,536   0.0000    0.00e+00                               -      0.0000      0.0000      0.0000
+
+wrote /work/code/data/sft/weight-delta/grpo264-s42.json

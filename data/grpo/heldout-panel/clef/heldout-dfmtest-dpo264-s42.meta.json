@@ -1,0 +1,72 @@
+{
+  "tag": "dfmtest-dpo264-s42",
+  "panel_judge": "clef",
+  "rejudged_from": "/work/code/data/grpo/heldout/heldout-dfmtest-dpo264-s42.jsonl",
+  "source_sha": "5474cb9609c7168b",
+  "source_meta": {
+    "tag": "dfmtest-dpo264-s42",
+    "model": "/work/thesis_work/models/dpo264-s42/model",
+    "revision": null,
+    "dtype": "float32",
+    "code_commit": "d9db201431e25084c5edfe8cafbaf92b12476b78",
+    "split": "/work/code/experiments/grpo/sets/dfmtest-split.json",
+    "per_prompt": 4,
+    "seed": 42,
+    "sampling": {
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "top_k": 0,
+      "max_new_tokens": 1280
+    },
+    "eos": [
+      106
+    ],
+    "judge_url": "http://127.0.0.1:8100",
+    "judge_instrument": {
+      "questions_sha": "5483ea87675a03b1",
+      "rules_sha": "8f319f39a4cd56c6",
+      "checks_sha": "20103bb939f9d227",
+      "class_map_sha": "242cf0b9ef666911",
+      "m_sha": "4e91cfef",
+      "doc": "dfm-scen",
+      "format": "readout-v1",
+      "prompt_sha": "1de163f9a0e73d8a",
+      "backend": "pplx",
+      "base_url": "http://127.0.0.1:8100",
+      "model_requested": "/work/thesis_work/models/pplx-decider-v1.1-27b",
+      "model_revision": "14c9d90137962d300f3de95633f7b6535e80c5ce",
+      "draws": 10000,
+      "seed": 0,
+      "setting": "grpo-pplx-v1.1"
+    },
+    "torch": "2.14.1+cu130",
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "started": "2026-11-08T22:18:44.668344+00:00"
+  },
+  "code_commit": "461a28ab28c91d91418f87daa138e48e515551cc",
+  "split": "/work/code/experiments/grpo/sets/dfmtest-split.json",
+  "judge_url": null,
+  "judge_instrument": {
+    "questions_sha": "5483ea87675a03b1",
+    "rules_sha": "8f319f39a4cd56c6",
+    "checks_sha": "20103bb939f9d227",
+    "class_map_sha": "242cf0b9ef666911",
+    "m_sha": "4e91cfef",
+    "doc": "dfm-scen",
+    "format": "readout-v1",
+    "prompt_sha": "1de163f9a0e73d8a",
+    "backend": "clef",
+    "base_url": "local",
+    "model_requested": "/work/thesis_work/models/clef",
+    "model_revision": "171287b2571042abec9e7b99752aee58216b0ed0",
+    "draws": 10000,
+    "seed": 0,
+    "setting": "panel-clef",
+    "clef_code_sha256": "0e304cf7c6500e8bb59bef7e2afd2c6373f82596dfb3b57d1aa93c175e2dc3a3",
+    "clef_mode": "one question per record"
+  },
+  "workers": 1,
+  "failed": 0,
+  "started": "2026-11-16T09:29:00.803398+00:00",
+  "seconds": 362
+}

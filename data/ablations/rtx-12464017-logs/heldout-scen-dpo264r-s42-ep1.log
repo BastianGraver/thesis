@@ -1,0 +1,19 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 10
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   5%|▍         | 6/131 [00:00<00:02, 56.27it/s]Loading weights:   9%|▉         | 12/131 [00:00<00:02, 43.63it/s]Loading weights:  14%|█▎        | 18/131 [00:00<00:02, 45.44it/s]Loading weights:  19%|█▉        | 25/131 [00:00<00:02, 52.81it/s]Loading weights:  35%|███▌      | 46/131 [00:00<00:00, 102.26it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 193.67it/s]
+[round 1] 10 answers, longest 396, 64 s
+[round 2] 10 answers, longest 381, 114 s
+[round 3] 10 answers, longest 454, 175 s
+[round 4] 10 answers, longest 586, 253 s
+[round 5] 10 answers, longest 858, 366 s
+[round 6] 10 answers, longest 894, 488 s
+[round 7] 10 answers, longest 1117, 638 s
+[round 8] 10 answers, longest 1280, 807 s
+[round 9] 10 answers, longest 937, 930 s
+[round 10] 10 answers, longest 997, 1061 s
+[round 11] 10 answers, longest 1080, 1205 s
+[round 12] 10 answers, longest 1164, 1359 s
+[round 13] 10 answers, longest 1237, 1522 s
+[round 14] 10 answers, longest 1066, 1676 s
+[round 15] 10 answers, longest 1280, 1864 s
+[round 16] 10 answers, longest 620, 1956 s
+[done] /work/code/data/grpo/heldout/heldout-scen-dpo264r-s42-ep1.jsonl: 160 answers, 157 scored, mean reward 0.7755, truncated 3, 2009 s

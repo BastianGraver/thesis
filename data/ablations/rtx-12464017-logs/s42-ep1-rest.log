@@ -1,0 +1,28 @@
+nohup: ignoring input
+[11:36:58] preflight (sft)
+code 7b88860 | UCloud job 12464017 | NVIDIA RTX PRO 6000 Blackwell Server Edition | run sft264r-s42 | RTX thesis_work
+[11:36:58] sft264r-s42 trained before, skip training
+[11:36:58] final model against the original sft264-s42
+  final model NOT identical to the original (versions in /work/code/data/sft/sft264r-s42/meta.json)
+[11:38:20] epoch 1 on both held-out sets
+[11:38:20] preflight
+code 7b88860 | UCloud job 12464017 | NVIDIA RTX PRO 6000 Blackwell Server Edition | 1 checkpoints
+[11:38:20] judge dfm-scen (GPU 0)
+[11:40:20]   sft264r-s42 epoch 1
+    skip scen (done)
+[12:00:04] weight change (CPU)
+[12:01:26] all done
+[12:01:26] all done
+[12:01:26] preflight (dpo)
+code 7b88860 | UCloud job 12464017 | NVIDIA RTX PRO 6000 Blackwell Server Edition | run dpo264r-s42 | RTX thesis_work
+[12:01:26] training dpo264r-s42 from /work/thesis_work/models/sft264-s42/model
+[12:05:26] final model against the original dpo264-s42
+  final model NOT identical to the original (versions in /work/code/data/sft/dpo264r-s42/meta.json)
+[12:06:30] epoch 1 on both held-out sets
+[12:06:30] preflight
+code 7b88860 | UCloud job 12464017 | NVIDIA RTX PRO 6000 Blackwell Server Edition | 1 checkpoints
+[12:06:30] judge dfm-scen (GPU 0)
+[12:07:30]   dpo264r-s42 epoch 1
+[13:01:52] weight change (CPU)
+[13:03:16] all done
+[13:03:16] all done

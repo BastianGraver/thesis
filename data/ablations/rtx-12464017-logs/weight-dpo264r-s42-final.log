@@ -1,0 +1,9 @@
+
+== model -> model   dtypes ['torch.float32'] -> ['torch.float32']
+group           elements  changed  rel.change   changed by |theta|:      <1e-4  1e-4..1e-3  1e-3..1e-2      >=1e-2
+H            490,733,568   0.9910    3.40e-06                          1.0000      0.9997      0.9963      0.9861
+L            490,733,568   0.9926    4.87e-06                          1.0000      0.9998      0.9974      0.9893
+embed/head   805,306,368   0.4813    2.63e-06                          0.0704      0.2334      0.4090      0.6581
+other              1,536   0.0000    0.00e+00                               -      0.0000      0.0000      0.0000
+
+wrote /work/code/data/sft/dpo264r-s42/weight-vs-original-final.json

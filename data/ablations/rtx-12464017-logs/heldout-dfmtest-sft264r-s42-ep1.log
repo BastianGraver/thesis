@@ -1,0 +1,20 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 10
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 2834.15it/s]
+[round 1] 10 answers, longest 203, 43 s
+[round 2] 10 answers, longest 101, 56 s
+[round 3] 10 answers, longest 176, 79 s
+[round 4] 10 answers, longest 394, 131 s
+[round 5] 10 answers, longest 516, 199 s
+[round 6] 10 answers, longest 1280, 367 s
+[round 7] 10 answers, longest 564, 442 s
+[round 8] 10 answers, longest 1280, 611 s
+[round 9] 10 answers, longest 547, 676 s
+[round 10] 10 answers, longest 641, 759 s
+[round 11] 10 answers, longest 449, 818 s
+[round 12] 10 answers, longest 382, 870 s
+[round 13] 10 answers, longest 476, 933 s
+[round 14] 10 answers, longest 527, 1001 s
+[round 15] 10 answers, longest 525, 1071 s
+[round 16] 10 answers, longest 401, 1124 s
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-sft264r-s42-ep1.jsonl: 160 answers, 158 scored, mean reward 0.8777, truncated 2, 1160 s

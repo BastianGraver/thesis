@@ -1,0 +1,19 @@
+nohup: ignoring input
+[12:06:49] preflight (shard 0)
+code 3d68949 | UCloud job 12464097 | NVIDIA B200 | shard 0 | GPU 0, port 8100 | B200 thesis_work
+[12:06:49] judge dfm-scen (GPU 0, port 8100)
+[12:07:50] base answers, 88 prompts x 4
+[done] /work/code/data/grpo/heldout/heldout-train264base-s0.jsonl: 352 answers, 348 scored, mean reward 0.8139, truncated 4, 780 s
+[12:21:03] all done
+[12:21:03] preflight (shard 1)
+code 3d68949 | UCloud job 12464097 | NVIDIA B200 | shard 1 | GPU 0, port 8100 | B200 thesis_work
+[12:21:03] judge dfm-scen (GPU 0, port 8100)
+[12:21:43] base answers, 88 prompts x 4
+[done] /work/code/data/grpo/heldout/heldout-train264base-s1.jsonl: 352 answers, 350 scored, mean reward 0.8334, truncated 2, 719 s
+[12:33:59] all done
+[12:33:59] preflight (shard 2)
+code 3d68949 | UCloud job 12464097 | NVIDIA B200 | shard 2 | GPU 0, port 8100 | B200 thesis_work
+[12:33:59] judge dfm-scen (GPU 0, port 8100)
+[12:34:20] base answers, 88 prompts x 4
+[done] /work/code/data/grpo/heldout/heldout-train264base-s2.jsonl: 352 answers, 350 scored, mean reward 0.8311, truncated 2, 709 s
+[12:46:22] all done

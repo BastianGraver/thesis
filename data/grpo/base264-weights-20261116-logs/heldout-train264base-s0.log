@@ -1,0 +1,13 @@
+[heldout] 88 prompts x 4 = 352 answers in rounds of 40
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 42/131 [00:00<00:00, 418.71it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 677.58it/s]
+[round 1] 40 answers, longest 1280, 107 s
+[round 2] 40 answers, longest 517, 169 s
+[round 3] 40 answers, longest 416, 236 s
+[round 4] 40 answers, longest 1280, 374 s
+[round 5] 40 answers, longest 547, 431 s
+[round 6] 40 answers, longest 450, 484 s
+[round 7] 40 answers, longest 666, 552 s
+[round 8] 40 answers, longest 1280, 699 s
+[round 9] 32 answers, longest 422, 766 s
+[done] /work/code/data/grpo/heldout/heldout-train264base-s0.jsonl: 352 answers, 348 scored, mean reward 0.8139, truncated 4, 780 s
