@@ -107,7 +107,9 @@ def load(set_: str, tag: str, folder: Path) -> list[dict] | None:
     ins = meta["judge_instrument"]
     if ins["doc"] != "dfm-scen" or ins["questions_sha"] != rj.sha(rj.QUESTIONS["dfm-scen"]):
         raise SystemExit(f"{f.name} was not scored with the 'dfm-scen' questions")
-    if (meta.get("expect_same") or {}).get("mismatched", 1):
+    same = meta.get("expect_same") or {}
+    # exact (B200 files), or within the amended limits (other GPU types; decisions-log 2026-11-17)
+    if not (same.get("passed") if "passed" in same else same.get("mismatched", 1) == 0):
         raise SystemExit(f"{f.name}: no totals check, or totals differ from the stored file")
     return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
 

@@ -1,0 +1,7 @@
+nohup: ignoring input
+[10:43:15] preflight (smoke)
+code 2b41c4a | UCloud job 12465660 | NVIDIA B200 | B200 thesis_work
+[10:43:15] judge dfm-scen (GPU 0, port 8100)
+[10:49:24] [done] /work/code/data/per-question/pplx/heldout-scen-base-521b40b3.jsonl: 160 answers, 159 scored, mean reward 0.7448, truncated 1, 309 s
+  totals: 159 compared, max diff 0.000000
+[10:49:24] all done: download data/per-question/pplx/ and /work/pq-*.log, /work/judge-8100.log

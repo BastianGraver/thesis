@@ -66,15 +66,26 @@ def out_row(tag: str, prompt_id: str, cls: str, sample: int, n_tokens: int, cut:
 
 def same_rewards(old: list[dict], new: list[dict], tol: float) -> dict:
     """Stored vs re-judged totals, answer by answer; a scored/unscored change counts as a mismatch."""
-    diffs, bad = [], []
+    diffs, bad, unscored = [], [], 0
     for i, (o, n) in enumerate(zip(old, new, strict=True)):
         if (o["reward"] is None) != (n["reward"] is None):
             bad.append(i)
+            unscored += 1
         elif o["reward"] is not None:
-            diffs.append(abs(o["reward"] - n["reward"]))
-            if diffs[-1] > tol:
+            diffs.append(n["reward"] - o["reward"])
+            if abs(diffs[-1]) > tol:
                 bad.append(i)
-    return {"tol": tol, "compared": len(diffs), "max_abs_diff": max(diffs, default=0.0), "mismatched": len(bad)}
+    return {"tol": tol, "compared": len(diffs), "max_abs_diff": max(map(abs, diffs), default=0.0),
+            "mean_diff": st.mean(diffs) if diffs else 0.0, "mean_abs_diff": st.mean(map(abs, diffs)) if diffs else 0.0,
+            "mismatched": len(bad), "scored_changed": unscored}
+
+
+def close_enough(same: dict, limits: tuple[float, float, float]) -> bool:
+    """--expect-close (amendment 2026-11-17): the stored files come from three GPU types and only B200 files can match
+    exactly; a file passes with no shift in level, small differences, and the same answers scored."""
+    shift, mean_abs, largest = limits
+    return (same["scored_changed"] == 0 and abs(same["mean_diff"]) <= shift and same["mean_abs_diff"] <= mean_abs
+            and same["max_abs_diff"] <= largest)
 
 
 def rejudge(rows: list[dict], prompts: dict[str, dict], post, tag: str) -> list[dict]:
@@ -151,6 +162,14 @@ def selftest() -> None:
     assert same_rewards([r(0.5), r(None)], [r(0.5004), r(None)], 0.001)["mismatched"] == 0
     assert same_rewards([r(0.5), r(None)], [r(0.502), r(None)], 0.001)["mismatched"] == 1
     assert same_rewards([r(0.5), r(None)], [r(0.5), r(0.4)], 0.001)["mismatched"] == 1
+    lim = (0.002, 0.005, 0.02)
+    old5 = [r(0.5), r(0.6), r(0.7), r(0.8), r(None)]
+    shifted = lambda ds: [r(None if o["reward"] is None else o["reward"] + d) for o, d in zip(old5, ds)]
+    assert close_enough(same_rewards(old5, shifted([0.004, -0.004, 0.001, -0.001, 0]), 0.001), lim)   # noise
+    assert not close_enough(same_rewards(old5, shifted([0.003, 0.003, 0.003, 0.003, 0]), 0.001), lim)  # shift
+    assert not close_enough(same_rewards(old5, shifted([0.009, -0.009, 0.009, -0.009, 0]), 0.001), lim)  # mean abs
+    assert not close_enough(same_rewards(old5, shifted([0.03, -0.01, -0.01, -0.01, 0]), 0.001), lim)  # largest
+    assert not close_enough(same_rewards(old5, old5[:4] + [r(0.5)], 0.001), lim)           # scored / unscored
 
     # check_instrument: accepts the judge's own instrument for the document, refuses any other
     sys.path.insert(0, str(HERE.parent / "v3-judge"))
@@ -191,6 +210,8 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=OUT, help="folder for the output file")
     ap.add_argument("--expect-same", type=float, default=None, metavar="TOL",
                     help="with --rejudge: stop if any total differs from the stored one by more than TOL")
+    ap.add_argument("--expect-close", default=None, metavar="SHIFT,MEANABS,MAX",
+                    help="with --rejudge: stop unless |mean diff| <= SHIFT, mean |diff| <= MEANABS, max |diff| <= MAX")
     ap.add_argument("--split", default=str(SPLIT))
     ap.add_argument("--per-prompt", type=int, default=4)
     ap.add_argument("--batch", type=int, default=40, help="answers generated at once")
@@ -234,17 +255,21 @@ def main() -> None:
                 "source_meta": json.loads(args.rejudge.with_suffix(".meta.json").read_text(encoding="utf-8")),
                 "code_commit": git_sha(paths.ROOT), "split": args.split, "judge_url": args.judge_url,
                 "judge_instrument": instrument, "started": datetime.now(timezone.utc).isoformat()}
-        same = same_rewards(src_rows, rows, args.expect_same) if args.expect_same is not None else None
+        limits = tuple(float(x) for x in args.expect_close.split(",")) if args.expect_close else None
+        same = (same_rewards(src_rows, rows, args.expect_same if args.expect_same is not None else 0.0)
+                if args.expect_same is not None or limits else None)
+        failed = bool(same) and (not close_enough(same, limits) if limits else same["mismatched"] > 0)
         meta_out = out.with_suffix(".meta.json")
         if same:
-            meta["expect_same"] = same
-            if same["mismatched"]:            # kept aside, so a restart does not skip it
+            meta["expect_same"] = same | ({"close_limits": limits, "passed": not failed} if limits else {})
+            if failed:                        # kept aside, so a restart does not skip it
                 out, meta_out = (p.with_name(p.name + ".mismatch") for p in (out, meta_out))
         meta_out.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
         out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-        if same and same["mismatched"]:
-            raise SystemExit(f"{same['mismatched']} totals differ from {args.rejudge.name} by more than "
-                             f"{args.expect_same} (max {same['max_abs_diff']:.6f}); written to {out.name}")
+        if failed:
+            raise SystemExit(f"totals differ from {args.rejudge.name}: mean {same['mean_diff']:+.6f}, mean abs "
+                             f"{same['mean_abs_diff']:.6f}, max {same['max_abs_diff']:.6f}, scored/unscored changed "
+                             f"{same['scored_changed']}; written to {out.name}")
         scored = [r["reward"] for r in rows if r["reward"] is not None]
         print(f"[done] {out}: {len(rows)} answers, {len(scored)} scored, mean reward {st.mean(scored):.4f}, "
               f"truncated {sum(r['state'] == 'truncated' for r in rows)}, {time.monotonic() - t0:.0f} s")
