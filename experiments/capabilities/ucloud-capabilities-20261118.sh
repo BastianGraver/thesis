@@ -83,7 +83,8 @@ for t in $ORDER; do
   for task in $TASKS; do
     echo "[$(date -u +%T)] $t $task"
     $PY $C/run_capabilities.py --tag $t --model ${MODELS[$t]} --base $BASE --only $task >> /work/cap-$t.log 2>&1
-    grep -E "^\[(skip|$task)\]" /work/cap-$t.log | tail -n 1
+    # status only: Inspect's display leaves the result line mid-line, and a missing line must never stop the run
+    grep -oE "\[(skip|$task)\].*" /work/cap-$t.log | tail -n 1 || true
   done
 done
 echo "[$(date -u +%T)] all done: download data/capabilities/ and /work/cap-*.log, /work/cap-pip-freeze.txt"
