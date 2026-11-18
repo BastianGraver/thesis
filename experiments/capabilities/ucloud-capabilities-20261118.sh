@@ -7,6 +7,7 @@
 #   add-dfm: dfm-evals only, into an existing /work/venv-cap (a job whose setup ran before the amendment)
 #   smoke:   base only, 20 questions per task
 #   all:     the five models of the pre-registration (a finished task is skipped, so the same command resumes)
+#   run:     only the model tags given after it (when the drive does not hold all five)
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh setup > /work/cap-setup.log 2>&1 &
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh add-dfm > /work/cap-add-dfm.log 2>&1 &
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh smoke > /work/cap-smoke.log 2>&1 &
@@ -62,7 +63,7 @@ if [ "$MODE" = smoke ]; then
   echo "[$(date -u +%T)] smoke done: download data/capabilities/base-521b40b3-smoke/ and /work/cap-smoke.log"
   exit 0
 fi
-[ "$MODE" = all ] || { echo "setup, add-dfm, smoke or all" >&2; exit 2; }
+[ "$MODE" = all ] || [ "$MODE" = run ] || { echo "setup, add-dfm, smoke, all or run <tags>" >&2; exit 2; }
 
 declare -A MODELS=(
   [base-521b40b3]=$BASE
@@ -72,6 +73,9 @@ declare -A MODELS=(
   [grpo-da112-s42-ckpt40]=$M/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40
 )
 ORDER="base-521b40b3 grpo-dfm264-s42-ckpt40 sft264-s42 dpo264-s42 grpo-da112-s42-ckpt40"
+# run <tags>: only the named models (the drive may not hold all five), e.g. run base-521b40b3 grpo-dfm264-s42-ckpt40
+if [ "$MODE" = run ]; then shift; ORDER="$*"; [ -n "$ORDER" ] || { echo "run needs model tags" >&2; exit 2; }; fi
+for t in $ORDER; do [ -n "${MODELS[$t]:-}" ] || { echo "unknown tag $t; known: ${!MODELS[*]}" >&2; exit 2; }; done
 for t in $ORDER; do ls ${MODELS[$t]}/config.json > /dev/null || { echo "missing $t: ${MODELS[$t]}" >&2; exit 1; }; done
 # one process per task, so GPU memory is freed between tasks; a finished task is skipped on restart
 TASKS=$($PY $C/run_capabilities.py --list-tasks)
