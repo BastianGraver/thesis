@@ -39,6 +39,10 @@ ARMS = ("masked", "causal", "patched")
 # Counts generate() calls on prefix_lm models, and how many the patch filled in; a tool that never reaches the
 # patch leaves "filled" unchanged. "model" records dtype and attention of the first patched model.
 STATS = {"calls": 0, "filled": 0, "model": None}
+# Off by default. run_capabilities.py turns it on: greedy decoding as pre-registered, since Inspect's HF provider
+# passes temperature=0 with sampling on, which transformers refuses. "changed" counts calls that asked to sample.
+GREEDY = {"on": False, "changed": 0}
+SAMPLING = ("temperature", "top_p", "top_k")
 
 
 def with_prefix_mask(generate):
@@ -59,6 +63,12 @@ def with_prefix_mask(generate):
                 elif ids is not None:
                     kwargs["token_type_ids"] = ids.new_ones(ids.shape)
                     STATS["filled"] += 1
+            if GREEDY["on"]:
+                if kwargs.get("do_sample") is not False or any(k in kwargs for k in SAMPLING):
+                    GREEDY["changed"] += 1
+                for k in SAMPLING:
+                    kwargs.pop(k, None)
+                kwargs["do_sample"] = False
         return generate(self, *args, **kwargs)
     wrapped._prefix_mask = True
     return wrapped
@@ -211,6 +221,15 @@ def selftest() -> None:
     assert gen._prefix_mask and gen.__name__ == "generate"
     # 5 prefix_lm calls above, 4 filled (one had explicit token_type_ids); the non-prefix call is not counted
     assert STATS["calls"] == 5 and STATS["filled"] == 4 and STATS["model"]["dtype"] == "None", STATS
+    assert gen(Model(True), input_ids=T([5]), temperature=0.0)["temperature"] == 0.0     # greedy off: untouched
+    GREEDY.update(on=True, changed=0)
+    try:
+        k = gen(Model(True), input_ids=T([5]), attention_mask=T([1]), do_sample=True, temperature=0.0, top_p=0.9)
+        assert k["do_sample"] is False and not any(s in k for s in SAMPLING) and k["token_type_ids"] == [1]
+        assert gen(Model(True), input_ids=T([5]), do_sample=False)["do_sample"] is False
+        assert GREEDY["changed"] == 1, GREEDY
+    finally:
+        GREEDY.update(on=False, changed=0)
 
     for text, n, want in [("B", 4, "B"), (" C.", 4, "C"), ("**D**", 4, "D"), ("The answer is A", 4, "A"),
                           ("A or B", 4, "A"), ("", 4, None), ("E", 4, None), ("E", 5, "E"), ("Bee", 4, None)]:

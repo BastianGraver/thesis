@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 from lib import paths  # noqa: E402
-from prefix_mask import STATS, git_sha, patch_generate  # noqa: E402
+from prefix_mask import GREEDY, STATS, git_sha, patch_generate  # noqa: E402
 
 OUT = paths.DATA / "capabilities"
 # name -> (Inspect task, task arguments); shots as the Mimir report where inspect_evals allows it
@@ -144,6 +144,7 @@ def main_run(args) -> None:
     model_dir = assemble(Path(args.model), Path(args.base), Path("/work/cap-models") / args.tag)
     template_check(model_dir)
     patch_generate()
+    GREEDY["on"] = True
     meta = {"tag": args.tag, "model": args.model, "base": args.base, "smoke": args.smoke,
             "limit": 20 if args.smoke else None, "max_tokens": MAX_TOKENS, "temperature": 0.0,
             "code_commit": git_sha(), "versions": {m.__name__: getattr(m, "__version__", None) for m in
@@ -157,6 +158,7 @@ def main_run(args) -> None:
         run_euroeval(model_dir, out, args.smoke, log)
     finally:
         meta["benchmarks"], meta["patched_model"] = log, STATS["model"]
+        meta["greedy_enforced"] = dict(GREEDY)
         meta["finished"] = datetime.now(timezone.utc).isoformat()
         name = f"meta-{datetime.now(timezone.utc):%Y%m%dT%H%M%S}.json"
         (out / name).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
