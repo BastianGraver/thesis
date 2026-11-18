@@ -73,9 +73,13 @@ declare -A MODELS=(
 )
 ORDER="base-521b40b3 grpo-dfm264-s42-ckpt40 sft264-s42 dpo264-s42 grpo-da112-s42-ckpt40"
 for t in $ORDER; do ls ${MODELS[$t]}/config.json > /dev/null || { echo "missing $t: ${MODELS[$t]}" >&2; exit 1; }; done
+# one process per task, so GPU memory is freed between tasks; a finished task is skipped on restart
+TASKS=$($PY $C/run_capabilities.py --list-tasks)
 for t in $ORDER; do
-  echo "[$(date -u +%T)] $t"
-  $PY $C/run_capabilities.py --tag $t --model ${MODELS[$t]} --base $BASE > /work/cap-$t.log 2>&1
-  tail -n 12 /work/cap-$t.log
+  for task in $TASKS; do
+    echo "[$(date -u +%T)] $t $task"
+    $PY $C/run_capabilities.py --tag $t --model ${MODELS[$t]} --base $BASE --only $task >> /work/cap-$t.log 2>&1
+    grep -E "^\[(skip|$task)\]" /work/cap-$t.log | tail -n 1
+  done
 done
 echo "[$(date -u +%T)] all done: download data/capabilities/ and /work/cap-*.log, /work/cap-pip-freeze.txt"

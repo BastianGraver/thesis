@@ -1,0 +1,74 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": true,
+  "limit": 20,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "ed88349",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T12:39:20.197330+00:00",
+  "benchmarks": {
+    "dala": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-39-24-00-00_dala_VaLPaLxZxoLXE9fQP4EhZG.eval",
+      "task": "dfm_evals/dala",
+      "mean": 1.0,
+      "task_args": {},
+      "max_tokens": 1024
+    },
+    "piqa_da": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-39-28-00-00_piqa_PcnamKmt4uUYGQ3kFoZo79.eval",
+      "task": "dfm_evals/piqa",
+      "mean": 0.6,
+      "task_args": {},
+      "max_tokens": 1024
+    },
+    "ifeval_da": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-39-38-00-00_ifeval-da_ACkv34ESXKPEU7Y5N58sVd.eval",
+      "task": "dfm_evals/ifeval-da",
+      "mean": 0.75,
+      "task_args": {},
+      "max_tokens": 3072
+    },
+    "multi_wiki_qa": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-42-09-00-00_multi-wiki-qa_cCPDVxzeH4EahMS9KrNpZZ.eval",
+      "task": "dfm_evals/multi_wiki_qa",
+      "mean": 0.65,
+      "task_args": {},
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 4
+  },
+  "finished": "2026-11-18T12:42:14.999801+00:00"
+}

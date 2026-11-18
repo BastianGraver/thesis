@@ -1,0 +1,102 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": true,
+  "limit": 20,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "47c5aa7",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T12:33:02.323682+00:00",
+  "benchmarks": {
+    "boolq": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-33-08-00-00_boolq_An684juTXPr7TCSzyXS4wm.eval",
+      "task": "inspect_evals/boolq",
+      "mean": 0.85,
+      "task_args": {
+        "shuffle": false
+      },
+      "max_tokens": 1024
+    },
+    "winogrande": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-33-14-00-00_winogrande_AmXWtaDzHKaa5DUdRxBGPW.eval",
+      "task": "inspect_evals/winogrande",
+      "mean": 0.8,
+      "task_args": {
+        "fewshot": 5
+      },
+      "max_tokens": 1024
+    },
+    "hellaswag": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-33-19-00-00_hellaswag_dsZcVQcAvt48RuZBbgGHSx.eval",
+      "task": "inspect_evals/hellaswag",
+      "mean": 0.7,
+      "task_args": {
+        "shuffle": false
+      },
+      "max_tokens": 1024
+    },
+    "mmlu": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-33-27-00-00_mmlu-5-shot_j4dph2N8zAeWekdGnRwMsm.eval",
+      "task": "inspect_evals/mmlu_5_shot",
+      "mean": 0.55,
+      "task_args": {},
+      "max_tokens": 1024
+    },
+    "arc_challenge": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-33-33-00-00_arc-challenge_i65K7rfwiiPDDj64yhB23W.eval",
+      "task": "inspect_evals/arc_challenge",
+      "mean": 0.75,
+      "task_args": {},
+      "max_tokens": 1024
+    },
+    "gsm8k": {
+      "calls": 1,
+      "filled": 1,
+      "n": 20,
+      "log": "/work/code/data/capabilities/base-521b40b3-smoke/inspect/logs/2026-11-18T12-34-14-00-00_gsm8k_RZ2kGJQ5gDBR6tBj5cdGhD.eval",
+      "task": "inspect_evals/gsm8k",
+      "mean": 0.85,
+      "task_args": {
+        "fewshot": 0
+      },
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 7
+  },
+  "finished": "2026-11-18T12:34:46.889353+00:00"
+}

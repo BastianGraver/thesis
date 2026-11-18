@@ -116,10 +116,12 @@ def template_check(model_dir: Path) -> None:
         raise SystemExit(f"the default template differs from enable_thinking=False: {off!r}")
 
 
-def run_inspect(model_dir: Path, out: Path, limit: int | None, log: dict) -> None:
+def run_inspect(model_dir: Path, out: Path, limit: int | None, log: dict, only: str | None = None) -> None:
     from inspect_ai import eval as inspect_eval
     from inspect_ai.log import read_eval_log_samples
     for name, (task, args) in INSPECT.items():
+        if only and name != only:
+            continue
         dest = out / "inspect" / f"{name}.jsonl"
         if dest.exists():
             print(f"[skip] {name}")
@@ -152,7 +154,7 @@ def main_run(args) -> None:
     template_check(model_dir)
     patch_generate()
     GREEDY["on"] = True
-    meta = {"tag": args.tag, "model": args.model, "base": args.base, "smoke": args.smoke,
+    meta = {"tag": args.tag, "model": args.model, "base": args.base, "smoke": args.smoke, "only": args.only,
             "limit": 20 if args.smoke else None, "max_tokens": MAX_TOKENS, "max_tokens_task": MAX_TOKENS_TASK,
             "temperature": 0.0, "code_commit": git_sha(),
             "versions": {m: version(m) for m in ("torch", "transformers", "inspect_ai", "inspect_evals", "dfm-evals")},
@@ -161,7 +163,7 @@ def main_run(args) -> None:
     log = {}
     out.mkdir(parents=True, exist_ok=True)
     try:
-        run_inspect(model_dir, out, 20 if args.smoke else None, log)
+        run_inspect(model_dir, out, 20 if args.smoke else None, log, args.only)
     finally:
         meta["benchmarks"], meta["patched_model"] = log, STATS["model"]
         meta["greedy_enforced"] = dict(GREEDY)
@@ -240,7 +242,12 @@ def main() -> None:
     ap.add_argument("--model", help="model folder (base snapshot or checkpoint)")
     ap.add_argument("--base", help="base Mimir v1.5 snapshot; its tokenizer files fill a checkpoint's gaps")
     ap.add_argument("--smoke", action="store_true", help="20 questions per task")
+    ap.add_argument("--only", choices=sorted(INSPECT), help="one task (one process per task frees GPU memory)")
+    ap.add_argument("--list-tasks", action="store_true", help="print the task names in run order")
     args = ap.parse_args()
+    if args.list_tasks:
+        print(" ".join(INSPECT))
+        return
     if args.selftest:
         selftest()
     elif args.tag and args.model and args.base:
