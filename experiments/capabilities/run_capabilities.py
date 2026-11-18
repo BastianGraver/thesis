@@ -40,6 +40,7 @@ INSPECT = {"boolq": ("inspect_evals/boolq", {"shuffle": False}),
            "ifeval_da": ("dfm_evals/ifeval-da", {}),
            "multi_wiki_qa": ("dfm_evals/multi_wiki_qa", {})}
 MAX_TOKENS = 1024     # the model card's generation limit for GSM8K; short answers stop far earlier
+DTYPE = "bfloat16"    # the card's BF16 path; trainer checkpoints are saved in float32 and would otherwise load so
 MAX_TOKENS_TASK = {"ifeval_da": 3072}          # dfm-evals' eval set runs IFEval-Da with --max-tokens 3072
 # tasks whose per-question score is a dict: the field that counts (IFEval prompt-level strict, MultiWikiQA exact match)
 PRIMARY = {"ifeval_da": ("prompt", "strict"), "multi_wiki_qa": ("exact",)}
@@ -101,6 +102,9 @@ def through_patch(before: dict, name: str) -> dict:
     calls, filled = STATS["calls"] - before["calls"], STATS["filled"] - before["filled"]
     if calls == 0 or filled != calls:
         raise SystemExit(f"{name}: {calls} prefix_lm generate() calls, {filled} filled by the patch; stopping")
+    dtype = (STATS["model"] or {}).get("dtype")
+    if dtype != f"torch.{DTYPE}":
+        raise SystemExit(f"{name}: model ran in {dtype}, not {DTYPE}; stopping")
     return {"calls": calls, "filled": filled}
 
 
@@ -131,7 +135,7 @@ def run_inspect(model_dir: Path, out: Path, limit: int | None, log: dict, only: 
         (res,) = inspect_eval(task, model="hf/local", task_args=args, limit=limit, temperature=0.0,
                               max_tokens=max_tokens, log_dir=str(out / "inspect" / "logs"),
                               model_args={"model_path": str(model_dir), "tokenizer_path": str(model_dir),
-                                          "device": "cuda:0"})
+                                          "device": "cuda:0", "dtype": DTYPE})
         if res.status != "success":
             raise SystemExit(f"{name}: Inspect status {res.status}")
         rows = compact(read_eval_log_samples(res.location), name)
@@ -220,10 +224,17 @@ def selftest() -> None:
     except SystemExit:
         pass
 
-    STATS.update(calls=3, filled=3)
+    STATS.update(calls=3, filled=3, model={"dtype": "torch.bfloat16", "attn": "sdpa"})
     before = dict(STATS)
     STATS.update(calls=7, filled=7)
     assert through_patch(before, "x") == {"calls": 4, "filled": 4}
+    STATS["model"] = {"dtype": "torch.float32", "attn": "sdpa"}
+    try:
+        through_patch(before, "x")
+        raise AssertionError("a float32 model must stop the run")
+    except SystemExit:
+        pass
+    STATS["model"] = {"dtype": "torch.bfloat16", "attn": "sdpa"}
     for after in ({"calls": 3, "filled": 3}, {"calls": 7, "filled": 5}):
         STATS.update(after)
         try:

@@ -27,3 +27,6 @@ data/sft/source/
 external/
 
 data/incoming/
+
+# Inspect eval logs (full transcripts, up to ~75 MB each); the compact per-question files next to them are committed.
+data/capabilities/*/inspect/logs/
