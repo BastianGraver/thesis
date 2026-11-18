@@ -43,6 +43,9 @@ MAX_TOKENS = 1024     # the model card's generation limit for GSM8K; short answe
 MAX_TOKENS_TASK = {"ifeval_da": 3072}          # dfm-evals' eval set runs IFEval-Da with --max-tokens 3072
 # tasks whose per-question score is a dict: the field that counts (IFEval prompt-level strict, MultiWikiQA exact match)
 PRIMARY = {"ifeval_da": ("prompt", "strict"), "multi_wiki_qa": ("exact",)}
+# tasks whose scorer stores the predicted label (its macro F1 / MCC are computed over the set): right = label equals
+# the sample's target; label and target are kept so the set-level metrics can be recomputed
+LABEL_TASKS = {"dala": ("correct", "incorrect")}
 TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "chat_template.jinja")
 
 
@@ -78,9 +81,18 @@ def compact(samples, task: str = "") -> list[dict]:
     rows = []
     for s in samples:
         (score,) = s.scores.values()
-        rows.append({"id": str(s.id), "hash": hashlib.sha256(str(s.input).encode()).hexdigest()[:16],
-                     "score": score_value(score.value, task), "raw": score.value,
-                     "answer": (s.output.completion or "")[:200]})
+        row = {"id": str(s.id), "hash": hashlib.sha256(str(s.input).encode()).hexdigest()[:16], "raw": score.value,
+               "answer": (s.output.completion or "")[:200]}
+        if task in LABEL_TASKS:
+            labels = LABEL_TASKS[task]
+            target = str(s.target[0] if isinstance(s.target, list) else s.target).strip().lower()
+            if target not in labels:
+                raise SystemExit(f"{task}: target {target!r} is not one of {labels}")
+            label = str(score.value).strip().lower()
+            row.update(score=1.0 if label == target else 0.0, label=label, target=target)
+        else:
+            row["score"] = score_value(score.value, task)
+        rows.append(row)
     return rows
 
 
@@ -191,12 +203,20 @@ def selftest() -> None:
             pass
 
     class S:
-        def __init__(self, i, v):
-            self.id, self.input = i, f"question {i}"
+        def __init__(self, i, v, target="A"):
+            self.id, self.input, self.target = i, f"question {i}", target
             self.scores = {"choice": type("Sc", (), {"value": v})()}
             self.output = type("O", (), {"completion": "ANSWER: B"})()
     rows = compact([S(1, "C"), S(2, "I")])
     assert [r["score"] for r in rows] == [1.0, 0.0] and rows[0]["id"] == "1" and rows[0]["hash"] != rows[1]["hash"]
+    rows = compact([S(1, "correct", "correct"), S(2, "correct", "incorrect"), S(3, "", ["incorrect"])], "dala")
+    assert [r["score"] for r in rows] == [1.0, 0.0, 0.0] and rows[1]["label"] == "correct"
+    assert rows[1]["target"] == "incorrect" and rows[2]["target"] == "incorrect"
+    try:
+        compact([S(1, "correct", "ja")], "dala")
+        raise AssertionError("an unexpected target must stop the run")
+    except SystemExit:
+        pass
 
     STATS.update(calls=3, filled=3)
     before = dict(STATS)
