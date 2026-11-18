@@ -1,10 +1,11 @@
-"""Capabilities subset for one model: Inspect (English, GSM8K) and EuroEval (Danish), Mimir's prefix mask patched.
+"""Capabilities subset for one model through Inspect, Mimir's prefix mask and greedy decoding patched.
 
-Benchmarks, settings and claim: decisions-log 2026-11-18 ("Capabilities subset: pre-registered"). patch_generate()
-is applied before either tool loads the model, and its counters must show that every benchmark went through it with
-the mask filled in, or the run stops. The model folder is assembled under /work with the base tokenizer added when a
-checkpoint lacks one. Per-question Inspect scores go to data/capabilities/<tag>/inspect/<task>.jsonl, EuroEval's
-results file to data/capabilities/<tag>/euroeval/. A finished task is skipped, so the same command resumes.
+English and GSM8K from inspect_evals, Danish from the Mimir team's dfm-evals (ef46ff1). Benchmarks, settings and
+claim: decisions-log 2026-11-18 ("Capabilities subset: pre-registered", and its Danish amendment). patch_generate() is
+applied before Inspect loads the model, and its counters must show that every benchmark went through it with the mask
+filled in, or the run stops. The model folder is assembled under /work with the base tokenizer added when a checkpoint
+lacks one. Per-question scores go to data/capabilities/<tag>/inspect/<task>.jsonl; a finished task is skipped, so the
+same command resumes.
 
   python experiments/capabilities/run_capabilities.py --selftest
   python experiments/capabilities/run_capabilities.py --tag base-521b40b3 --model <folder> --base <folder> [--smoke]
@@ -33,10 +34,16 @@ INSPECT = {"boolq": ("inspect_evals/boolq", {"shuffle": False}),
            "hellaswag": ("inspect_evals/hellaswag", {"shuffle": False}),
            "mmlu": ("inspect_evals/mmlu_5_shot", {}),
            "arc_challenge": ("inspect_evals/arc_challenge", {}),
-           "gsm8k": ("inspect_evals/gsm8k", {"fewshot": 0})}
-EUROEVAL = ["angry-tweets", "dala", "hellaswag-da", "ifeval-da"]
+           "gsm8k": ("inspect_evals/gsm8k", {"fewshot": 0}),
+           "dala": ("dfm_evals/dala", {}),
+           "piqa_da": ("dfm_evals/piqa", {}),
+           "ifeval_da": ("dfm_evals/ifeval-da", {}),
+           "multi_wiki_qa": ("dfm_evals/multi_wiki_qa", {})}
+MAX_TOKENS = 1024     # the model card's generation limit for GSM8K; short answers stop far earlier
+MAX_TOKENS_TASK = {"ifeval_da": 3072}          # dfm-evals' eval set runs IFEval-Da with --max-tokens 3072
+# tasks whose per-question score is a dict: the field that counts (IFEval prompt-level strict, MultiWikiQA exact match)
+PRIMARY = {"ifeval_da": ("prompt", "strict"), "multi_wiki_qa": ("exact",)}
 TOKENIZER_FILES = ("tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "chat_template.jinja")
-MAX_TOKENS = 1024     # the model card's generation limit for GSM8K; multiple-choice answers stop far earlier
 
 
 def assemble(src: Path, base: Path, dest: Path) -> Path:
@@ -51,8 +58,14 @@ def assemble(src: Path, base: Path, dest: Path) -> Path:
     return dest
 
 
-def score_value(v) -> float:
-    """An Inspect score as 0/1: CORRECT / INCORRECT letters, booleans or numbers."""
+def score_value(v, task: str = "") -> float:
+    """An Inspect score as a number: CORRECT / INCORRECT letters, booleans, numbers, or a dict's primary field."""
+    if isinstance(v, dict):
+        words = PRIMARY.get(task)
+        keys = [k for k in v if words and all(w in k.lower() for w in words)]
+        if len(keys) != 1:
+            raise SystemExit(f"{task}: cannot pick the primary field from {sorted(v)}")
+        return score_value(v[keys[0]], task)
     if isinstance(v, str):
         if v in ("C", "I"):
             return 1.0 if v == "C" else 0.0
@@ -60,13 +73,14 @@ def score_value(v) -> float:
     return float(v)
 
 
-def compact(samples) -> list[dict]:
-    """One row per question: id, a hash of its input (same prompt across models), score, short answer."""
+def compact(samples, task: str = "") -> list[dict]:
+    """One row per question: id, a hash of its input (same prompt across models), score, raw score, short answer."""
     rows = []
     for s in samples:
         (score,) = s.scores.values()
         rows.append({"id": str(s.id), "hash": hashlib.sha256(str(s.input).encode()).hexdigest()[:16],
-                     "score": score_value(score.value), "answer": (s.output.completion or "")[:200]})
+                     "score": score_value(score.value, task), "raw": score.value,
+                     "answer": (s.output.completion or "")[:200]})
     return rows
 
 
@@ -79,7 +93,7 @@ def through_patch(before: dict, name: str) -> dict:
 
 
 def template_check(model_dir: Path) -> None:
-    """The tools render the template without arguments; it must equal the card's enable_thinking=False prompt."""
+    """Inspect renders the template without arguments; it must equal the card's enable_thinking=False prompt."""
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(model_dir)
     msgs = [{"role": "user", "content": "Hvad er hovedstaden i Danmark?"}]
@@ -99,70 +113,50 @@ def run_inspect(model_dir: Path, out: Path, limit: int | None, log: dict) -> Non
             print(f"[skip] {name}")
             continue
         before = dict(STATS)
+        max_tokens = MAX_TOKENS_TASK.get(name, MAX_TOKENS)
         (res,) = inspect_eval(task, model="hf/local", task_args=args, limit=limit, temperature=0.0,
-                              max_tokens=MAX_TOKENS, log_dir=str(out / "inspect" / "logs"),
+                              max_tokens=max_tokens, log_dir=str(out / "inspect" / "logs"),
                               model_args={"model_path": str(model_dir), "tokenizer_path": str(model_dir),
                                           "device": "cuda:0"})
         if res.status != "success":
             raise SystemExit(f"{name}: Inspect status {res.status}")
-        rows = compact(read_eval_log_samples(res.location))
-        log[name] = {**through_patch(before, name), "n": len(rows), "log": res.location,
-                     "mean": sum(r["score"] for r in rows) / len(rows), "task_args": args}
+        rows = compact(read_eval_log_samples(res.location), name)
+        log[name] = {**through_patch(before, name), "n": len(rows), "log": res.location, "task": task,
+                     "mean": sum(r["score"] for r in rows) / len(rows), "task_args": args, "max_tokens": max_tokens}
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(f"[{name}] n {len(rows)}, mean {log[name]['mean']:.4f}, generate() calls {log[name]['calls']}")
 
 
-def run_euroeval(model_dir: Path, out: Path, smoke: bool, log: dict) -> None:
-    from euroeval import Benchmarker
-    dest = out / "euroeval"
-    if (dest / "done").exists():
-        print("[skip] euroeval")
-        return
-    dest.mkdir(parents=True, exist_ok=True)
-    before = dict(STATS)
-    cwd = os.getcwd()
-    os.chdir(dest)                     # EuroEval writes euroeval_benchmark_results.jsonl to the working directory
-    try:
-        extra = {"num_iterations": 1} if smoke else {}
-        Benchmarker(progress_bar=False, save_results=True, raise_errors=True,
-                    cache_dir="/work/euroeval-cache").benchmark(model=str(model_dir), dataset=EUROEVAL, **extra)
-    finally:
-        os.chdir(cwd)
-    log["euroeval"] = {**through_patch(before, "euroeval"), "datasets": EUROEVAL, **extra}
-    (dest / "done").write_text(datetime.now(timezone.utc).isoformat() + "\n")
-    print(f"[euroeval] generate() calls {log['euroeval']['calls']}")
-
-
 def main_run(args) -> None:
-    import euroeval
+    import dfm_evals  # noqa: F401  (fails early if the package is missing)
     import inspect_ai
     import inspect_evals
     import torch
     import transformers
+    from importlib.metadata import version
     out = OUT / (args.tag + ("-smoke" if args.smoke else ""))
     model_dir = assemble(Path(args.model), Path(args.base), Path("/work/cap-models") / args.tag)
     template_check(model_dir)
     patch_generate()
     GREEDY["on"] = True
     meta = {"tag": args.tag, "model": args.model, "base": args.base, "smoke": args.smoke,
-            "limit": 20 if args.smoke else None, "max_tokens": MAX_TOKENS, "temperature": 0.0,
-            "code_commit": git_sha(), "versions": {m.__name__: getattr(m, "__version__", None) for m in
-                                                   (torch, transformers, inspect_ai, inspect_evals, euroeval)},
+            "limit": 20 if args.smoke else None, "max_tokens": MAX_TOKENS, "max_tokens_task": MAX_TOKENS_TASK,
+            "temperature": 0.0, "code_commit": git_sha(),
+            "versions": {m: version(m) for m in ("torch", "transformers", "inspect_ai", "inspect_evals", "dfm-evals")},
             "gpu": torch.cuda.get_device_name(0), "ucloud_job": os.environ.get("UCLOUD_JOB_ID"),
             "started": datetime.now(timezone.utc).isoformat()}
     log = {}
     out.mkdir(parents=True, exist_ok=True)
     try:
         run_inspect(model_dir, out, 20 if args.smoke else None, log)
-        run_euroeval(model_dir, out, args.smoke, log)
     finally:
         meta["benchmarks"], meta["patched_model"] = log, STATS["model"]
         meta["greedy_enforced"] = dict(GREEDY)
         meta["finished"] = datetime.now(timezone.utc).isoformat()
         name = f"meta-{datetime.now(timezone.utc):%Y%m%dT%H%M%S}.json"
         (out / name).write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    print(f"done: {out}; patched model {STATS['model']}")
+    print(f"done: {out}; patched model {STATS['model']}; greedy changed {GREEDY['changed']} calls")
 
 
 def selftest() -> None:
@@ -186,6 +180,15 @@ def selftest() -> None:
         raise AssertionError("partial credit must not pass silently")
     except ValueError:
         pass
+    assert score_value({"prompt_level_strict": True, "inst_level_strict": 0.5, "prompt_level_loose": True},
+                       "ifeval_da") == 1.0
+    assert score_value({"exact_match": 0, "f1": 0.4}, "multi_wiki_qa") == 0.0
+    for v, task in (({"a": 1, "b": 0}, "dala"), ({"prompt_strict": 1, "prompt_level_strict": 1}, "ifeval_da")):
+        try:
+            score_value(v, task)
+            raise AssertionError(f"must refuse an unclear dict: {v}")
+        except SystemExit:
+            pass
 
     class S:
         def __init__(self, i, v):
@@ -206,7 +209,7 @@ def selftest() -> None:
             raise AssertionError(f"must stop: {after}")
         except SystemExit:
             pass
-    assert set(INSPECT) == {"boolq", "winogrande", "hellaswag", "mmlu", "arc_challenge", "gsm8k"} and len(EUROEVAL) == 4
+    assert len(INSPECT) == 10 and sum(t.startswith("dfm_evals/") for t, _ in INSPECT.values()) == 4
     print("selftest ok")
 
 
@@ -216,7 +219,7 @@ def main() -> None:
     ap.add_argument("--tag")
     ap.add_argument("--model", help="model folder (base snapshot or checkpoint)")
     ap.add_argument("--base", help="base Mimir v1.5 snapshot; its tokenizer files fill a checkpoint's gaps")
-    ap.add_argument("--smoke", action="store_true", help="20 questions per Inspect task, one EuroEval iteration")
+    ap.add_argument("--smoke", action="store_true", help="20 questions per task")
     args = ap.parse_args()
     if args.selftest:
         selftest()

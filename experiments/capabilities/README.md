@@ -26,11 +26,12 @@ Result (2026-11-18): patched identical to masked on 200/200 for base and GRPO-DF
 
 ## The subset (`run_capabilities.py`, `compare_capabilities.py`)
 
-Pre-registered 2026-11-18. English and GSM8K through Inspect (`inspect_evals`, `hf/local`), Danish through EuroEval
-(defaults), both in one process after `patch_generate()`; the patch's counters must show every benchmark reached it,
-or the run stops. Output per model in `data/capabilities/<tag>/`. `compare_capabilities.py` gives each benchmark's
-difference against base and the verdict against the 2-point margin (paired per question for Inspect, unpaired from
-EuroEval's standard errors for Danish).
+Pre-registered 2026-11-18 (Danish amended the same day: EuroEval needs vLLM, which cannot run Mimir). Everything
+through Inspect (`hf/local`) after `patch_generate()` (prefix mask and greedy decoding): English and GSM8K from
+`inspect_evals`, Danish (DaLA, PIQA-da, IFEval-Da, MultiWikiQA) from the Mimir team's `schneiderkamplab/dfm-evals` at
+`ef46ff1`. The patch's counters must show every benchmark reached it, or the run stops. Output per model in
+`data/capabilities/<tag>/`. `compare_capabilities.py` gives each benchmark's paired difference against base and the
+verdict against the 2-point margin.
 
 ```bash
 PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/run_capabilities.py --selftest
@@ -38,8 +39,9 @@ PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/ca
 PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/compare_capabilities.py --base base-521b40b3 --other grpo-dfm264-s42-ckpt40
 ```
 
-On UCloud, in order (`setup` installs `inspect_ai`, `inspect_evals`, `euroeval` into `/work/venv-cap` on top of
-`venv-grpo`'s torch and transformers, and stops if either changes):
+On UCloud, in order (`setup` installs `inspect_ai`, `inspect_evals`, `dfm-evals` into `/work/venv-cap` on top of
+`venv-grpo`'s torch and transformers, and stops if either changes; `add-dfm` adds only `dfm-evals` to an existing
+venv):
 
 ```bash
 nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh setup > /work/cap-setup.log 2>&1 &

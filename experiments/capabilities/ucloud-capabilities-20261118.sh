@@ -1,35 +1,51 @@
 #!/usr/bin/env bash
-# Capabilities subset (pre-registered, decisions-log 2026-11-18): Inspect (English, GSM8K) and EuroEval (Danish),
-# Mimir's prefix mask through patch_generate(). One GPU.
-#   setup: venv /work/venv-cap (inspect_ai, inspect_evals, euroeval on top of venv-grpo's torch and transformers,
-#          which must stay unchanged) and the base Mimir v1.5 snapshot in /work/cap-base
-#   smoke: base only, 20 questions per Inspect task, one EuroEval iteration
-#   all:   the five models of the pre-registration (a finished task is skipped, so the same command resumes)
+# Capabilities subset (pre-registered, decisions-log 2026-11-18, Danish amendment): Inspect with inspect_evals
+# (English, GSM8K) and the Mimir team's dfm-evals (Danish), Mimir's prefix mask and greedy decoding through the patch.
+# One GPU.
+#   setup:   venv /work/venv-cap (inspect_ai, inspect_evals, dfm-evals on top of venv-grpo's torch and transformers,
+#            which must stay unchanged) and the base Mimir v1.5 snapshot in /work/cap-base
+#   add-dfm: dfm-evals only, into an existing /work/venv-cap (a job whose setup ran before the amendment)
+#   smoke:   base only, 20 questions per task
+#   all:     the five models of the pre-registration (a finished task is skipped, so the same command resumes)
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh setup > /work/cap-setup.log 2>&1 &
+#   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh add-dfm > /work/cap-add-dfm.log 2>&1 &
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh smoke > /work/cap-smoke.log 2>&1 &
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh all > /work/cap-all.log 2>&1 &
 set -euo pipefail
-MODE=${1:?setup, smoke or all}
+MODE=${1:?setup, add-dfm, smoke or all}
 GRPO_PY=/work/thesis_work/venv-grpo/bin/python
 PY=/work/venv-cap/bin/python
 C=/work/code/experiments/capabilities
 M=/work/thesis_work/models
 BASE=/work/cap-base
+DFM_EVALS="dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e"
 export CUDA_VISIBLE_DEVICES=0 HF_HOME=/work/hf-home
 export HF_TOKEN=$(cat /work/thesis_work/hf-token)
+
+guarded_install() {
+  BEFORE=$($PY -c "import torch, transformers; print(torch.__version__, transformers.__version__)")
+  $PY -m pip install "$@"
+  AFTER=$($PY -c "import torch, transformers; print(torch.__version__, transformers.__version__)")
+  echo "torch, transformers before: $BEFORE | after: $AFTER"
+  [ "$BEFORE" = "$AFTER" ] || { echo "torch or transformers changed; stopping" >&2; exit 1; }
+  $PY -c "import dfm_evals, inspect_ai, inspect_evals; print('dfm_evals, inspect_ai, inspect_evals import')"
+  $PY -m pip freeze > /work/cap-pip-freeze.txt
+}
+
+if [ "$MODE" = add-dfm ]; then
+  ls $PY > /dev/null
+  guarded_install "$DFM_EVALS"
+  echo "[$(date -u +%T)] add-dfm done"
+  exit 0
+fi
 
 if [ "$MODE" = setup ]; then
   echo "[$(date -u +%T)] venv"
   $GRPO_PY -m venv /work/venv-cap
   SITE=$($GRPO_PY -c "import site; print(site.getsitepackages()[0])")
   echo "$SITE" > $($PY -c "import site; print(site.getsitepackages()[0])")/venv-grpo.pth
-  BEFORE=$($PY -c "import torch, transformers; print(torch.__version__, transformers.__version__)")
   $PY -m pip install --upgrade pip
-  $PY -m pip install inspect_ai inspect_evals euroeval
-  AFTER=$($PY -c "import torch, transformers; print(torch.__version__, transformers.__version__)")
-  echo "torch, transformers before: $BEFORE | after: $AFTER"
-  [ "$BEFORE" = "$AFTER" ] || { echo "torch or transformers changed; stopping" >&2; exit 1; }
-  $PY -m pip freeze > /work/cap-pip-freeze.txt
+  guarded_install inspect_ai inspect_evals "$DFM_EVALS"
   echo "[$(date -u +%T)] base snapshot"
   $PY -c "from huggingface_hub import snapshot_download; snapshot_download('danish-foundation-models/DFM-Mimir-v1.5', revision='521b40b36a79918014544b970d4c2669ff1530eb', local_dir='$BASE')"
   ls $BASE/config.json > /dev/null
@@ -46,7 +62,7 @@ if [ "$MODE" = smoke ]; then
   echo "[$(date -u +%T)] smoke done: download data/capabilities/base-521b40b3-smoke/ and /work/cap-smoke.log"
   exit 0
 fi
-[ "$MODE" = all ] || { echo "setup, smoke or all" >&2; exit 2; }
+[ "$MODE" = all ] || { echo "setup, add-dfm, smoke or all" >&2; exit 2; }
 
 declare -A MODELS=(
   [base-521b40b3]=$BASE
