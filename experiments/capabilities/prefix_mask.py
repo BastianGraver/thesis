@@ -36,19 +36,29 @@ OUT = paths.DATA / "capabilities"
 SEED = 20261118
 INSTRUCTION = "Answer with the letter of the correct option only."
 ARMS = ("masked", "causal", "patched")
+# Counts generate() calls on prefix_lm models, and how many the patch filled in; a tool that never reaches the
+# patch leaves "filled" unchanged. "model" records dtype and attention of the first patched model.
+STATS = {"calls": 0, "filled": 0, "model": None}
 
 
 def with_prefix_mask(generate):
     """Wrap a generate(self, ...) so a prefix_lm model called without token_type_ids gets attention_mask as them."""
     @functools.wraps(generate)
     def wrapped(self, *args, **kwargs):
-        if getattr(getattr(self, "config", None), "prefix_lm", False) and kwargs.get("token_type_ids") is None:
-            mask = kwargs.get("attention_mask")
-            ids = kwargs.get("input_ids", kwargs.get("inputs", args[0] if args else None))
-            if mask is not None:
-                kwargs["token_type_ids"] = mask.clone()
-            elif ids is not None:
-                kwargs["token_type_ids"] = ids.new_ones(ids.shape)
+        if getattr(getattr(self, "config", None), "prefix_lm", False):
+            STATS["calls"] += 1
+            if STATS["model"] is None:
+                STATS["model"] = {"dtype": str(getattr(self, "dtype", None)),
+                                  "attn": getattr(self.config, "_attn_implementation", None)}
+            if kwargs.get("token_type_ids") is None:
+                mask = kwargs.get("attention_mask")
+                ids = kwargs.get("input_ids", kwargs.get("inputs", args[0] if args else None))
+                if mask is not None:
+                    kwargs["token_type_ids"] = mask.clone()
+                    STATS["filled"] += 1
+                elif ids is not None:
+                    kwargs["token_type_ids"] = ids.new_ones(ids.shape)
+                    STATS["filled"] += 1
         return generate(self, *args, **kwargs)
     wrapped._prefix_mask = True
     return wrapped
@@ -189,6 +199,7 @@ def selftest() -> None:
         def generate(self, *args, **kwargs): return kwargs
 
     gen = with_prefix_mask(Model.generate)
+    STATS.update(calls=0, filled=0, model=None)
     mask = T([0, 1, 1])
     assert gen(Model(True), input_ids=T([5, 6, 7]), attention_mask=mask)["token_type_ids"] == [0, 1, 1]
     assert gen(Model(True), input_ids=T([5, 6, 7]), attention_mask=mask)["token_type_ids"] is not mask
@@ -198,6 +209,8 @@ def selftest() -> None:
     assert gen(Model(True), T([5, 6]))["token_type_ids"] == [1, 1]
     assert gen(Model(True), inputs=T([5, 6]))["token_type_ids"] == [1, 1]
     assert gen._prefix_mask and gen.__name__ == "generate"
+    # 5 prefix_lm calls above, 4 filled (one had explicit token_type_ids); the non-prefix call is not counted
+    assert STATS["calls"] == 5 and STATS["filled"] == 4 and STATS["model"]["dtype"] == "None", STATS
 
     for text, n, want in [("B", 4, "B"), (" C.", 4, "C"), ("**D**", 4, "D"), ("The answer is A", 4, "A"),
                           ("A or B", 4, "A"), ("", 4, None), ("E", 4, None), ("E", 5, "E"), ("Bee", 4, None)]:

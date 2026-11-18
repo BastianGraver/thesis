@@ -1,0 +1,34 @@
+{
+  "masked": {
+    "n": 200,
+    "correct": 173,
+    "accuracy": 0.865,
+    "ci95": [
+      0.8107074954488287,
+      0.9055349202307972
+    ],
+    "unparsed": 0
+  },
+  "causal": {
+    "n": 200,
+    "correct": 122,
+    "accuracy": 0.61,
+    "ci95": [
+      0.5409361758928832,
+      0.6749177028050861
+    ],
+    "unparsed": 0
+  },
+  "patched": {
+    "n": 200,
+    "correct": 173,
+    "accuracy": 0.865,
+    "ci95": [
+      0.8107074954488287,
+      0.9055349202307972
+    ],
+    "unparsed": 0
+  },
+  "patched_equals_masked": 200,
+  "masked_minus_causal": 0.255
+}

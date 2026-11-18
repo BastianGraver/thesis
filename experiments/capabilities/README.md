@@ -21,3 +21,28 @@ On UCloud (from `/work/code/experiments/capabilities/`, after `bash /work/thesis
 ```bash
 nohup env PYTHONUNBUFFERED=1 bash ucloud-prefix-mask-20261118.sh > /work/prefix-mask.log 2>&1 &
 ```
+
+Result (2026-11-18): patched identical to masked on 200/200 for base and GRPO-DFM264; masked above causal by 0.255.
+
+## The subset (`run_capabilities.py`, `compare_capabilities.py`)
+
+Pre-registered 2026-11-18. English and GSM8K through Inspect (`inspect_evals`, `hf/local`), Danish through EuroEval
+(defaults), both in one process after `patch_generate()`; the patch's counters must show every benchmark reached it,
+or the run stops. Output per model in `data/capabilities/<tag>/`. `compare_capabilities.py` gives each benchmark's
+difference against base and the verdict against the 2-point margin (paired per question for Inspect, unpaired from
+EuroEval's standard errors for Danish).
+
+```bash
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/run_capabilities.py --selftest
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/compare_capabilities.py --selftest
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/compare_capabilities.py --base base-521b40b3 --other grpo-dfm264-s42-ckpt40
+```
+
+On UCloud, in order (`setup` installs `inspect_ai`, `inspect_evals`, `euroeval` into `/work/venv-cap` on top of
+`venv-grpo`'s torch and transformers, and stops if either changes):
+
+```bash
+nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh setup > /work/cap-setup.log 2>&1 &
+nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh smoke > /work/cap-smoke.log 2>&1 &
+nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh all > /work/cap-all.log 2>&1 &
+```

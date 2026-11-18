@@ -1,0 +1,28 @@
+nohup: ignoring input
+[11:40:37] preflight
+transformers 5.19.0 | datasets 5.1.0 | torch 2.14.1+cu130
+code c4115c1 | UCloud job 12467923 | NVIDIA B200 | drive ucloud
+[11:40:46] base
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/1119 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 1119/1119 [00:00<00:00, 140622.79 examples/s]
+Generating test split:   0%|          | 0/1172 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1172/1172 [00:00<00:00, 262985.46 examples/s]
+Generating validation split:   0%|          | 0/299 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 299/299 [00:00<00:00, 106432.73 examples/s]
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 12500.37it/s]
+[masked] 22 s
+[causal] 1 s
+[patched] 1 s
+masked   173/200 = 0.865 [0.811, 0.906], unparsed 0
+causal   122/200 = 0.610 [0.541, 0.675], unparsed 0
+patched  173/200 = 0.865 [0.811, 0.906], unparsed 0
+patched identical to masked on 200/200; masked minus causal +0.255
+[11:41:43] GRPO-DFM264 s42 checkpoint 40
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   5%|▍         | 6/131 [00:00<00:03, 37.59it/s]Loading weights:   8%|▊         | 10/131 [00:00<00:08, 14.88it/s]Loading weights:  11%|█▏        | 15/131 [00:02<00:26,  4.31it/s]Loading weights:  16%|█▌        | 21/131 [00:06<00:44,  2.48it/s]Loading weights:  20%|█▉        | 26/131 [00:06<00:29,  3.52it/s]Loading weights:  23%|██▎       | 30/131 [00:07<00:22,  4.42it/s]Loading weights:  26%|██▌       | 34/131 [00:08<00:26,  3.63it/s]Loading weights:  30%|██▉       | 39/131 [00:10<00:29,  3.15it/s]Loading weights:  31%|███▏      | 41/131 [00:10<00:26,  3.45it/s]Loading weights:  34%|███▍      | 45/131 [00:13<00:36,  2.33it/s]Loading weights:  39%|███▉      | 51/131 [00:15<00:30,  2.61it/s]Loading weights:  40%|███▉      | 52/131 [00:16<00:30,  2.60it/s]Loading weights:  44%|████▍     | 58/131 [00:17<00:25,  2.87it/s]Loading weights:  50%|████▉     | 65/131 [00:20<00:23,  2.84it/s]Loading weights:  54%|█████▍    | 71/131 [00:23<00:23,  2.60it/s]Loading weights:  59%|█████▉    | 77/131 [00:25<00:20,  2.60it/s]Loading weights:  62%|██████▏   | 81/131 [00:28<00:22,  2.20it/s]Loading weights:  65%|██████▍   | 85/131 [00:31<00:24,  1.87it/s]Loading weights:  68%|██████▊   | 89/131 [00:32<00:20,  2.01it/s]Loading weights:  71%|███████   | 93/131 [00:35<00:21,  1.74it/s]Loading weights:  72%|███████▏  | 94/131 [00:37<00:24,  1.48it/s]Loading weights:  73%|███████▎  | 95/131 [00:38<00:26,  1.34it/s]Loading weights:  80%|████████  | 105/131 [00:41<00:11,  2.21it/s]Loading weights:  83%|████████▎ | 109/131 [00:44<00:10,  2.01it/s]Loading weights:  84%|████████▍ | 110/131 [00:44<00:10,  2.08it/s]Loading weights:  90%|█████████ | 118/131 [00:45<00:04,  3.15it/s]Loading weights:  96%|█████████▌| 126/131 [00:48<00:01,  3.07it/s]Loading weights: 100%|██████████| 131/131 [00:48<00:00,  2.71it/s]
+[masked] 17 s
+[causal] 1 s
+[patched] 1 s
+masked   172/200 = 0.860 [0.805, 0.901], unparsed 0
+causal   121/200 = 0.605 [0.536, 0.670], unparsed 0
+patched  172/200 = 0.860 [0.805, 0.901], unparsed 0
+patched identical to masked on 200/200; masked minus causal +0.255
+[11:43:07] all done: download data/capabilities/ and /work/prefix-mask.log

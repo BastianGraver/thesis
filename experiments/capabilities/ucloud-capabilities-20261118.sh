@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Capabilities subset (pre-registered, decisions-log 2026-11-18): Inspect (English, GSM8K) and EuroEval (Danish),
+# Mimir's prefix mask through patch_generate(). One GPU.
+#   setup: venv /work/venv-cap (inspect_ai, inspect_evals, euroeval on top of venv-grpo's torch and transformers,
+#          which must stay unchanged) and the base Mimir v1.5 snapshot in /work/cap-base
+#   smoke: base only, 20 questions per Inspect task, one EuroEval iteration
+#   all:   the five models of the pre-registration (a finished task is skipped, so the same command resumes)
+#   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh setup > /work/cap-setup.log 2>&1 &
+#   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh smoke > /work/cap-smoke.log 2>&1 &
+#   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh all > /work/cap-all.log 2>&1 &
+set -euo pipefail
+MODE=${1:?setup, smoke or all}
+GRPO_PY=/work/thesis_work/venv-grpo/bin/python
+PY=/work/venv-cap/bin/python
+C=/work/code/experiments/capabilities
+M=/work/thesis_work/models
+BASE=/work/cap-base
+export CUDA_VISIBLE_DEVICES=0 HF_HOME=/work/hf-home
+export HF_TOKEN=$(cat /work/thesis_work/hf-token)
+
+if [ "$MODE" = setup ]; then
+  echo "[$(date -u +%T)] venv"
+  $GRPO_PY -m venv /work/venv-cap
+  SITE=$($GRPO_PY -c "import site; print(site.getsitepackages()[0])")
+  echo "$SITE" > $($PY -c "import site; print(site.getsitepackages()[0])")/venv-grpo.pth
+  BEFORE=$($PY -c "import torch, transformers; print(torch.__version__, transformers.__version__)")
+  $PY -m pip install --upgrade pip
+  $PY -m pip install inspect_ai inspect_evals euroeval
+  AFTER=$($PY -c "import torch, transformers; print(torch.__version__, transformers.__version__)")
+  echo "torch, transformers before: $BEFORE | after: $AFTER"
+  [ "$BEFORE" = "$AFTER" ] || { echo "torch or transformers changed; stopping" >&2; exit 1; }
+  $PY -m pip freeze > /work/cap-pip-freeze.txt
+  echo "[$(date -u +%T)] base snapshot"
+  $PY -c "from huggingface_hub import snapshot_download; snapshot_download('danish-foundation-models/DFM-Mimir-v1.5', revision='521b40b36a79918014544b970d4c2669ff1530eb', local_dir='$BASE')"
+  ls $BASE/config.json > /dev/null
+  echo "[$(date -u +%T)] setup done"
+  exit 0
+fi
+
+echo "[$(date -u +%T)] preflight ($MODE)"
+ls $PY $BASE/config.json > /dev/null
+echo "code $(git -C /work/code rev-parse --short HEAD) | UCloud job ${UCLOUD_JOB_ID:-unknown} | $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) | drive $(df -h /work/thesis_work | tail -1 | awk '{print $1}')"
+
+if [ "$MODE" = smoke ]; then
+  $PY $C/run_capabilities.py --tag base-521b40b3 --model $BASE --base $BASE --smoke
+  echo "[$(date -u +%T)] smoke done: download data/capabilities/base-521b40b3-smoke/ and /work/cap-smoke.log"
+  exit 0
+fi
+[ "$MODE" = all ] || { echo "setup, smoke or all" >&2; exit 2; }
+
+declare -A MODELS=(
+  [base-521b40b3]=$BASE
+  [grpo-dfm264-s42-ckpt40]=$M/grpo-dfm264-s42/trainer/checkpoint-40
+  [sft264-s42]=$M/sft264-s42/model
+  [dpo264-s42]=$M/dpo264-s42/model
+  [grpo-da112-s42-ckpt40]=$M/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40
+)
+ORDER="base-521b40b3 grpo-dfm264-s42-ckpt40 sft264-s42 dpo264-s42 grpo-da112-s42-ckpt40"
+for t in $ORDER; do ls ${MODELS[$t]}/config.json > /dev/null || { echo "missing $t: ${MODELS[$t]}" >&2; exit 1; }; done
+for t in $ORDER; do
+  echo "[$(date -u +%T)] $t"
+  $PY $C/run_capabilities.py --tag $t --model ${MODELS[$t]} --base $BASE > /work/cap-$t.log 2>&1
+  tail -n 12 /work/cap-$t.log
+done
+echo "[$(date -u +%T)] all done: download data/capabilities/ and /work/cap-*.log, /work/cap-pip-freeze.txt"
