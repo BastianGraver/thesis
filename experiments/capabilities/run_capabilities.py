@@ -77,12 +77,19 @@ def score_value(v, task: str = "") -> float:
     return float(v)
 
 
+def input_hash(inp) -> str:
+    """A string input as before; a message list by role and text only (Inspect gives every message a random id)."""
+    text = inp if isinstance(inp, str) else json.dumps([[role, t] for role, t in inp], ensure_ascii=False)
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
 def compact(samples, task: str = "") -> list[dict]:
     """One row per question: id, a hash of its input (same prompt across models), score, raw score, short answer."""
     rows = []
     for s in samples:
         (score,) = s.scores.values()
-        row = {"id": str(s.id), "hash": hashlib.sha256(str(s.input).encode()).hexdigest()[:16], "raw": score.value,
+        inp = s.input if isinstance(s.input, str) else [(m.role, m.text) for m in s.input]
+        row = {"id": str(s.id), "hash": input_hash(inp), "raw": score.value,
                "answer": (s.output.completion or "")[:200]}
         if task in LABEL_TASKS:
             labels = LABEL_TASKS[task]
@@ -215,6 +222,16 @@ def selftest() -> None:
             self.output = type("O", (), {"completion": "ANSWER: B"})()
     rows = compact([S(1, "C"), S(2, "I")])
     assert [r["score"] for r in rows] == [1.0, 0.0] and rows[0]["id"] == "1" and rows[0]["hash"] != rows[1]["hash"]
+    assert rows[0]["hash"] == hashlib.sha256(b"question 1").hexdigest()[:16]   # string inputs: hash as before
+
+    class M:                                                 # a chat message with a fresh random id per run
+        def __init__(self, role, text):
+            self.role, self.text, self.id = role, text, os.urandom(8).hex()
+    msgs = lambda q: [M("system", "about anatomy"), M("user", "q0"), M("assistant", "Answer: B"), M("user", q)]
+    run1, run2, other = S(1, "C"), S(1, "C"), S(1, "C")
+    run1.input, run2.input, other.input = msgs("q1"), msgs("q1"), msgs("q2")
+    h1, h2, h3 = (compact([x])[0]["hash"] for x in (run1, run2, other))
+    assert h1 == h2 and h1 != h3, "a message list must hash by role and text only"
     rows = compact([S(1, "correct", "correct"), S(2, "correct", "incorrect"), S(3, "", ["incorrect"])], "dala")
     assert [r["score"] for r in rows] == [1.0, 0.0, 0.0] and rows[1]["label"] == "correct"
     assert rows[1]["target"] == "incorrect" and rows[2]["target"] == "incorrect"

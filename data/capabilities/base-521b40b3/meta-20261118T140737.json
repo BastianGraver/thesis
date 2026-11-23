@@ -1,0 +1,47 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "gsm8k",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "3948ebe",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T13:55:02.446946+00:00",
+  "benchmarks": {
+    "gsm8k": {
+      "calls": 42,
+      "filled": 42,
+      "n": 1319,
+      "log": "/work/code/data/capabilities/base-521b40b3/inspect/logs/2026-11-18T13-55-08-00-00_gsm8k_fvYUbPc6rbgMTb28EENWcC.eval",
+      "task": "inspect_evals/gsm8k",
+      "mean": 0.9249431387414708,
+      "task_args": {
+        "fewshot": 0
+      },
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 42
+  },
+  "finished": "2026-11-18T14:07:37.296975+00:00"
+}

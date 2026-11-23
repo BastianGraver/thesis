@@ -1,0 +1,45 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "mmlu",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "3948ebe",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T13:09:56.777025+00:00",
+  "benchmarks": {
+    "mmlu": {
+      "calls": 439,
+      "filled": 439,
+      "n": 14015,
+      "log": "/work/code/data/capabilities/base-521b40b3/inspect/logs/2026-11-18T13-10-05-00-00_mmlu-5-shot_CEp2xFQEX8XC3YyidhVa66.eval",
+      "task": "inspect_evals/mmlu_5_shot",
+      "mean": 0.6596503745986443,
+      "task_args": {},
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 439
+  },
+  "finished": "2026-11-18T13:43:40.167006+00:00"
+}

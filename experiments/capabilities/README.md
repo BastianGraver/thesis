@@ -33,6 +33,11 @@ through Inspect (`hf/local`) after `patch_generate()` (prefix mask and greedy de
 `data/capabilities/<tag>/`. `compare_capabilities.py` gives each benchmark's paired difference against base and the
 verdict against the 2-point margin.
 
+Every model loads in bfloat16 (trainer checkpoints are saved in float32; code 12204bd). Runs up to 12204bd hashed
+MMLU's message-list prompts with Inspect's random message ids; `rehash_inputs.py` re-hashes them by role and text from
+the run's own Inspect log into `<tag>/inspect/mmlu.input-hash.jsonl`, which `compare_capabilities.py` uses when present.
+Result for GRPO-DFM264 and GRPO-DA112: decisions-log 2026-11-23.
+
 ```bash
 PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/run_capabilities.py --selftest
 PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/capabilities/compare_capabilities.py --selftest

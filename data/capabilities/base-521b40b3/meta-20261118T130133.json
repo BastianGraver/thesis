@@ -1,0 +1,31 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "boolq",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "3948ebe",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T13:01:33.804832+00:00",
+  "benchmarks": {},
+  "patched_model": null,
+  "greedy_enforced": {
+    "on": true,
+    "changed": 0
+  },
+  "finished": "2026-11-18T13:01:33.805269+00:00"
+}

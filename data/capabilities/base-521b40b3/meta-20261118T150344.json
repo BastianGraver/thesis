@@ -1,0 +1,45 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "multi_wiki_qa",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "3948ebe",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T15:00:30.127892+00:00",
+  "benchmarks": {
+    "multi_wiki_qa": {
+      "calls": 65,
+      "filled": 65,
+      "n": 2048,
+      "log": "/work/code/data/capabilities/base-521b40b3/inspect/logs/2026-11-18T15-00-36-00-00_multi-wiki-qa_A4KhdqmvTRcfuXQ8tzQJ8z.eval",
+      "task": "dfm_evals/multi_wiki_qa",
+      "mean": 0.6689453125,
+      "task_args": {},
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 65
+  },
+  "finished": "2026-11-18T15:03:44.649377+00:00"
+}

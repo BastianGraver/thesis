@@ -1,0 +1,47 @@
+{
+  "tag": "grpo-dfm264-s42-ckpt40",
+  "model": "/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "gsm8k",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "12204bd",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T16:49:05.999364+00:00",
+  "benchmarks": {
+    "gsm8k": {
+      "calls": 42,
+      "filled": 42,
+      "n": 1319,
+      "log": "/work/code/data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T16-49-12-00-00_gsm8k_itwZtWaZQveheUDDFKpB24.eval",
+      "task": "inspect_evals/gsm8k",
+      "mean": 0.9264594389689158,
+      "task_args": {
+        "fewshot": 0
+      },
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 42
+  },
+  "finished": "2026-11-18T17:03:48.391988+00:00"
+}

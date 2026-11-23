@@ -1,0 +1,45 @@
+{
+  "tag": "grpo-dfm264-s42-ckpt40",
+  "model": "/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "arc_challenge",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "12204bd",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T16:37:57.920479+00:00",
+  "benchmarks": {
+    "arc_challenge": {
+      "calls": 37,
+      "filled": 37,
+      "n": 1172,
+      "log": "/work/code/data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T16-38-04-00-00_arc-challenge_3r9MeniPB5EweLWHJYNqQK.eval",
+      "task": "inspect_evals/arc_challenge",
+      "mean": 0.8643344709897611,
+      "task_args": {},
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 37
+  },
+  "finished": "2026-11-18T16:48:51.943032+00:00"
+}

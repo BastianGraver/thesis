@@ -1,0 +1,64 @@
+nohup: ignoring input
+[15:52:32] preflight (run)
+code 12204bd | UCloud job 12467923 | NVIDIA B200 | drive ucloud
+[15:52:32] base-521b40b3 boolq
+[skip] boolq
+[15:52:45] base-521b40b3 winogrande
+[skip] winogrande
+[15:52:58] base-521b40b3 hellaswag
+[skip] hellaswag
+[15:53:11] base-521b40b3 mmlu
+[skip] mmlu
+[15:53:24] base-521b40b3 arc_challenge
+[skip] arc_challenge
+[15:53:37] base-521b40b3 gsm8k
+[skip] gsm8k
+[15:53:50] base-521b40b3 dala
+[skip] dala
+[15:54:03] base-521b40b3 piqa_da
+[skip] piqa_da
+[15:54:17] base-521b40b3 ifeval_da
+[skip] ifeval_da
+[15:54:30] base-521b40b3 multi_wiki_qa
+[skip] multi_wiki_qa
+[15:54:43] grpo-dfm264-s42-ckpt40 boolq
+[boolq] n 3270, mean 0.9193, generate() calls 103
+[15:56:37] grpo-dfm264-s42-ckpt40 winogrande
+[winogrande] n 1267, mean 0.7948, generate() calls 40
+[15:57:36] grpo-dfm264-s42-ckpt40 hellaswag
+[hellaswag] n 10042, mean 0.7843, generate() calls 315
+[16:05:35] grpo-dfm264-s42-ckpt40 mmlu
+[mmlu] n 14015, mean 0.6656, generate() calls 439
+[16:37:45] grpo-dfm264-s42-ckpt40 arc_challenge
+[arc_challenge] n 1172, mean 0.8643, generate() calls 37
+[16:48:54] grpo-dfm264-s42-ckpt40 gsm8k
+[gsm8k] n 1319, mean 0.9265, generate() calls 42
+[17:03:50] grpo-dfm264-s42-ckpt40 dala
+[dala] n 2048, mean 0.9688, generate() calls 65
+[17:05:06] grpo-dfm264-s42-ckpt40 piqa_da
+[piqa_da] n 108, mean 0.7037, generate() calls 4
+[17:05:33] grpo-dfm264-s42-ckpt40 ifeval_da
+[ifeval_da] n 541, mean 0.6654, generate() calls 18
+[17:54:51] grpo-dfm264-s42-ckpt40 multi_wiki_qa
+[multi_wiki_qa] n 2048, mean 0.6709, generate() calls 65
+[17:58:12] grpo-da112-s42-ckpt40 boolq
+[boolq] n 3270, mean 0.9177, generate() calls 103
+[18:00:48] grpo-da112-s42-ckpt40 winogrande
+[winogrande] n 1267, mean 0.7948, generate() calls 40
+[18:01:48] grpo-da112-s42-ckpt40 hellaswag
+[hellaswag] n 10042, mean 0.7851, generate() calls 315
+[18:09:33] grpo-da112-s42-ckpt40 mmlu
+[mmlu] n 14015, mean 0.6676, generate() calls 439
+[18:41:18] grpo-da112-s42-ckpt40 arc_challenge
+[arc_challenge] n 1172, mean 0.8660, generate() calls 37
+[18:52:51] grpo-da112-s42-ckpt40 gsm8k
+[gsm8k] n 1319, mean 0.9257, generate() calls 42
+[19:06:19] grpo-da112-s42-ckpt40 dala
+[dala] n 2048, mean 0.9697, generate() calls 65
+[19:07:35] grpo-da112-s42-ckpt40 piqa_da
+[piqa_da] n 108, mean 0.6481, generate() calls 4
+[19:08:02] grpo-da112-s42-ckpt40 ifeval_da
+[ifeval_da] n 541, mean 0.6876, generate() calls 18
+[20:00:16] grpo-da112-s42-ckpt40 multi_wiki_qa
+[multi_wiki_qa] n 2048, mean 0.6680, generate() calls 65
+[20:03:45] all done: download data/capabilities/ and /work/cap-*.log, /work/cap-pip-freeze.txt

@@ -1,0 +1,45 @@
+{
+  "tag": "grpo-da112-s42-ckpt40",
+  "model": "/work/thesis_work/models/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "ifeval_da",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "12204bd",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T19:08:13.547450+00:00",
+  "benchmarks": {
+    "ifeval_da": {
+      "calls": 18,
+      "filled": 18,
+      "n": 541,
+      "log": "/work/code/data/capabilities/grpo-da112-s42-ckpt40/inspect/logs/2026-11-18T19-08-18-00-00_ifeval-da_BGadyNFgJ42uYY9k3fdL2C.eval",
+      "task": "dfm_evals/ifeval-da",
+      "mean": 0.6876155268022182,
+      "task_args": {},
+      "max_tokens": 3072
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 18
+  },
+  "finished": "2026-11-18T20:00:12.918132+00:00"
+}

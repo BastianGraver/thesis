@@ -23,12 +23,20 @@ OUT = paths.DATA / "capabilities"
 
 
 def rows(tag: str, task: str) -> dict[str, dict]:
+    """Per-question rows; the input hash from <task>.input-hash.jsonl where rehash_inputs.py wrote one."""
     f = OUT / tag / "inspect" / f"{task}.jsonl"
-    return {r["id"]: r for r in map(json.loads, f.read_text(encoding="utf-8").splitlines())}
+    out = {r["id"]: r for r in map(json.loads, f.read_text(encoding="utf-8").splitlines())}
+    side = f.with_name(f"{task}.input-hash.jsonl")
+    if side.exists():
+        hashes = {r["id"]: r["hash"] for r in map(json.loads, side.read_text(encoding="utf-8").splitlines())}
+        if sorted(hashes) != sorted(out):
+            raise SystemExit(f"{side}: ids differ from {f.name}")
+        out = {i: {**r, "hash": hashes[i]} for i, r in out.items()}
+    return out
 
 
 def compare(base: str, other: str) -> dict:
-    tasks = sorted(f.stem for f in (OUT / base / "inspect").glob("*.jsonl"))
+    tasks = sorted(f.stem for f in (OUT / base / "inspect").glob("*.jsonl") if "." not in f.stem)  # not side files
     return {"base": base, "other": other, "margin": MARGIN,
             "tasks": {t: paired(rows(base, t), rows(other, t), True) for t in tasks}}
 

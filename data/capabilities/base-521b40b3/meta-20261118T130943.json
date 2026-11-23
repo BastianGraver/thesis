@@ -1,0 +1,47 @@
+{
+  "tag": "base-521b40b3",
+  "model": "/work/cap-base",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "hellaswag",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "3948ebe",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12467923",
+  "started": "2026-11-18T13:02:42.249672+00:00",
+  "benchmarks": {
+    "hellaswag": {
+      "calls": 315,
+      "filled": 315,
+      "n": 10042,
+      "log": "/work/code/data/capabilities/base-521b40b3/inspect/logs/2026-11-18T13-02-48-00-00_hellaswag_49niRzJsMm7vudM7h5dzTA.eval",
+      "task": "inspect_evals/hellaswag",
+      "mean": 0.7902808205536745,
+      "task_args": {
+        "shuffle": false
+      },
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 315
+  },
+  "finished": "2026-11-18T13:09:43.993777+00:00"
+}

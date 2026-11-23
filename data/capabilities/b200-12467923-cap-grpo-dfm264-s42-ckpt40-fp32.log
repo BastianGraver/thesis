@@ -1,0 +1,719 @@
+template: '<bos><|turn>user\nHvad er hovedstaden i Danmark?<turn|>\n<|turn>model\n'
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   1%|          | 1/131 [00:00<00:35,  3.71it/s]Loading weights:  17%|█▋        | 22/131 [00:00<00:01, 74.28it/s]Loading weights:  36%|███▌      | 47/131 [00:00<00:00, 130.71it/s]Loading weights:  54%|█████▍    | 71/131 [00:00<00:00, 163.78it/s]Loading weights:  74%|███████▍  | 97/131 [00:00<00:00, 193.08it/s]Loading weights:  93%|█████████▎| 122/131 [00:00<00:00, 209.21it/s]Loading weights: 100%|██████████| 131/131 [00:01<00:00, 126.12it/s]
+Loading dataset google/boolq from Hugging Face...
+Saving the dataset (0/1 shards):   0%|          | 0/3270 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 987285.78 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 3270/3270 [00:00<00:00, 961740.00 examples/s]
+╭──────────────────────────────────────────────────────────────────────────────╮
+│boolq (3,270 samples): hf/local                                               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+max_tokens: 1024, temperature: 0.0, log_buffer: 163, shuffle: False, dataset:   
+google/boolq                                                                    
+                                                                                
+total time:        0:03:43                                                      
+hf/local           1,262,840 tokens [I: 1,256,300, O: 6,540]                    
+                                                                                
+pattern                                                                         
+accuracy  0.919                                                                 
+stderr    0.005                                                                 
+                                                                                
+Log:                                                                            
+../../data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T15-04-06-
+00-00_boolq_NskmNw8UYcCn4sDMUfefQ9.eval                                         
+                                                                                [boolq] n 3270, mean 0.9190, generate() calls 103
+done: /work/code/data/capabilities/grpo-dfm264-s42-ckpt40; patched model {'dtype': 'torch.float32', 'attn': 'sdpa'}; greedy changed 103 calls
+template: '<bos><|turn>user\nHvad er hovedstaden i Danmark?<turn|>\n<|turn>model\n'
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   1%|          | 1/131 [00:00<00:18,  7.08it/s]Loading weights:  31%|███       | 40/131 [00:00<00:00, 197.85it/s]Loading weights:  60%|█████▉    | 78/131 [00:00<00:00, 270.93it/s]Loading weights:  92%|█████████▏| 120/131 [00:00<00:00, 326.06it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 219.25it/s]
+Loading dataset allenai/winogrande from Hugging Face...
+Saving the dataset (0/1 shards):   0%|          | 0/1267 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 1267/1267 [00:00<00:00, 474438.28 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 1267/1267 [00:00<00:00, 455449.36 examples/s]
+Loading dataset allenai/winogrande from Hugging Face...
+Saving the dataset (0/1 shards):   0%|          | 0/40398 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 40398/40398 [00:00<00:00, 4070275.36 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 40398/40398 [00:00<00:00, 4013109.11 examples/s]
+╭──────────────────────────────────────────────────────────────────────────────╮
+│winogrande (1,267 samples): hf/local                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+max_tokens: 1024, temperature: 0.0, log_buffer: 63, fewshot: 5, dataset:        
+allenai/winogrande                                                              
+                                                                                
+total time:         0:01:27                                                     
+hf/local            428,315 tokens [I: 423,247, O: 5,068]                       
+                                                                                
+choice                                                                          
+accuracy  0.793                                                                 
+stderr    0.011                                                                 
+                                                                                
+Log:                                                                            
+../../data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T15-08-30-
+00-00_winogrande_fDnZiwWpDJ7P7w8ahqanWT.eval                                    
+                                                                                [winogrande] n 1267, mean 0.7932, generate() calls 40
+done: /work/code/data/capabilities/grpo-dfm264-s42-ckpt40; patched model {'dtype': 'torch.float32', 'attn': 'sdpa'}; greedy changed 40 calls
+template: '<bos><|turn>user\nHvad er hovedstaden i Danmark?<turn|>\n<|turn>model\n'
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   1%|          | 1/131 [00:00<00:18,  7.19it/s]Loading weights:  29%|██▉       | 38/131 [00:00<00:00, 188.00it/s]Loading weights:  59%|█████▉    | 77/131 [00:00<00:00, 268.24it/s]Loading weights:  90%|█████████ | 118/131 [00:00<00:00, 318.58it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 219.05it/s]
+Loading dataset Rowan/hellaswag from Hugging Face...
+Saving the dataset (0/1 shards):   0%|          | 0/10042 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 10042/10042 [00:00<00:00, 855299.03 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 10042/10042 [00:00<00:00, 846634.12 examples/s]
+╭──────────────────────────────────────────────────────────────────────────────╮
+│hellaswag (10,042 samples): hf/local                                          │
+╰──────────────────────────────────────────────────────────────────────────────╯
+max_tokens: 1024, temperature: 0.0, log_buffer: 502, shuffle: False, dataset:   
+Rowan/hellaswag                                                                 
+                                                                                
+total time:       0:11:02                                                       
+hf/local          3,191,172 tokens [I: 3,120,348, O: 70,824]                    
+                                                                                
+choice                                                                          
+accuracy  0.783                                                                 
+stderr    0.004                                                                 
+                                                                                
+Log:                                                                            
+../../data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T15-10-22-
+00-00_hellaswag_DuRBLR7Pw4tKQY5zZBuZD6.eval                                     
+                                                                                [hellaswag] n 10042, mean 0.7827, generate() calls 315
+done: /work/code/data/capabilities/grpo-dfm264-s42-ckpt40; patched model {'dtype': 'torch.float32', 'attn': 'sdpa'}; greedy changed 315 calls
+template: '<bos><|turn>user\nHvad er hovedstaden i Danmark?<turn|>\n<|turn>model\n'
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   1%|          | 1/131 [00:00<00:17,  7.54it/s]Loading weights:  30%|██▉       | 39/131 [00:00<00:00, 200.08it/s]Loading weights:  59%|█████▉    | 77/131 [00:00<00:00, 276.12it/s]Loading weights:  92%|█████████▏| 120/131 [00:00<00:00, 332.07it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 226.58it/s]
+Loading dataset cais/mmlu from Hugging Face...
+Saving the dataset (0/1 shards):   0%|          | 0/285 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 285/285 [00:00<00:00, 125988.26 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 285/285 [00:00<00:00, 121481.37 examples/s]
+Loading dataset cais/mmlu from Hugging Face...
+Saving the dataset (0/1 shards):   0%|          | 0/14042 [00:00<?, ? examples/s]Saving the dataset (1/1 shards): 100%|██████████| 14042/14042 [00:00<00:00, 2029231.56 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 14042/14042 [00:00<00:00, 2001169.41 examples/s]
+[W1118 16:25:56.622024549 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1598029824 bytes (free: 138870784, total: 191545606144).
+[W1118 16:25:59.025527187 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1598029824 bytes (free: 1191641088, total: 191545606144).
+[W1118 16:26:00.610319604 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1189085184 bytes (free: 782696448, total: 191545606144).
+[W1118 16:26:00.610556470 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 1189085184 bytes (free: 782696448, total: 191545606144).
+[W1118 16:26:09.187177848 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 442499072 bytes (free: 338100224, total: 191545606144).
+[W1118 16:26:09.187682547 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 442499072 bytes (free: 340197376, total: 191545606144).
+╭──────────────────────────────────────────────────────────────────────────────╮
+│mmlu_5_shot (14,015 samples): hf/local                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:22… │
+│ in task_run                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run                                                                       │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_util/_async.py:135   │
+│ in __aexit__                                                                 │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_util/_async.py:124   │
+│ in __exit__                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_util/_async.py:188   │
+│ in raise_unwrapped                                                           │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/scheduler… │
+│ in run_one                                                                   │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:18… │
+│ in run_sample                                                                │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:26… │
+│ in task_run_sample                                                           │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:38… │
+│ in _task_run_sample_attempt                                                  │
+│                                                                              │
+│                          ... 853 frames hidden ...                           │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/anyio/_core/_tasks… │
+│ in _run_coro                                                                 │
+│                                                                              │
+│   324 │   │                                                                  │
+│   325 │   │   with self._cancel_scope:                                       │
+│   326 │   │   │   try:                                                       │
+│ ❱ 327 │   │   │   │   retval = await self._coro                              │
+│   328 │   │   │   except BaseException as exc:                               │
+│   329 │   │   │   │   self._exception = exc                                  │
+│   330 │   │   │   │   raise                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:32… │
+│ in run                                                                       │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/solver/_plan.py:109   │
+│ in __call__                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_evals/mmlu/mmlu.py:199   │
+│ in solve                                                                     │
+│                                                                              │
+│   196 │   │                                                                  │
+│   197 │   │   # Create and invoke the multiple_choice solver with computed m │
+│   198 │   │   base_solver = multiple_choice(cot=cot, max_tokens=max_tokens)  │
+│ ❱ 199 │   │   return await base_solver(state, generate)                      │
+│   200 │                                                                      │
+│   201 │   return solve                                                       │
+│   202                                                                        │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/solver/_multiple_cho… │
+│ in solve                                                                     │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/run.py:15… │
+│ in generate                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/_eval/task/generate.… │
+│ in task_generate                                                             │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_model.py:1091  │
+│ in generate                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_model.py:1157  │
+│ in _generate_prepared                                                        │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_model.py:2174  │
+│ in _generate                                                                 │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/tenacity/asyncio/__init__.py:193 │
+│ in async_wrapped                                                             │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/tenacity/asyncio/__init__.py:112 │
+│ in __call__                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/tenacity/asyncio/__init__.py:157 │
+│ in iter                                                                      │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/tenacity/_utils.py:111 in inner  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/tenacity/__init__.py:393 in      │
+│ <lambda>                                                                     │
+│                                                                              │
+│ /usr/lib/python3.12/concurrent/futures/_base.py:449 in result                │
+│                                                                              │
+│   446 │   │   │   │   if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]: │
+│   447 │   │   │   │   │   raise CancelledError()                             │
+│   448 │   │   │   │   elif self._state == FINISHED:                          │
+│ ❱ 449 │   │   │   │   │   return self.__get_result()                         │
+│   450 │   │   │   │                                                          │
+│   451 │   │   │   │   self._condition.wait(timeout)                          │
+│   452                                                                        │
+│                                                                              │
+│ /usr/lib/python3.12/concurrent/futures/_base.py:401 in __get_result          │
+│                                                                              │
+│   398 │   def __get_result(self):                                            │
+│   399 │   │   if self._exception:                                            │
+│   400 │   │   │   try:                                                       │
+│ ❱ 401 │   │   │   │   raise self._exception                                  │
+│   402 │   │   │   finally:                                                   │
+│   403 │   │   │   │   # Break a reference cycle with the exception in self._ │
+│   404 │   │   │   │   self = None                                            │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/tenacity/asyncio/__init__.py:116 │
+│ in __call__                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_model.py:1993  │
+│ in generate                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_model.py:1917  │
+│ in send                                                                      │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_providers/hf.… │
+│ in generate                                                                  │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_providers/hf.… │
+│ in batched_generate                                                          │
+│                                                                              │
+│ /usr/lib/python3.12/concurrent/futures/_base.py:456 in result                │
+│                                                                              │
+│   453 │   │   │   │   if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]: │
+│   454 │   │   │   │   │   raise CancelledError()                             │
+│   455 │   │   │   │   elif self._state == FINISHED:                          │
+│ ❱ 456 │   │   │   │   │   return self.__get_result()                         │
+│   457 │   │   │   │   else:                                                  │
+│   458 │   │   │   │   │   raise TimeoutError()                               │
+│   459 │   │   finally:                                                       │
+│                                                                              │
+│ /usr/lib/python3.12/concurrent/futures/_base.py:401 in __get_result          │
+│                                                                              │
+│   398 │   def __get_result(self):                                            │
+│   399 │   │   if self._exception:                                            │
+│   400 │   │   │   try:                                                       │
+│ ❱ 401 │   │   │   │   raise self._exception                                  │
+│   402 │   │   │   finally:                                                   │
+│   403 │   │   │   │   # Break a reference cycle with the exception in self._ │
+│   404 │   │   │   │   self = None                                            │
+│                                                                              │
+│ /work/venv-cap/lib/python3.12/site-packages/inspect_ai/model/_providers/hf.… │
+│ in _generate_batch                                                           │
+│                                                                              │
+│ /work/code/experiments/capabilities/prefix_mask.py:72 in wrapped             │
+│                                                                              │
+│    69 │   │   │   │   for k in SAMPLING:                                     │
+│    70 │   │   │   │   │   kwargs.pop(k, None)                                │
+│    71 │   │   │   │   kwargs["do_sample"] = False                            │
+│ ❱  72 │   │   return generate(self, *args, **kwargs)                         │
+│    73 │   wrapped._prefix_mask = True                                        │
+│    74 │   return wrapped                                                     │
+│    75                                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/utils/_conte… │
+│ in decorate_context                                                          │
+│                                                                              │
+│   121 │   def decorate_context(*args, **kwargs):                             │
+│   122 │   │   # pyrefly: ignore [bad-context-manager]                        │
+│   123 │   │   with ctx_factory():                                            │
+│ ❱ 124 │   │   │   return func(*args, **kwargs)                               │
+│   125 │                                                                      │
+│   126 │   return decorate_context                                            │
+│   127                                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/gener… │
+│ in generate                                                                  │
+│                                                                              │
+│   2979 │   │   model_kwargs["use_cache"] = generation_config.use_cache       │
+│   2980 │   │                                                                 │
+│   2981 │   │   # 9. Call generation mode                                     │
+│ ❱ 2982 │   │   result = decoding_method(                                     │
+│   2983 │   │   │   self,                                                     │
+│   2984 │   │   │   input_ids,                                                │
+│   2985 │   │   │   logits_processor=prepared_logits_processor,               │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/gener… │
+│ in _sample                                                                   │
+│                                                                              │
+│   3179 │   │   )                                                             │
+│   3180 │   │                                                                 │
+│   3181 │   │   prefill_consumed = False                                      │
+│ ❱ 3182 │   │   outputs = self._prefill(                                      │
+│   3183 │   │   │   input_ids,                                                │
+│   3184 │   │   │   generation_config,                                        │
+│   3185 │   │   │   model_kwargs,                                             │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/gener… │
+│ in _prefill                                                                  │
+│                                                                              │
+│   4290 │   │   │   │   is_first_iteration=is_first_iteration,                │
+│   4291 │   │   │   │   **model_kwargs,                                       │
+│   4292 │   │   │   )                                                         │
+│ ❱ 4293 │   │   │   return self(**model_inputs, return_dict=True)             │
+│   4294 │   │                                                                 │
+│   4295 │   │   # Chunked prefill (for very large contexts)                   │
+│   4296 │   │   else:                                                         │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _wrapped_call_impl                                                        │
+│                                                                              │
+│   1780 │   │   if self._compiled_call_impl is not None:                      │
+│   1781 │   │   │   return self._compiled_call_impl(*args, **kwargs)  # type: │
+│   1782 │   │   else:                                                         │
+│ ❱ 1783 │   │   │   return self._call_impl(*args, **kwargs)                   │
+│   1784 │                                                                     │
+│   1785 │   # torchrec tests the code consistency with the following code     │
+│   1786 │   # fmt: off                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _call_impl                                                                │
+│                                                                              │
+│   1791 │   │   if not (self._backward_hooks or self._backward_pre_hooks or s │
+│   1792 │   │   │   │   or _global_backward_pre_hooks or _global_backward_hoo │
+│   1793 │   │   │   │   or _global_forward_hooks or _global_forward_pre_hooks │
+│ ❱ 1794 │   │   │   return forward_call(*args, **kwargs)                      │
+│   1795 │   │                                                                 │
+│   1796 │   │   result = None                                                 │
+│   1797 │   │   called_always_called_hooks = set()                            │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/utils… │
+│ in wrapper                                                                   │
+│                                                                              │
+│    940 │   │   return_dict_passed = kwargs.pop("return_dict", return_dict)   │
+│    941 │   │   if return_dict_passed is not None:                            │
+│    942 │   │   │   return_dict = return_dict_passed                          │
+│ ❱  943 │   │   output = func(self, *args, **kwargs)                          │
+│    944 │   │   if not return_dict and not isinstance(output, tuple):         │
+│    945 │   │   │   output = output.to_tuple()                                │
+│    946 │   │   return output                                                 │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/model… │
+│ in forward                                                                   │
+│                                                                              │
+│   562 │   │   │   Per-position bidirectional/causal indicator. Tokens with ` │
+│   563 │   │   │   form a single bidirectional block; all other positions are │
+│   564 │   │   """                                                            │
+│ ❱ 565 │   │   outputs: BaseModelOutputWithPast = self.model(                 │
+│   566 │   │   │   input_ids=input_ids,                                       │
+│   567 │   │   │   attention_mask=attention_mask,                             │
+│   568 │   │   │   position_ids=position_ids,                                 │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _wrapped_call_impl                                                        │
+│                                                                              │
+│   1780 │   │   if self._compiled_call_impl is not None:                      │
+│   1781 │   │   │   return self._compiled_call_impl(*args, **kwargs)  # type: │
+│   1782 │   │   else:                                                         │
+│ ❱ 1783 │   │   │   return self._call_impl(*args, **kwargs)                   │
+│   1784 │                                                                     │
+│   1785 │   # torchrec tests the code consistency with the following code     │
+│   1786 │   # fmt: off                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _call_impl                                                                │
+│                                                                              │
+│   1791 │   │   if not (self._backward_hooks or self._backward_pre_hooks or s │
+│   1792 │   │   │   │   or _global_backward_pre_hooks or _global_backward_hoo │
+│   1793 │   │   │   │   or _global_forward_hooks or _global_forward_pre_hooks │
+│ ❱ 1794 │   │   │   return forward_call(*args, **kwargs)                      │
+│   1795 │   │                                                                 │
+│   1796 │   │   result = None                                                 │
+│   1797 │   │   called_always_called_hooks = set()                            │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/utils… │
+│ in wrapper                                                                   │
+│                                                                              │
+│   1078 │   │   │   │   ):                                                    │
+│   1079 │   │   │   │   │   output = func(self, *args, **kwargs)              │
+│   1080 │   │   │   else:                                                     │
+│ ❱ 1081 │   │   │   │   output = func(self, *args, **kwargs)                  │
+│   1082 │   │   # Restore original config value                               │
+│   1083 │   │   finally:                                                      │
+│   1084 │   │   │   if is_causal is not None:                                 │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/utils… │
+│ in wrapper                                                                   │
+│                                                                              │
+│   284 │   │   │                                                              │
+│   285 │   │   │   # Run the forward                                          │
+│   286 │   │   │   try:                                                       │
+│ ❱ 287 │   │   │   │   outputs = func(self, *args, **kwargs)                  │
+│   288 │   │   │   # Reset the states                                         │
+│   289 │   │   │   finally:                                                   │
+│   290 │   │   │   │   _active_collector.reset(output_token)                  │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/model… │
+│ in forward                                                                   │
+│                                                                              │
+│   510 │   │   │                                                              │
+│   511 │   │   │   cycle_offset = (high_cycle_idx * (self.config.L_cycles + 1 │
+│   512 │   │   │                                                              │
+│ ❱ 513 │   │   │   hidden_states_high_cycle = self.H_module(                  │
+│   514 │   │   │   │   hidden_states_high_cycle + hidden_states_low_cycle.to( │
+│   515 │   │   │   │   attention_mask=attention_mask,                         │
+│   516 │   │   │   │   past_key_values=past_key_values,                       │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _wrapped_call_impl                                                        │
+│                                                                              │
+│   1780 │   │   if self._compiled_call_impl is not None:                      │
+│   1781 │   │   │   return self._compiled_call_impl(*args, **kwargs)  # type: │
+│   1782 │   │   else:                                                         │
+│ ❱ 1783 │   │   │   return self._call_impl(*args, **kwargs)                   │
+│   1784 │                                                                     │
+│   1785 │   # torchrec tests the code consistency with the following code     │
+│   1786 │   # fmt: off                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _call_impl                                                                │
+│                                                                              │
+│   1791 │   │   if not (self._backward_hooks or self._backward_pre_hooks or s │
+│   1792 │   │   │   │   or _global_backward_pre_hooks or _global_backward_hoo │
+│   1793 │   │   │   │   or _global_forward_hooks or _global_forward_pre_hooks │
+│ ❱ 1794 │   │   │   return forward_call(*args, **kwargs)                      │
+│   1795 │   │                                                                 │
+│   1796 │   │   result = None                                                 │
+│   1797 │   │   called_always_called_hooks = set()                            │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/model… │
+│ in forward                                                                   │
+│                                                                              │
+│   291 │   │   **kwargs: Unpack[TransformersKwargs],                          │
+│   292 │   ) -> torch.Tensor:                                                 │
+│   293 │   │   for layer in self.layers:                                      │
+│ ❱ 294 │   │   │   hidden_states = layer(                                     │
+│   295 │   │   │   │   hidden_states,                                         │
+│   296 │   │   │   │   attention_mask=attention_mask,                         │
+│   297 │   │   │   │   past_key_values=past_key_values,                       │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/model… │
+│ in __call__                                                                  │
+│                                                                              │
+│   107 │   │   │   │   logger.warning_once(message)                           │
+│   108 │   │   │                                                              │
+│   109 │   │   │   return self._gradient_checkpointing_func(partial(super()._ │
+│ ❱ 110 │   │   return super().__call__(*args, **kwargs)                       │
+│   111                                                                        │
+│   112                                                                        │
+│   113 @auto_docstring                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _wrapped_call_impl                                                        │
+│                                                                              │
+│   1780 │   │   if self._compiled_call_impl is not None:                      │
+│   1781 │   │   │   return self._compiled_call_impl(*args, **kwargs)  # type: │
+│   1782 │   │   else:                                                         │
+│ ❱ 1783 │   │   │   return self._call_impl(*args, **kwargs)                   │
+│   1784 │                                                                     │
+│   1785 │   # torchrec tests the code consistency with the following code     │
+│   1786 │   # fmt: off                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _call_impl                                                                │
+│                                                                              │
+│   1791 │   │   if not (self._backward_hooks or self._backward_pre_hooks or s │
+│   1792 │   │   │   │   or _global_backward_pre_hooks or _global_backward_hoo │
+│   1793 │   │   │   │   or _global_forward_hooks or _global_forward_pre_hooks │
+│ ❱ 1794 │   │   │   return forward_call(*args, **kwargs)                      │
+│   1795 │   │                                                                 │
+│   1796 │   │   result = None                                                 │
+│   1797 │   │   called_always_called_hooks = set()                            │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/model… │
+│ in forward                                                                   │
+│                                                                              │
+│   252 │   │   residual = hidden_states                                       │
+│   253 │   │   hidden_states = self.input_layernorm(hidden_states)            │
+│   254 │   │   # Self Attention                                               │
+│ ❱ 255 │   │   hidden_states, _ = self.self_attn(                             │
+│   256 │   │   │   hidden_states=hidden_states,                               │
+│   257 │   │   │   attention_mask=attention_mask,                             │
+│   258 │   │   │   position_ids=position_ids,                                 │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _wrapped_call_impl                                                        │
+│                                                                              │
+│   1780 │   │   if self._compiled_call_impl is not None:                      │
+│   1781 │   │   │   return self._compiled_call_impl(*args, **kwargs)  # type: │
+│   1782 │   │   else:                                                         │
+│ ❱ 1783 │   │   │   return self._call_impl(*args, **kwargs)                   │
+│   1784 │                                                                     │
+│   1785 │   # torchrec tests the code consistency with the following code     │
+│   1786 │   # fmt: off                                                        │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/torch/nn/modules/m… │
+│ in _call_impl                                                                │
+│                                                                              │
+│   1791 │   │   if not (self._backward_hooks or self._backward_pre_hooks or s │
+│   1792 │   │   │   │   or _global_backward_pre_hooks or _global_backward_hoo │
+│   1793 │   │   │   │   or _global_forward_hooks or _global_forward_pre_hooks │
+│ ❱ 1794 │   │   │   return forward_call(*args, **kwargs)                      │
+│   1795 │   │                                                                 │
+│   1796 │   │   result = None                                                 │
+│   1797 │   │   called_always_called_hooks = set()                            │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/model… │
+│ in forward                                                                   │
+│                                                                              │
+│   210 │   │   attention_interface: Callable = ALL_ATTENTION_FUNCTIONS.get_in │
+│   211 │   │   │   self.config._attn_implementation, eager_attention_forward  │
+│   212 │   │   )                                                              │
+│ ❱ 213 │   │   attn_output, attn_weights = attention_interface(               │
+│   214 │   │   │   self,                                                      │
+│   215 │   │   │   query_states,                                              │
+│   216 │   │   │   key_states,                                                │
+│                                                                              │
+│ /work/thesis_work/venv-grpo/lib/python3.12/site-packages/transformers/integ… │
+│ in sdpa_attention_forward                                                    │
+│                                                                              │
+│   167 │   │   attention_mask = create_position_bias_mask(position_bias, atte │
+│   168 │   │   is_causal = False                                              │
+│   169 │                                                                      │
+│ ❱ 170 │   attn_output = torch.nn.functional.scaled_dot_product_attention(    │
+│   171 │   │   query,                                                         │
+│   172 │   │   key,                                                           │
+│   173 │   │   value,                                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+OutOfMemoryError: CUDA out of memory. Tried to allocate 1.11 GiB. GPU 0 has a   
+total capacity of 178.39 GiB of which 746.44 MiB is free. Including non-PyTorch 
+memory, this process has 177.65 GiB memory in use. Of the allocated memory      
+142.07 GiB is allocated by PyTorch, and 34.81 GiB is reserved by PyTorch but    
+unallocated. If reserved but unallocated memory is large try setting            
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See   
+documentation for Memory Management                                             
+(https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-w…
+                                                                                
+Task interrupted (20 of 14,015 total samples logged before interruption). Resume
+task with:                                                                      
+                                                                                
+inspect eval-retry                                                              
+/work/code/data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T15-…
+                                                                                
+Log:                                                                            
+../../data/capabilities/grpo-dfm264-s42-ckpt40/inspect/logs/2026-11-18T15-25-28-
+00-00_mmlu-5-shot_2LkXNHnGP9grfx5bfWcPLn.eval                                   
+                                                                                mmlu: Inspect status error

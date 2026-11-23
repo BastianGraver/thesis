@@ -1,0 +1,30 @@
+nohup: ignoring input
+[13:01:23] preflight (run)
+code 3948ebe | UCloud job 12467923 | NVIDIA B200 | drive ucloud
+[13:01:23] base-521b40b3 boolq
+[skip] boolq
+[13:01:35] base-521b40b3 winogrande
+[winogrande] n 1267, mean 0.7814, generate() calls 40
+[13:02:31] base-521b40b3 hellaswag
+[hellaswag] n 10042, mean 0.7903, generate() calls 315
+[13:09:46] base-521b40b3 mmlu
+[mmlu] n 14015, mean 0.6597, generate() calls 439
+[13:43:42] base-521b40b3 arc_challenge
+[arc_challenge] n 1172, mean 0.8695, generate() calls 37
+[13:54:51] base-521b40b3 gsm8k
+[gsm8k] n 1319, mean 0.9249, generate() calls 42
+[14:07:39] base-521b40b3 dala
+[dala] n 2048, mean 0.9692, generate() calls 65
+[14:08:54] base-521b40b3 piqa_da
+[piqa_da] n 108, mean 0.7315, generate() calls 4
+[14:09:22] base-521b40b3 ifeval_da
+[ifeval_da] n 541, mean 0.6710, generate() calls 18
+[15:00:18] base-521b40b3 multi_wiki_qa
+[multi_wiki_qa] n 2048, mean 0.6689, generate() calls 65
+[15:03:46] grpo-dfm264-s42-ckpt40 boolq
+[boolq] n 3270, mean 0.9190, generate() calls 103
+[15:08:11] grpo-dfm264-s42-ckpt40 winogrande
+[winogrande] n 1267, mean 0.7932, generate() calls 40
+[15:10:03] grpo-dfm264-s42-ckpt40 hellaswag
+[hellaswag] n 10042, mean 0.7827, generate() calls 315
+[15:25:06] grpo-dfm264-s42-ckpt40 mmlu
