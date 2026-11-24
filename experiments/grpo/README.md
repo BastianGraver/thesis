@@ -208,3 +208,23 @@ unchanged DFM charter questions, class map from `build_a1.py --ctrl`, the OR-Ben
 As-run chains: `run3-chain.sh` and `run3ctrl-chain.sh`. `compare_run3.py` writes the held-out comparison
 (`data/grpo/heldout/run3-control-20261106.json`); refusal and step A comparisons are in `data/benchmarks/`.
 Results: decisions-log 2026-11-06.
+
+## GLM-generated dataset (2026-11-24, exploratory)
+
+GRPO on the 1,050 scenarios generated with GLM-5.3 through DFM's data generation pipeline
+(`jjzha/synthetic-danish-values-pipeline`; merged by `experiments/datagen/merge_datagen.py` into
+`data/datagen/glm53/merged/`). `experiments/datagen/build_glm_sets.py --write` routes each scenario to its DFM
+charter article through `experiments/sft/dfm-routing.json` and writes `sets/glm1050-*` (training, our 40 held
+out) and `sets/glmtest132-*` (the 132 GLM test scenarios, read by `heldout_eval.py`). Run from `code/`:
+
+```
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/datagen/build_glm_sets.py --selftest
+PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/datagen/build_glm_sets.py --write
+```
+
+As-run chains: `glm1050-chain.sh` (training with `grpo264-chain.sh`'s flags; only the run id, split, prompts
+and `--max-steps 260` differ; checkpoints 40, 80, 160 and 260 on our 40, DFM's test split and the GLM test set)
+and `glmtest-existing-chain.sh` (base, GRPO-DFM264 s42 and GRPO-DA112 s42, checkpoint 40, on the GLM test set).
+Each starts its judge on its own port (8100 / 8101) and stops it by pid, so both can run in one job. Held-out
+files: `data/grpo/heldout/heldout-{scen,dfmtest,glmtest}-glm1050-ckpt*.jsonl` and
+`heldout-glmtest-{base-521b40b3,grpo264-ckpt40,run2a-ckpt40}.jsonl`. Plan: decisions-log 2026-11-24.
