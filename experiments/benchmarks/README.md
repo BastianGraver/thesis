@@ -20,7 +20,7 @@ and execute bits). Commands written out in full in the session.
 ## Local check
 
 ```bash
-/Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/run_lm_eval.py --selftest
+/Users/bastiangraver/venvs/thesis/bin/python experiments/benchmarks/run_lm_eval.py --selftest
 ```
 
 ## Step C: over-refusal (XSTest, OR-Bench-Hard-1K)
@@ -45,10 +45,10 @@ python3 -m venv /work/venv-vllm
 Local checks (from `code/`):
 
 ```
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/models.py --selftest
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/run_refusal.py --selftest
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/classify_wildguard.py --selftest
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/benchmarks/compare_refusal.py --selftest
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/benchmarks/models.py --selftest
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/benchmarks/run_refusal.py --selftest
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/benchmarks/classify_wildguard.py --selftest
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/benchmarks/compare_refusal.py --selftest
 ```
 
 The UCloud image has no CUDA toolkit (`nvcc`), so FlashInfer, vLLM's own choice of attention on the B200,

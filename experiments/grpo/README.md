@@ -22,9 +22,9 @@ batch size 1).
 ## Local checks (no GPU)
 
 ```bash
-/Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/reward/d3_trl.py --selftest
-/Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/v3-judge/judge_server.py --selftest
-/Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/grpo/train_d3.py --dry-run
+/Users/bastiangraver/venvs/thesis/bin/python experiments/reward/d3_trl.py --selftest
+/Users/bastiangraver/venvs/thesis/bin/python experiments/v3-judge/judge_server.py --selftest
+/Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/train_d3.py --dry-run
 ```
 
 ## UCloud, 2 GPUs
@@ -188,7 +188,7 @@ checkpoint 40 in `data/grpo/heldout/heldout-run2a-seed4{3,4}-ckpt40.*`. `compare
 seeds against base and writes `data/grpo/heldout/seeds-20261105.json`. Run from `code/`:
 
 ```
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/grpo/compare_seeds.py --out data/grpo/heldout/seeds-20261105.json
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_seeds.py --out data/grpo/heldout/seeds-20261105.json
 ```
 
 Supports the decisions-log entries of 2026-11-04 (pre-registration) and 2026-11-05 (result).
@@ -218,8 +218,8 @@ charter article through `experiments/sft/dfm-routing.json` and writes `sets/glm1
 out) and `sets/glmtest132-*` (the 132 GLM test scenarios, read by `heldout_eval.py`). Run from `code/`:
 
 ```
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/datagen/build_glm_sets.py --selftest
-PYTHONPATH=. /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/datagen/build_glm_sets.py --write
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/datagen/build_glm_sets.py --selftest
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/datagen/build_glm_sets.py --write
 ```
 
 As-run chains: `glm1050-chain.sh` (training with `grpo264-chain.sh`'s flags; only the run id, split, prompts

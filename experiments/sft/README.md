@@ -28,9 +28,9 @@ GRPO-264 is `../grpo/grpo264-chain.sh` (one B200).
 ## Local (no GPU)
 
 ```bash
-PYTHONPATH=/Users/bastiangraver/Desktop/Thesis/code /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/sft/dfm_routing.py
-PYTHONPATH=/Users/bastiangraver/Desktop/Thesis/code /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/sft/train_sft.py --dry-run
-PYTHONPATH=/Users/bastiangraver/Desktop/Thesis/code /Users/bastiangraver/Desktop/Thesis/.venv/bin/python experiments/sft/train_dpo.py --dry-run --all-rows
+PYTHONPATH=/Users/bastiangraver/dev/thesis/code /Users/bastiangraver/venvs/thesis/bin/python experiments/sft/dfm_routing.py
+PYTHONPATH=/Users/bastiangraver/dev/thesis/code /Users/bastiangraver/venvs/thesis/bin/python experiments/sft/train_sft.py --dry-run
+PYTHONPATH=/Users/bastiangraver/dev/thesis/code /Users/bastiangraver/venvs/thesis/bin/python experiments/sft/train_dpo.py --dry-run --all-rows
 ```
 
 ## UCloud

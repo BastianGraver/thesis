@@ -23,8 +23,8 @@ HPC instead.
 count and what it spends first. For anything larger than a smoke test, lay out
 the request count, cost and staged rollout first.
 
-Use `/Users/bastiangraver/Desktop/Thesis/.venv/bin/python` (one level above
-`code/`). System `python3` lacks `typing_extensions`.
+Use `/Users/bastiangraver/venvs/thesis/bin/python` (outside the project and
+iCloud). System `python3` lacks `typing_extensions`.
 
 Ask before adding a dependency.
 
