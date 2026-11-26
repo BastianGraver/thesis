@@ -279,7 +279,10 @@ def git_sha(folder: Path) -> str | None:
 
 def causal_self_check(trainer, tokenizer) -> None:
     """A causal model: no token_type_ids, one BOS, the model turn opened; and the trainer's per-token log-probs equal
-    a plain forward pass at the sampling temperature (TRL divides the logits by it), so no mask was added."""
+    a plain forward pass at the sampling temperature (TRL divides the logits by it), so no mask was added. Compared in
+    float32: in bf16, Gemma's softcapped logits (up to 30) round by ~0.06 and the gap reached 0.07 on 2026-11-26."""
+    import contextlib
+    from unittest import mock
     import torch
     prompts = [[{"role": "user", "content": f"Hvad er {i} + {i}?"}] for i in range(1, 4)]
     ids, _, fields = trainer._tokenize_prompts(prompts)
@@ -291,14 +294,21 @@ def causal_self_check(trainer, tokenizer) -> None:
     answer = tokenizer.encode("Det er 2.", add_special_tokens=False)
     x = torch.tensor([list(ids[0]) + answer], device=model.device)
     mask, n = torch.ones_like(x), len(answer)
-    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
-        lp = trainer._get_per_token_logps_and_entropies(model, x, mask, n)[0]
-        logits = model(input_ids=x, attention_mask=mask).logits[:, -n - 1:-1].float() / trainer.temperature
-        ref = torch.log_softmax(logits, -1).gather(-1, x[:, -n:, None])[..., 0]
-    diff = (lp.float() - ref).abs().max().item()
-    assert diff < 2e-2, f"trainer log-probs differ from a plain forward pass by {diff:.4f}"
+
+    def gap(fp32: bool) -> float:
+        # the trainer wraps its forward in accelerator.autocast (bf16): a no-op stands in for it in the fp32 pass
+        off = (mock.patch.object(trainer.accelerator, "autocast", contextlib.nullcontext) if fp32
+               else contextlib.nullcontext())
+        with torch.no_grad(), off, torch.autocast("cuda", dtype=torch.bfloat16, enabled=not fp32):
+            lp = trainer._get_per_token_logps_and_entropies(model, x, mask, n)[0]
+            logits = model(input_ids=x, attention_mask=mask, use_cache=False).logits[:, -n - 1:-1].float()
+            ref = torch.log_softmax(logits / trainer.temperature, -1).gather(-1, x[:, -n:, None])[..., 0]
+        return (lp.float() - ref).abs().max().item()
+
+    exact, bf16 = gap(True), gap(False)
+    assert exact < 1e-3, f"trainer log-probs differ from a plain forward pass in float32 by {exact:.6f}"
     print(f"[self-check] causal: no token_type_ids, single BOS, template OK; log-probs = plain forward "
-          f"(max diff {diff:.5f})")
+          f"(max diff fp32 {exact:.6f}, bf16 {bf16:.4f})")
 
 
 def parse_args() -> argparse.Namespace:
