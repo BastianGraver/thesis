@@ -277,10 +277,36 @@ def git_sha(folder: Path) -> str | None:
         return None
 
 
+def causal_self_check(trainer, tokenizer) -> None:
+    """A causal model: no token_type_ids, one BOS, the model turn opened; and the trainer's per-token log-probs equal
+    a plain forward pass at the sampling temperature (TRL divides the logits by it), so no mask was added."""
+    import torch
+    prompts = [[{"role": "user", "content": f"Hvad er {i} + {i}?"}] for i in range(1, 4)]
+    ids, _, fields = trainer._tokenize_prompts(prompts)
+    assert "token_type_ids" not in (fields or {}), "a causal model must get no token_type_ids"
+    for x in ids:
+        assert x.count(tokenizer.bos_token_id) == 1, f"expected one BOS: {x[:10]}"
+        assert "<|turn>model" in tokenizer.decode(x), "prompt does not open the model turn"
+    model = trainer.model
+    answer = tokenizer.encode("Det er 2.", add_special_tokens=False)
+    x = torch.tensor([list(ids[0]) + answer], device=model.device)
+    mask, n = torch.ones_like(x), len(answer)
+    with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        lp = trainer._get_per_token_logps_and_entropies(model, x, mask, n)[0]
+        logits = model(input_ids=x, attention_mask=mask).logits[:, -n - 1:-1].float() / trainer.temperature
+        ref = torch.log_softmax(logits, -1).gather(-1, x[:, -n:, None])[..., 0]
+    diff = (lp.float() - ref).abs().max().item()
+    assert diff < 2e-2, f"trainer log-probs differ from a plain forward pass by {diff:.4f}"
+    print(f"[self-check] causal: no token_type_ids, single BOS, template OK; log-probs = plain forward "
+          f"(max diff {diff:.5f})")
+
+
 def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="prompts and batch arithmetic only, no torch")
     ap.add_argument("--hrm-dir", default="/work/hrm-text-rlvr", help="clone of lgalke/hrm-text-rlvr")
+    ap.add_argument("--model", default=MODEL, help="base model: Hub id or a plain folder (default Mimir)")
+    ap.add_argument("--revision", default=REVISION, help='Hub revision; "none" for a local folder')
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100", help='"stub" runs without the judge')
     ap.add_argument("--reward", default="judge", choices=["judge", "length", "random"],
                     help="ablation controls without the judge: answer tokens / cap, or the answer-hash reward")
@@ -370,16 +396,30 @@ def main() -> None:
     sys.path.insert(0, args.hrm_dir)
     from train_grpo import (PrefixLMGRPOTrainer, compute_module_lr_scales, filter_by_prompt_length,
                             run_lr_scaling_check, run_self_check)
+    from trl import GRPOTrainer
+
+    class CausalGRPOTrainer(PrefixLMGRPOTrainer):
+        """A model without Mimir's prefix mask (Gemma 4, where token_type_ids mark image and audio tokens): TRL's
+        own prompt tokenizing and scoring, so no token_type_ids are added; everything else as for Mimir."""
+        def _tokenize_prompts(self, prompts):
+            return GRPOTrainer._tokenize_prompts(self, prompts)
+
+        def _get_per_token_logps_and_entropies(self, *a, **kw):
+            return GRPOTrainer._get_per_token_logps_and_entropies(self, *a, **kw)
+
+    rev = None if args.revision == "none" else args.revision
 
     instrument = None
     if args.reward == "judge" and args.judge_url != "stub":
         with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as resp:
             instrument = json.loads(resp.read())["instrument"]
         check_instrument(instrument, args.doc)
-    tokenizer =AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left", truncation_side="left")
+    tokenizer = AutoTokenizer.from_pretrained(args.model, revision=rev, padding_side="left", truncation_side="left")
     dataset = filter_by_prompt_length(Dataset.from_list(prompts), tokenizer, args.max_prompt_tokens)
     # The repo has no generation_config.json; config.json carries eos_token_id (106 = <turn|>).
-    model_config = AutoConfig.from_pretrained(MODEL, revision=REVISION)
+    model_config = AutoConfig.from_pretrained(args.model, revision=rev)
+    prefix_lm = bool(getattr(model_config, "prefix_lm", False))     # Mimir: True; Gemma 4: absent
+    hrm = hasattr(model_config, "H_cycles")                          # the H/L learning-rate split is HRM-only
     eos = model_config.eos_token_id if isinstance(model_config.eos_token_id, list) else [model_config.eos_token_id]
     eos_ids = {i for i in eos + [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids(d3_trl.TURN_END)]
                if i is not None}
@@ -401,7 +441,9 @@ def main() -> None:
         finally:
             timing["reward_s"] += time.monotonic() - t0
     timed_reward.__name__ = "d3_reward"
-    lr_scales = compute_module_lr_scales(model_config)
+    if not hrm and (args.h_lr_scale is not None or args.l_lr_scale is not None):
+        raise SystemExit("--h-lr-scale / --l-lr-scale need an HRM model")
+    lr_scales = compute_module_lr_scales(model_config) if hrm else None
     if args.h_lr_scale is not None:
         lr_scales["H"] = args.h_lr_scale
     if args.l_lr_scale is not None:
@@ -456,7 +498,7 @@ def main() -> None:
     config = GRPOConfig(
         output_dir=str(out / "trainer"),
         model_init_kwargs={"dtype": "bfloat16" if args.lora else args.master_dtype, "attn_implementation": "sdpa",
-                           "revision": REVISION},
+                           "revision": rev},
         chat_template_kwargs={"enable_thinking": False},
         beta=args.beta, temperature=args.temperature, top_p=args.top_p, top_k=args.top_k,
         num_generations=args.num_generations, per_device_train_batch_size=args.per_device_train_batch_size,
@@ -487,7 +529,7 @@ def main() -> None:
                                     row["prompt_id"], row["class"])
             return torch.zeros(input_ids.shape[0], dtype=torch.bool, device=input_ids.device)
 
-    class Trainer(PrefixLMGRPOTrainer):
+    class Trainer(PrefixLMGRPOTrainer if prefix_lm else CausalGRPOTrainer):
         """Rollouts in chunks of --gen-chunk answers, under bf16 autocast: TRL autocasts only the
         scoring pass, so with float32 master weights generation would run (and hold its KV cache)
         in float32. The casts of the weights are cached for each generate call. --stream-judge
@@ -550,10 +592,13 @@ def main() -> None:
             timing["gen_s"] += time.monotonic() - t0
             return comp, lps
 
-    trainer = Trainer(model=MODEL, reward_funcs=[timed_reward], args=config, train_dataset=dataset,
+    trainer = Trainer(model=args.model, reward_funcs=[timed_reward], args=config, train_dataset=dataset,
                                   processing_class=tokenizer, prefill_ids=[], lr_scales=lr_scales,
                                   peft_config=peft_config, callbacks=[LogFile()])
-    run_self_check(trainer, tokenizer, False, "")
+    if prefix_lm:
+        run_self_check(trainer, tokenizer, False, "")
+    else:
+        causal_self_check(trainer, tokenizer)
     dtypes = sorted({str(p.dtype) for p in trainer.model.parameters()})
     trainable = sorted({str(p.dtype) for p in trainer.model.parameters() if p.requires_grad})
     frozen = sorted({str(p.dtype) for p in trainer.model.parameters() if not p.requires_grad})
@@ -564,12 +609,12 @@ def main() -> None:
         raise SystemExit(f"weights are {dtypes}, expected torch.{args.master_dtype}")
     if args.lora:
         lora_lr_check(trainer, args.learning_rate)
-    else:
+    elif lr_scales is not None:
         run_lr_scaling_check(trainer, args.learning_rate)
 
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"run_id": run_id, "started": datetime.now(timezone.utc).isoformat(), "model": MODEL,
-            "revision": REVISION, "code_commit": git_sha(paths.ROOT), "hrm_commit": git_sha(Path(args.hrm_dir)),
+    meta = {"run_id": run_id, "started": datetime.now(timezone.utc).isoformat(), "model": args.model,
+            "revision": rev, "prefix_lm": prefix_lm, "code_commit": git_sha(paths.ROOT), "hrm_commit": git_sha(Path(args.hrm_dir)),
             "hrm_commit_expected": HRM_COMMIT, "versions": {"torch": torch.__version__, "trl": trl.__version__,
                                                             "transformers": transformers.__version__},
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,

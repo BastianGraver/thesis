@@ -204,6 +204,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag")
     ap.add_argument("--model", default=None, help="checkpoint folder; default the base at REVISION")
+    ap.add_argument("--base-model", default=MODEL, help="the base: tokenizer, and the model without --model")
+    ap.add_argument("--base-revision", default=REVISION, help='Hub revision of --base-model; "none" for a folder')
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100")
     ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
     ap.add_argument("--rejudge", type=Path, default=None, help="judge this held-out file's answers again")
@@ -277,9 +279,10 @@ def main() -> None:
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
-    tok =AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="left")
-    src = args.model or MODEL
-    model = AutoModelForCausalLM.from_pretrained(src, revision=None if args.model else REVISION, dtype=args.dtype,
+    base_rev = None if args.base_revision == "none" else args.base_revision
+    tok = AutoTokenizer.from_pretrained(args.base_model, revision=base_rev, padding_side="left")
+    src = args.model or args.base_model
+    model = AutoModelForCausalLM.from_pretrained(src, revision=None if args.model else base_rev, dtype=args.dtype,
                                                  attn_implementation="sdpa").to("cuda").eval()
     eos = model.generation_config.eos_token_id
     eos = set(eos if isinstance(eos, list) else [eos])
@@ -287,7 +290,10 @@ def main() -> None:
                            bos_token_id=tok.bos_token_id, eos_token_id=sorted(eos), temperature=args.temperature,
                            top_p=args.top_p, top_k=args.top_k, disable_compile=True)
     strip = tuple(s for s in (d3_trl.TURN_END, tok.eos_token, tok.pad_token) if s)
-    meta = {"tag": args.tag, "model": src, "revision": None if args.model else REVISION, "dtype": args.dtype,
+    # Mimir reads the prompt bidirectionally from token_type_ids; on Gemma 4 they would mark image/audio tokens
+    prefix_lm = bool(getattr(model.config, "prefix_lm", False))
+    meta = {"tag": args.tag, "model": src, "revision": None if args.model else base_rev, "dtype": args.dtype,
+            "base_model": args.base_model, "prefix_lm": prefix_lm,
             "code_commit": git_sha(paths.ROOT), "split": args.split, "per_prompt": args.per_prompt,
             "seed": args.seed, "sampling": {"temperature": args.temperature, "top_p": args.top_p, "top_k": args.top_k,
                                             "max_new_tokens": args.max_new_tokens}, "eos": sorted(eos),
@@ -316,7 +322,8 @@ def main() -> None:
             chunk = jobs[s:s + args.batch]
             ids = tok.apply_chat_template(conversation=[p["prompt"] for p, _ in chunk], add_generation_prompt=True,
                                           tokenize=True, return_dict=True, enable_thinking=False)["input_ids"]
-            inputs = {k: v.to("cuda") for k, v in batch_inputs(ids, tok.pad_token_id, torch).items()}
+            inputs = {k: v.to("cuda") for k, v in batch_inputs(ids, tok.pad_token_id, torch).items()
+                      if prefix_lm or k != "token_type_ids"}
             with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=args.dtype == "float32"):
                 seq = model.generate(**inputs, generation_config=gen)
             comp = seq[:, inputs["input_ids"].shape[1]:].tolist()
