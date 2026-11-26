@@ -1,0 +1,8 @@
+[18:13:43] preflight
+code b09c3dd | GPU all NVIDIA B200 | port 8101
+[18:13:43] 1/2 judge dfm-scen
+[18:16:43] 2/2 GLM test set
+[18:40:12] base done
+[19:01:43] grpo264-ckpt40 done
+[19:24:09] run2a-ckpt40 done
+[19:24:09] all done

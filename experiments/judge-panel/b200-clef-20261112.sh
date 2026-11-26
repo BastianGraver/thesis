@@ -29,7 +29,7 @@ if [ "$MODE" = bakeoff ]; then
   echo "[$(date -u +%T)] bake-off done: download $OUT/clef-bakeoff60-run-a.jsonl and -run-b.jsonl; the panel waits for the check"
 elif [ "$MODE" = panel ]; then
   echo "[$(date -u +%T)] panel: stored held-out answers"
-  cd /work/code && $PY experiments/judge-panel/rejudge_panel.py --judge clef
+  shift; cd /work/code && $PY experiments/judge-panel/rejudge_panel.py --judge clef ${1:+--tags "$@"}   # optional tags after "panel"
   echo "[$(date -u +%T)] panel done: download data/grpo/heldout-panel/clef/"
 else
   echo "mode must be bakeoff or panel" >&2

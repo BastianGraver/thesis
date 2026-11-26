@@ -6,7 +6,7 @@
 #   train    full training, seed 42, best epoch by validation loss; then the validation pairs scored (phase 3)
 #   test     DFM's 272 test pairs (phase 4)
 #   bakeoff  the 60 bake-off answers (phase 5)
-#   panel    the 19 models' stored held-out answers, both sets (phase 6)
+#   panel    the 19 models' stored held-out answers, both sets (phase 6); tags after "panel" score only those
 #   nohup env PYTHONUNBUFFERED=1 bash rtx-clf-20261116.sh smoke > /work/clf-smoke.log 2>&1 &
 set -euo pipefail
 MODE=${1:?smoke, train, test, bakeoff or panel}
@@ -39,7 +39,7 @@ case $MODE in
     ;;
   test)    $PY $C/score_clf.py --model $M/$R/model --pairs test ;;
   bakeoff) $PY $C/score_clf.py --model $M/$R/model --bakeoff ;;
-  panel)   $PY $C/score_clf.py --model $M/$R/model --panel ;;
+  panel)   shift; $PY $C/score_clf.py --model $M/$R/model --panel ${1:+--tags "$@"} ;;   # optional tags after "panel"
   *) echo "mode must be smoke, train, test, bakeoff or panel" >&2; exit 2 ;;
 esac
 echo "[$(date -u +%T)] all done ($MODE)"

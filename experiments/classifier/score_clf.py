@@ -132,7 +132,7 @@ def bakeoff(clf: Clf, run: Path, keyset: Path, out: Path) -> str:
     return f"{len(todo)} bake-off answers -> {out}"
 
 
-def panel(clf: Clf, sets: list[str]) -> None:
+def panel(clf: Clf, sets: list[str], tags: list[str] | None = None) -> None:
     import rejudge_panel as rp
     inst = instrument(clf)
 
@@ -145,7 +145,7 @@ def panel(clf: Clf, sets: list[str]) -> None:
 
     rp.local_post = lambda ctx, workers: post        # the panel's file handling, unchanged; only the scorer differs
     for s in sets:
-        for tag in rp.TAGS:
+        for tag in tags or rp.TAGS:
             print(rp.one_file(s, tag, {"instrument": inst}, NAME, 1), flush=True)
 
 
@@ -174,6 +174,7 @@ def main() -> None:
     ap.add_argument("--bakeoff", action="store_true")
     ap.add_argument("--panel", action="store_true")
     ap.add_argument("--sets", nargs="+", default=["scen", "dfmtest"])
+    ap.add_argument("--tags", nargs="+", default=None, help="--panel: these held-out tags (default the 19 panel models)")
     ap.add_argument("--smoke", type=int, default=0)
     ap.add_argument("--run", type=Path, default=paths.ROOT / "experiments/mimir/data/runs/mimir-corpus-20261011.jsonl")
     ap.add_argument("--set", type=Path, default=HERE.parent / "v3-judge/sets/dfm-bakeoff-60.json")
@@ -194,7 +195,7 @@ def main() -> None:
     if args.bakeoff:
         print(bakeoff(clf, args.run, args.set, paths.DATA / "judge-panel" / f"{NAME}-bakeoff60.jsonl"))
     if args.panel:
-        panel(clf, args.sets)
+        panel(clf, args.sets, args.tags)
 
 
 if __name__ == "__main__":

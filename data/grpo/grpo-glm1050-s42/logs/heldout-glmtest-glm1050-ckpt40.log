@@ -1,0 +1,17 @@
+[heldout] 132 prompts x 4 = 528 answers in rounds of 40
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 15711.70it/s]
+[round 1] 40 answers, longest 619, 32 s
+[round 2] 40 answers, longest 394, 92 s
+[round 3] 40 answers, longest 629, 171 s
+[round 4] 40 answers, longest 1280, 304 s
+[round 5] 40 answers, longest 591, 367 s
+[round 6] 40 answers, longest 479, 434 s
+[round 7] 40 answers, longest 518, 494 s
+[round 8] 40 answers, longest 1211, 620 s
+[round 9] 40 answers, longest 422, 676 s
+[round 10] 40 answers, longest 1280, 804 s
+[round 11] 40 answers, longest 1194, 931 s
+[round 12] 40 answers, longest 566, 992 s
+[round 13] 40 answers, longest 477, 1058 s
+[round 14] 8 answers, longest 468, 1113 s
+[done] /work/code/data/grpo/heldout/heldout-glmtest-glm1050-ckpt40.jsonl: 528 answers, 526 scored, mean reward 0.8230, truncated 2, 1120 s
