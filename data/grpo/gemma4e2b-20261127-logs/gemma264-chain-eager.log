@@ -1,0 +1,16 @@
+nohup: ignoring input
+[10:13:58] preflight
+code 2704018 | GPU 0 NVIDIA B200, 183359 MiB | port 8100
+ucloud          7.2P  4.9P  2.3P  69% /work/thesis_work
+[10:13:58] 1/5 Gemma 4 E2B at 4adf157 to /work/thesis_work/models/gemma-4-E2B-it-4adf157
+9.6G	/work/thesis_work/models/gemma-4-E2B-it-4adf157
+[10:13:58] 2/5 smoke: 2 steps, stub judge
+[self-check] causal: no token_type_ids, single BOS, template OK; log-probs = plain forward (max diff fp32 0.000006, bf16 0.0087)
+[precision] weights ['torch.float32'] (trainable ['torch.float32'], frozen []), compute bf16=True
+[smoke] grad_norm [4.581043243408203, 2.5081517696380615]
+[10:15:04] 3/5 judge dfm-scen
+[10:15:44] 4/5 training
+  evaluating checkpoint 20
+[10:32:13] 5/5 base and checkpoint 20 on our 40 and DFM's test split
+[10:39:45] base scen done
+[10:47:14] checkpoint 20 scen done

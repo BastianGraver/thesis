@@ -1,0 +1,4 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+Loading weights:   0%|          | 0/1951 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 747/1951 [00:00<00:00, 5982.00it/s]Loading weights:  69%|██████▉   | 1346/1951 [00:00<00:00, 3539.63it/s]Loading weights: 100%|██████████| 1951/1951 [00:00<00:00, 4945.57it/s]
+[round 1] 40 answers, longest 1280, 31 s
+[round 2] 40 answers, longest 1280, 85 s

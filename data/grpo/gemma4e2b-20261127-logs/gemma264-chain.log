@@ -1,0 +1,12 @@
+nohup: ignoring input
+[09:42:39] preflight
+code 708d2e0 | GPU 0 NVIDIA B200, 183359 MiB | port 8100
+ucloud          7.2P  4.9P  2.3P  69% /work/thesis_work
+[09:42:39] 1/5 Gemma 4 E2B at 4adf157 to /work/thesis_work/models/gemma-4-E2B-it-4adf157
+9.6G	/work/thesis_work/models/gemma-4-E2B-it-4adf157
+[09:42:39] 2/5 smoke: 2 steps, stub judge
+[self-check] causal: no token_type_ids, single BOS, template OK; log-probs = plain forward (max diff fp32 0.000012, bf16 0.0676)
+[precision] weights ['torch.float32'] (trainable ['torch.float32'], frozen []), compute bf16=True
+[09:46:40] 3/5 judge dfm-scen
+[09:58:00] 4/5 training
+/work/code/experiments/grpo/gemma264-chain.sh: line 66: 312790 Aborted                 (core dumped) env PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $PY $T $FLAGS --judge-url http://127.0.0.1:$PORT --run-id $RUN --save-steps 20 --trigger-step 20 --trigger-max 0.5 --max-steps 40 --stream-judge > /work/$RUN.log 2>&1
