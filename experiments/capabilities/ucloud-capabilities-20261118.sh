@@ -74,6 +74,7 @@ declare -A MODELS=(
   [grpo-da112-s42-ckpt40]=$M/grpo-run2a-lr1e5-20261017/trainer/checkpoint-40
   # exploratory, not in the pre-registration (decisions-log 2026-11-27): the long GLM run, via `run` only
   [grpo-glm1050-s42-ckpt260]=$M/grpo-glm1050-s42/trainer/checkpoint-260
+  [grpo-glm1050-s42-ckpt40]=$M/grpo-glm1050-s42/trainer/checkpoint-40
 )
 ORDER="base-521b40b3 grpo-dfm264-s42-ckpt40 sft264-s42 dpo264-s42 grpo-da112-s42-ckpt40"
 # run <tags>: only the named models (the drive may not hold all five), e.g. run base-521b40b3 grpo-dfm264-s42-ckpt40
