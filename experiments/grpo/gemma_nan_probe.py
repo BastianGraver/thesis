@@ -85,7 +85,8 @@ def run(model, ids, mask, labels, *, ckpt=True, autocast=True, fused=True) -> di
     ctx = torch.autocast("cuda", dtype=torch.bfloat16) if autocast else contextlib.nullcontext()
     with ctx:
         if fused:
-            lp = model(input_ids=ids, attention_mask=mask, labels=labels, fused_lm_head=True).log_probs[:, 1:]
+            # TRL's fused head returns log-probs already aligned to labels[:, 1:] (length T - 1)
+            lp = model(input_ids=ids, attention_mask=mask, labels=labels, fused_lm_head=True).log_probs
         else:
             logits = model(input_ids=ids, attention_mask=mask, use_cache=False).logits[:, :-1].float() / 0.7
             lp = torch.log_softmax(logits, -1).gather(-1, labels[:, 1:].clamp(min=0)[..., None])[..., 0]
@@ -104,7 +105,10 @@ def run(model, ids, mask, labels, *, ckpt=True, autocast=True, fused=True) -> di
             layers[int(hit.group(1)) if hit else name.split(".weight")[0]] += 1
         else:
             total += g.pow(2).sum().item()
+    # the backward pass runs top-down: the highest layer with a non-finite gradient is where the NaN first appears
+    top = max((k for k in layers if isinstance(k, int)), default=None)
     res.update({"nonfinite_params": len(bad), "first_nonfinite": bad[:5],
+                "top_layer": top, "top_layer_params": [n for n in bad if top is not None and f"layers.{top}." in n],
                 "nonfinite_by_layer": {str(k): v for k, v in sorted(layers.items(), key=lambda kv: str(kv[0]))},
                 "grad_norm_finite_part": total ** 0.5})
     model.zero_grad(set_to_none=True)
