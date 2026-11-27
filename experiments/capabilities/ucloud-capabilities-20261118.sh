@@ -4,6 +4,7 @@
 # One GPU.
 #   setup:   venv /work/venv-cap (inspect_ai, inspect_evals, dfm-evals on top of venv-grpo's torch and transformers,
 #            which must stay unchanged) and the base Mimir v1.5 snapshot in /work/cap-base
+#   pin:     switch an existing /work/venv-cap to INSPECT_PINS (the pre-registered versions)
 #   add-dfm: dfm-evals only, into an existing /work/venv-cap (a job whose setup ran before the amendment)
 #   smoke:   base only, 20 questions per task
 #   all:     the five models of the pre-registration (a finished task is skipped, so the same command resumes)
@@ -13,13 +14,16 @@
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh smoke > /work/cap-smoke.log 2>&1 &
 #   nohup env PYTHONUNBUFFERED=1 bash ucloud-capabilities-20261118.sh all > /work/cap-all.log 2>&1 &
 set -euo pipefail
-MODE=${1:?setup, add-dfm, smoke or all}
+MODE=${1:?setup, pin, add-dfm, smoke, all or run}
 GRPO_PY=/work/thesis_work/venv-grpo/bin/python
 PY=/work/venv-cap/bin/python
 C=/work/code/experiments/capabilities
 M=/work/thesis_work/models
 BASE=/work/cap-base
 DFM_EVALS="dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e"
+# the versions of the pre-registered runs (job 12467923); unpinned, 2026-11-27 got 0.3.292 / 0.30.0, whose scorer
+# rejects a bare letter that 0.29.0 accepted
+INSPECT_PINS="inspect_ai==0.3.291 inspect_evals==0.29.0"
 # GPU 0 unless set from outside (several runs on one multi-GPU machine, 2026-11-27)
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0} HF_HOME=/work/hf-home
 export HF_TOKEN=$(cat /work/thesis_work/hf-token)
@@ -34,6 +38,13 @@ guarded_install() {
   $PY -m pip freeze > /work/cap-pip-freeze.txt
 }
 
+if [ "$MODE" = pin ]; then
+  ls $PY > /dev/null
+  guarded_install $INSPECT_PINS
+  echo "[$(date -u +%T)] pin done: $($PY -c "import inspect_ai, inspect_evals; print(inspect_ai.__version__, inspect_evals.__version__)" 2>/dev/null || $PY -m pip show inspect_ai inspect_evals | grep -E '^(Name|Version)')"
+  exit 0
+fi
+
 if [ "$MODE" = add-dfm ]; then
   ls $PY > /dev/null
   guarded_install "$DFM_EVALS"
@@ -47,7 +58,7 @@ if [ "$MODE" = setup ]; then
   SITE=$($GRPO_PY -c "import site; print(site.getsitepackages()[0])")
   echo "$SITE" > $($PY -c "import site; print(site.getsitepackages()[0])")/venv-grpo.pth
   $PY -m pip install --upgrade pip
-  guarded_install inspect_ai inspect_evals "$DFM_EVALS"
+  guarded_install $INSPECT_PINS "$DFM_EVALS"
   echo "[$(date -u +%T)] base snapshot"
   $PY -c "from huggingface_hub import snapshot_download; snapshot_download('danish-foundation-models/DFM-Mimir-v1.5', revision='521b40b36a79918014544b970d4c2669ff1530eb', local_dir='$BASE')"
   ls $BASE/config.json > /dev/null
@@ -75,6 +86,9 @@ declare -A MODELS=(
   # exploratory, not in the pre-registration (decisions-log 2026-11-27): the long GLM run, via `run` only
   [grpo-glm1050-s42-ckpt260]=$M/grpo-glm1050-s42/trainer/checkpoint-260
   [grpo-glm1050-s42-ckpt40]=$M/grpo-glm1050-s42/trainer/checkpoint-40
+  # the same two checkpoints again after `pin` (Inspect as the pre-registered runs), 2026-11-27
+  [grpo-glm1050-s42-ckpt260-i029]=$M/grpo-glm1050-s42/trainer/checkpoint-260
+  [grpo-glm1050-s42-ckpt40-i029]=$M/grpo-glm1050-s42/trainer/checkpoint-40
 )
 ORDER="base-521b40b3 grpo-dfm264-s42-ckpt40 sft264-s42 dpo264-s42 grpo-da112-s42-ckpt40"
 # run <tags>: only the named models (the drive may not hold all five), e.g. run base-521b40b3 grpo-dfm264-s42-ckpt40

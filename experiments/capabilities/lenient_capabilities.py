@@ -1,12 +1,12 @@
 """Letter benchmarks scored leniently: a wrong answer apart from a missing "ANSWER: X" (exploratory, 2026-11-27).
 
 GRPO-GLM checkpoint 260 answers Winogrande mostly with a bare letter ("A"), which Inspect's scorer marks wrong (402 of
-1,267 answers in the "ANSWER: A/B" form; base 1,243). For the letter benchmarks this reads each stored answer leniently:
-a bare letter or "ANSWER: X" counts, checked against the correct letter from any Inspect log of the task under
-data/capabilities/*/inspect/logs/ (all runs share the questions). Where an answer has the "ANSWER: X" form, the lenient
-score must equal Inspect's stored score (disagreements counted; over 0.5% stops the run). Then base against a model
-per benchmark, paired per question as compare_capabilities.py, strict and lenient, with the share of answers in each
-form. The pre-registered readout is compare_capabilities.py's strict one; this is reported beside it.
+1,267 answers in the "ANSWER: A/B" form; base 1,243). For the letter benchmarks this adds credit for a correct bare
+letter to Inspect's score (lenient never lowers it; stored answers are cut at 200 characters), checked against the
+correct letter from any Inspect log of the task under data/capabilities/*/inspect/logs/ (all runs share the
+questions). Where an answer has the "ANSWER: X" form, the lenient score must equal Inspect's stored score
+(disagreements counted; over 0.5% stops the run). Then base against a model per benchmark, paired per question as
+compare_capabilities.py, strict and lenient, with the share of answers in each form. The pre-registered readout is compare_capabilities.py's strict one; this is reported beside it.
 
     python experiments/capabilities/lenient_capabilities.py --selftest
     python experiments/capabilities/lenient_capabilities.py --base base-521b40b3 --other grpo-glm1050-s42-ckpt260
@@ -71,10 +71,12 @@ def lenient(tag: str, task: str, target: dict[str, str]) -> tuple[dict, dict]:
     for i, r in stored.items():
         got, form = letter(r["answer"])
         forms[form] += 1
-        score = float(got is not None and got == target[i])
-        if form == "answer" and score != r["score"]:
+        read = float(got is not None and got == target[i])
+        if form == "answer" and read != r["score"]:
             clash.append(i)
-        out[i] = {**r, "score": score}
+        # stored answers are cut at 200 characters, so a letter after an explanation is not visible here: lenient
+        # keeps Inspect's score and only adds credit for a correct bare letter Inspect's scorer rejected
+        out[i] = {**r, "score": max(float(r["score"]), read if form == "bare" else 0.0)}
     # Inspect may read an answer with several "ANSWER:" lines differently; a handful is reported, more stops the run
     forms["clash_with_inspect"] = len(clash)
     if len(clash) > 0.005 * len(stored):

@@ -1,0 +1,45 @@
+{
+  "tag": "grpo-glm1050-s42-ckpt40",
+  "model": "/work/thesis_work/models/grpo-glm1050-s42/trainer/checkpoint-40",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "mmlu",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "2f27a8e",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.292",
+    "inspect_evals": "0.30.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12482379",
+  "started": "2026-11-27T10:01:32.078222+00:00",
+  "benchmarks": {
+    "mmlu": {
+      "calls": 439,
+      "filled": 439,
+      "n": 14015,
+      "log": "/work/code/data/capabilities/grpo-glm1050-s42-ckpt40/inspect/logs/2026-11-27T10-01-50-00-00_mmlu-5-shot_RdSemBvHUHoFGzgZzp9aYU.eval",
+      "task": "inspect_evals/mmlu_5_shot",
+      "mean": 0.6628612201212986,
+      "task_args": {},
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 439
+  },
+  "finished": "2026-11-27T10:32:22.352427+00:00"
+}

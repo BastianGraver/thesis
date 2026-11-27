@@ -1,0 +1,55 @@
+nohup: ignoring input
+[11:00:15] preflight (panel)
+  /tmp/pip-build-env-ubtbne7o/overlay/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:354: BuildBackendWarning: Editable installation.
+  !!
+  
+          ********************************************************************************
+          Please be careful with folders in your working directory with the same
+          name as your package as they may take precedence during imports.
+          ********************************************************************************
+  
+  !!
+    with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+code 2704018 | UCloud job 12482379 | NVIDIA B200 | clef 171287b2 | B200 thesis_work
+[11:00:19] panel: stored held-out answers
+[transformers] The fast path is not available because one of the required library is not installed. Falling back to torch implementation. To install follow https://github.com/fla-org/flash-linear-attention#installation and https://github.com/Dao-AILab/causal-conv1d
+Loading weights:   0%|          | 0/1184 [00:00<?, ?it/s]Loading weights:   0%|          | 2/1184 [00:00<04:19,  4.55it/s]Loading weights:   2%|▏         | 20/1184 [00:00<00:25, 45.85it/s]Loading weights:   3%|▎         | 34/1184 [00:00<00:16, 69.35it/s]Loading weights:   4%|▍         | 46/1184 [00:00<00:14, 80.97it/s]Loading weights:   5%|▌         | 63/1184 [00:00<00:10, 103.26it/s]Loading weights:   6%|▋         | 76/1184 [00:01<00:14, 77.51it/s] Loading weights:   8%|▊         | 90/1184 [00:01<00:12, 89.86it/s]Loading weights:   9%|▊         | 102/1184 [00:01<00:12, 83.75it/s]Loading weights:  10%|█         | 120/1184 [00:01<00:10, 104.40it/s]Loading weights:  11%|█         | 133/1184 [00:01<00:10, 104.21it/s]Loading weights:  13%|█▎        | 149/1184 [00:01<00:09, 114.15it/s]Loading weights:  14%|█▍        | 167/1184 [00:01<00:07, 127.94it/s]Loading weights:  15%|█▌        | 182/1184 [00:01<00:07, 133.05it/s]Loading weights:  17%|█▋        | 196/1184 [00:02<00:07, 133.47it/s]Loading weights:  18%|█▊        | 210/1184 [00:02<00:08, 115.33it/s]Loading weights:  19%|█▉        | 226/1184 [00:02<00:07, 125.67it/s]Loading weights:  20%|██        | 240/1184 [00:02<00:07, 128.36it/s]Loading weights:  21%|██▏       | 254/1184 [00:02<00:07, 129.85it/s]Loading weights:  23%|██▎       | 268/1184 [00:02<00:07, 124.32it/s]Loading weights:  24%|██▎       | 281/1184 [00:02<00:07, 122.74it/s]Loading weights:  25%|██▍       | 294/1184 [00:02<00:07, 120.94it/s]Loading weights:  26%|██▌       | 308/1184 [00:02<00:07, 124.21it/s]Loading weights:  27%|██▋       | 324/1184 [00:03<00:06, 128.80it/s]Loading weights:  29%|██▉       | 341/1184 [00:03<00:06, 130.59it/s]Loading weights:  30%|██▉       | 355/1184 [00:03<00:06, 127.79it/s]Loading weights:  31%|███       | 368/1184 [00:03<00:07, 113.27it/s]Loading weights:  33%|███▎      | 385/1184 [00:03<00:06, 124.57it/s]Loading weights:  34%|███▎      | 398/1184 [00:03<00:06, 124.78it/s]Loading weights:  35%|███▍      | 413/1184 [00:03<00:05, 130.35it/s]Loading weights:  36%|███▌      | 427/1184 [00:03<00:06, 123.28it/s]Loading weights:  37%|███▋      | 440/1184 [00:04<00:06, 122.86it/s]Loading weights:  38%|███▊      | 453/1184 [00:04<00:06, 121.66it/s]Loading weights:  39%|███▉      | 467/1184 [00:04<00:05, 121.91it/s]Loading weights:  41%|████      | 480/1184 [00:04<00:05, 123.46it/s]Loading weights:  42%|████▏     | 493/1184 [00:04<00:05, 123.52it/s]Loading weights:  43%|████▎     | 506/1184 [00:04<00:05, 121.60it/s]Loading weights:  44%|████▍     | 520/1184 [00:04<00:05, 121.56it/s]Loading weights:  45%|████▌     | 536/1184 [00:04<00:04, 131.34it/s]Loading weights:  46%|████▋     | 550/1184 [00:04<00:04, 133.02it/s]Loading weights:  48%|████▊     | 564/1184 [00:05<00:04, 132.66it/s]Loading weights:  49%|████▉     | 578/1184 [00:05<00:05, 110.52it/s]Loading weights:  50%|█████     | 596/1184 [00:05<00:04, 126.53it/s]Loading weights:  52%|█████▏    | 611/1184 [00:05<00:04, 129.75it/s]Loading weights:  53%|█████▎    | 625/1184 [00:05<00:04, 129.58it/s]Loading weights:  54%|█████▍    | 639/1184 [00:05<00:04, 124.77it/s]Loading weights:  55%|█████▌    | 652/1184 [00:05<00:04, 125.52it/s]Loading weights:  56%|█████▌    | 665/1184 [00:05<00:04, 121.21it/s]Loading weights:  57%|█████▋    | 678/1184 [00:05<00:04, 119.74it/s]Loading weights:  59%|█████▊    | 695/1184 [00:06<00:03, 128.33it/s]Loading weights:  60%|█████▉    | 709/1184 [00:06<00:03, 129.66it/s]Loading weights:  61%|██████▏   | 726/1184 [00:06<00:03, 139.88it/s]Loading weights:  63%|██████▎   | 741/1184 [00:06<00:03, 122.26it/s]Loading weights:  64%|██████▍   | 756/1184 [00:06<00:03, 122.70it/s]Loading weights:  65%|██████▌   | 771/1184 [00:06<00:03, 127.14it/s]Loading weights:  66%|██████▋   | 785/1184 [00:06<00:03, 125.18it/s]Loading weights:  68%|██████▊   | 802/1184 [00:06<00:02, 134.37it/s]Loading weights:  69%|██████▉   | 816/1184 [00:07<00:02, 124.80it/s]Loading weights:  70%|███████   | 833/1184 [00:07<00:02, 135.66it/s]Loading weights:  72%|███████▏  | 847/1184 [00:07<00:02, 116.62it/s]Loading weights:  88%|████████▊ | 1039/1184 [00:07<00:00, 563.86it/s]Loading weights: 100%|██████████| 1184/1184 [00:07<00:00, 159.00it/s]
+panel judge clef: /work/thesis_work/models/clef (clef), 2 tags × 2 sets, 1 at a time
+[rejudge] 20 / 149
+[rejudge] 40 / 149
+[rejudge] 60 / 149
+[rejudge] 80 / 149
+[rejudge] 100 / 149
+[rejudge] 120 / 149
+[rejudge] 140 / 149
+[rejudge] 149 / 149
+[11:00:38] heldout-dfmtest-base-gemma4e2b-4adf157.jsonl: 160 answers, 149 scored, failed 0, truncated 11, mean 0.8677, 490 s
+[rejudge] 20 / 157
+[rejudge] 40 / 157
+[rejudge] 60 / 157
+[rejudge] 80 / 157
+[rejudge] 100 / 157
+[rejudge] 120 / 157
+[rejudge] 140 / 157
+[rejudge] 157 / 157
+[11:08:48] heldout-scen-base-gemma4e2b-4adf157.jsonl: 160 answers, 157 scored, failed 0, truncated 3, mean 0.7636, 661 s
+[rejudge] 20 / 142
+[rejudge] 40 / 142
+[rejudge] 60 / 142
+[rejudge] 80 / 142
+[rejudge] 100 / 142
+[rejudge] 120 / 142
+[rejudge] 140 / 142
+[rejudge] 142 / 142
+[11:19:49] heldout-dfmtest-gemma4e2b264-ckpt20.jsonl: 160 answers, 142 scored, failed 0, truncated 18, mean 0.8850, 447 s
+[rejudge] 20 / 146
+[rejudge] 40 / 146
+[rejudge] 60 / 146
+[rejudge] 80 / 146
+[rejudge] 100 / 146
+[rejudge] 120 / 146
+[rejudge] 140 / 146
+[rejudge] 146 / 146
+[11:27:17] heldout-scen-gemma4e2b264-ckpt20.jsonl: 160 answers, 146 scored, failed 0, truncated 14, mean 0.7722, 633 s
+[11:37:51] panel done: download data/grpo/heldout-panel/clef/
+[11:37:51] all done

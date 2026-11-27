@@ -14,3 +14,6 @@ ucloud          7.2P  4.9P  2.3P  69% /work/thesis_work
 [10:32:13] 5/5 base and checkpoint 20 on our 40 and DFM's test split
 [10:39:45] base scen done
 [10:47:14] checkpoint 20 scen done
+[10:53:27] base dfmtest done
+[10:59:28] checkpoint 20 dfmtest done
+[10:59:28] all done

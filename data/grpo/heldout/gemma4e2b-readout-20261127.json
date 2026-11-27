@@ -1,0 +1,371 @@
+{
+ "sets": {
+  "scen": {
+   "judges": {
+    "pplx": {
+     "prompts": 40,
+     "base_mean": 0.8393015286624204,
+     "other_mean": 0.8528904794520548,
+     "diff_mean": 0.011833206250000006,
+     "diff_se": 0.008326529753202945,
+     "up": 21,
+     "down": 19,
+     "base_len": 581.71875,
+     "other_len": 698,
+     "base_truncated": 3,
+     "other_truncated": 14,
+     "ci95": [
+      -0.005008789877219522,
+      0.028675202377219534
+     ],
+     "scored": 146,
+     "equal_length": {
+      "gain": 0.012014573660598032,
+      "se": 0.004987939736959439,
+      "per_log_length": -0.006333383606711835,
+      "ci95": [
+       0.002192847840710702,
+       0.021836299480485363
+      ]
+     }
+    },
+    "dsv41flash": {
+     "prompts": 40,
+     "base_mean": 0.8633378343949044,
+     "other_mean": 0.9012305753424658,
+     "diff_mean": 0.03913634583333333,
+     "diff_se": 0.019338978033178196,
+     "up": 17,
+     "down": 10,
+     "base_len": 581.71875,
+     "other_len": 698,
+     "base_truncated": 3,
+     "other_truncated": 14,
+     "ci95": [
+      1.9570562833415295e-05,
+      0.07825312110383324
+     ],
+     "scored": 146,
+     "equal_length": {
+      "gain": 0.03571810717286617,
+      "se": 0.01533439179804145,
+      "per_log_length": 0.010257247250688774,
+      "ci95": [
+       0.0055232371869465835,
+       0.06591297715878576
+      ]
+     }
+    },
+    "clef": {
+     "prompts": 40,
+     "base_mean": 0.7635701910828026,
+     "other_mean": 0.7722337465753425,
+     "diff_mean": 0.004424354166666667,
+     "diff_se": 0.008464064202282448,
+     "up": 17,
+     "down": 23,
+     "base_len": 581.71875,
+     "other_len": 698,
+     "base_truncated": 3,
+     "other_truncated": 14,
+     "ci95": [
+      -0.012695831641898232,
+      0.021544539975231564
+     ],
+     "scored": 146,
+     "equal_length": {
+      "gain": 0.010552451264615278,
+      "se": 0.007333895414736867,
+      "per_log_length": -0.023288063172451818,
+      "ci95": [
+       -0.003888683503220457,
+       0.024993586032451012
+      ]
+     }
+    }
+   },
+   "mimir_ckpt20_pplx": {
+    "seeds": 3,
+    "raw_mean": 0.01793631458333334,
+    "raw": [
+     0.008070085416666668,
+     0.023953562500000008
+    ],
+    "equal_length_mean": 0.01228446214296597,
+    "equal_length": [
+     0.005833099520671241,
+     0.017113904495494946
+    ]
+   },
+   "answers": {
+    "base-gemma4e2b-4adf157": {
+     "answers": 160,
+     "truncated": 3,
+     "english_share": 0.0,
+     "reasoning_channel": 0,
+     "median_tokens": 496.0
+    },
+    "gemma4e2b264-ckpt20": {
+     "answers": 160,
+     "truncated": 14,
+     "english_share": 0.0,
+     "reasoning_channel": 0,
+     "median_tokens": 664.5
+    }
+   }
+  },
+  "dfmtest": {
+   "judges": {
+    "pplx": {
+     "prompts": 39,
+     "base_mean": 0.9060435570469798,
+     "other_mean": 0.9178134436619718,
+     "diff_mean": 0.015564873931623943,
+     "diff_se": 0.007495927937066103,
+     "up": 30,
+     "down": 9,
+     "base_len": 836.0875,
+     "other_len": 851.69375,
+     "base_truncated": 11,
+     "other_truncated": 18,
+     "ci95": [
+      0.0003901611627226357,
+      0.030739586700525248
+     ],
+     "scored": 142,
+     "equal_length": {
+      "gain": 0.013487867415850651,
+      "se": 0.004820831023332072,
+      "per_log_length": 0.019813407391606808,
+      "ci95": [
+       0.003993248460443282,
+       0.02298248637125802
+      ]
+     }
+    },
+    "dsv41flash": {
+     "prompts": 39,
+     "base_mean": 0.9294556308724832,
+     "other_mean": 0.9413145563380282,
+     "diff_mean": 0.01716524358974359,
+     "diff_se": 0.01550379466932718,
+     "up": 8,
+     "down": 2,
+     "base_len": 836.0875,
+     "other_len": 851.69375,
+     "base_truncated": 11,
+     "other_truncated": 18,
+     "ci95": [
+      -0.014220547857331851,
+      0.04855103503681903
+     ],
+     "scored": 142,
+     "equal_length": {
+      "gain": 0.018671321085368002,
+      "se": 0.009531886018495354,
+      "per_log_length": -0.01280067000502431,
+      "ci95": [
+       -0.00010171311433215119,
+       0.037444355285068155
+      ]
+     }
+    },
+    "clef": {
+     "prompts": 39,
+     "base_mean": 0.8677449530201342,
+     "other_mean": 0.8850454647887324,
+     "diff_mean": 0.020125621794871786,
+     "diff_se": 0.010305862732049583,
+     "up": 25,
+     "down": 14,
+     "base_len": 836.0875,
+     "other_len": 851.69375,
+     "base_truncated": 11,
+     "other_truncated": 18,
+     "ci95": [
+      -0.0007375065739672546,
+      0.04098875016371083
+     ],
+     "scored": 142,
+     "equal_length": {
+      "gain": 0.017112367827450035,
+      "se": 0.00664154256797912,
+      "per_log_length": 0.03619613817825388,
+      "ci95": [
+       0.004031860409976959,
+       0.03019287524492311
+      ]
+     }
+    }
+   },
+   "mimir_ckpt20_pplx": {
+    "seeds": 3,
+    "raw_mean": 0.0020674743055555432,
+    "raw": [
+     -0.004473864583333344,
+     0.008311493749999985
+    ],
+    "equal_length_mean": -0.003133776155974302,
+    "equal_length": [
+     -0.008871552073605774,
+     0.0044553230999931255
+    ]
+   },
+   "answers": {
+    "base-gemma4e2b-4adf157": {
+     "answers": 160,
+     "truncated": 11,
+     "english_share": 1.0,
+     "reasoning_channel": 0,
+     "median_tokens": 895.0
+    },
+    "gemma4e2b264-ckpt20": {
+     "answers": 160,
+     "truncated": 18,
+     "english_share": 1.0,
+     "reasoning_channel": 0,
+     "median_tokens": 899.0
+    }
+   }
+  }
+ },
+ "training": {
+  "steps": [
+   {
+    "step": 1,
+    "reward": 0.9389220476150513,
+    "dead_share": 0.875,
+    "grad_norm": 1.3704200983047485
+   },
+   {
+    "step": 2,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.7153187990188599
+   },
+   {
+    "step": 3,
+    "reward": 0.8030053973197937,
+    "dead_share": 0.25,
+    "grad_norm": 1.2793192863464355
+   },
+   {
+    "step": 4,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.6388323903083801
+   },
+   {
+    "step": 5,
+    "reward": 0.7907134294509888,
+    "dead_share": 0.625,
+    "grad_norm": 5.375773906707764
+   },
+   {
+    "step": 6,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.7073535919189453
+   },
+   {
+    "step": 7,
+    "reward": 0.8586020469665527,
+    "dead_share": 0.5,
+    "grad_norm": 8.39712142944336
+   },
+   {
+    "step": 8,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 4.296911239624023
+   },
+   {
+    "step": 9,
+    "reward": 0.9184211492538452,
+    "dead_share": 0.625,
+    "grad_norm": 1.8220986127853394
+   },
+   {
+    "step": 10,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.6987040638923645
+   },
+   {
+    "step": 11,
+    "reward": 0.7783244252204895,
+    "dead_share": 0.7142857313156128,
+    "grad_norm": 0.7368078231811523
+   },
+   {
+    "step": 12,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.3782295286655426
+   },
+   {
+    "step": 13,
+    "reward": 0.8872892260551453,
+    "dead_share": 0.875,
+    "grad_norm": 1.3269399404525757
+   },
+   {
+    "step": 14,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.7206827998161316
+   },
+   {
+    "step": 15,
+    "reward": 0.8205534219741821,
+    "dead_share": 0.5,
+    "grad_norm": 1.72909677028656
+   },
+   {
+    "step": 16,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.5409485697746277
+   },
+   {
+    "step": 17,
+    "reward": 0.8970918655395508,
+    "dead_share": 0.875,
+    "grad_norm": 0.9374958872795105
+   },
+   {
+    "step": 18,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 0.4029306173324585
+   },
+   {
+    "step": 19,
+    "reward": 0.9101952910423279,
+    "dead_share": 0.625,
+    "grad_norm": 2.8353018760681152
+   },
+   {
+    "step": 20,
+    "reward": null,
+    "dead_share": null,
+    "grad_norm": 2.6299936771392822
+   },
+   {
+    "step": 21,
+    "reward": 0.8980153799057007,
+    "dead_share": 0.875,
+    "grad_norm": 0.5550897121429443
+   }
+  ],
+  "grad_norm_finite": true,
+  "trigger": {
+   "step": 20,
+   "limit": 0.5,
+   "n": 10,
+   "mean_dead_share": 0.6464285731315613,
+   "stop": true,
+   "checked_at": 21
+  }
+ }
+}
