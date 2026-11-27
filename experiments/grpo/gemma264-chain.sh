@@ -13,8 +13,9 @@ H=/work/code/experiments/grpo/heldout_eval.py
 SETS=/work/code/experiments/grpo/sets
 SHA=4adf15748de9e1a0097b6274cee9c15836c41c37
 G=/work/thesis_work/models/gemma-4-E2B-it-4adf157
-RUN=grpo-gemma4e2b-dfm264-s42
-SMOKE=grpo-gemma4e2b-smoke
+# "-eager": second attempt after the sdpa NaN fix (2026-11-27); the first run's folders stay as they are
+RUN=grpo-gemma4e2b-dfm264-s42-eager
+SMOKE=grpo-gemma4e2b-smoke-eager
 CK=/work/code/data/grpo/$RUN/trainer
 BASE=gemma4e2b-4adf157
 # GRPO-DFM264's flags (grpo264-chain.sh); only the model, run id and --max-steps differ
@@ -56,6 +57,14 @@ du -sh $G
 echo "[$(date -u +%T)] 2/5 smoke: 2 steps, stub judge"
 env PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $PY $T $FLAGS --judge-url stub --run-id $SMOKE --max-steps 2 > /work/$SMOKE.log 2>&1
 grep -E "^\[self-check\]|^\[precision\]" /work/$SMOKE.log
+# a NaN gradient (the first run, 2026-11-27) shows only from step 3 on, after the smoke run: stop here instead
+$PY -c "
+import json, math
+rows = [json.loads(x) for x in open('/work/code/data/grpo/$SMOKE/train-log.jsonl') if x.strip()]
+g = [r['grad_norm'] for r in rows if 'grad_norm' in r]
+print('[smoke] grad_norm', g)
+assert g and all(math.isfinite(float(x)) for x in g), 'non-finite grad_norm in the smoke run'
+"
 
 echo "[$(date -u +%T)] 3/5 judge dfm-scen"
 /work/thesis_work/venv-decider/bin/python /work/code/experiments/v3-judge/judge_server.py --model /work/thesis_work/models/pplx-decider-v1.1-27b --model-revision 14c9d90137962d300f3de95633f7b6535e80c5ce --port $PORT --doc dfm-scen > /work/judge-$RUN.log 2>&1 &

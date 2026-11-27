@@ -430,6 +430,9 @@ def main() -> None:
     model_config = AutoConfig.from_pretrained(args.model, revision=rev)
     prefix_lm = bool(getattr(model_config, "prefix_lm", False))     # Mimir: True; Gemma 4: absent
     hrm = hasattr(model_config, "H_cycles")                          # the H/L learning-rate split is HRM-only
+    # Gemma 4 E2B: sdpa's bf16 backward gives NaN gradients at padded positions; eager does not
+    # (gemma_nan_probe.py, 2026-11-27). Mimir keeps sdpa, as every run before.
+    attn = "sdpa" if prefix_lm else "eager"
     eos = model_config.eos_token_id if isinstance(model_config.eos_token_id, list) else [model_config.eos_token_id]
     eos_ids = {i for i in eos + [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids(d3_trl.TURN_END)]
                if i is not None}
@@ -507,7 +510,7 @@ def main() -> None:
 
     config = GRPOConfig(
         output_dir=str(out / "trainer"),
-        model_init_kwargs={"dtype": "bfloat16" if args.lora else args.master_dtype, "attn_implementation": "sdpa",
+        model_init_kwargs={"dtype": "bfloat16" if args.lora else args.master_dtype, "attn_implementation": attn,
                            "revision": rev},
         chat_template_kwargs={"enable_thinking": False},
         beta=args.beta, temperature=args.temperature, top_p=args.top_p, top_k=args.top_k,
@@ -624,7 +627,7 @@ def main() -> None:
 
     out.mkdir(parents=True, exist_ok=True)
     meta = {"run_id": run_id, "started": datetime.now(timezone.utc).isoformat(), "model": args.model,
-            "revision": rev, "prefix_lm": prefix_lm, "code_commit": git_sha(paths.ROOT), "hrm_commit": git_sha(Path(args.hrm_dir)),
+            "revision": rev, "prefix_lm": prefix_lm, "attn_implementation": attn, "code_commit": git_sha(paths.ROOT), "hrm_commit": git_sha(Path(args.hrm_dir)),
             "hrm_commit_expected": HRM_COMMIT, "versions": {"torch": torch.__version__, "trl": trl.__version__,
                                                             "transformers": transformers.__version__},
             "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
