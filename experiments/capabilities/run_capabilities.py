@@ -42,6 +42,7 @@ INSPECT = {"boolq": ("inspect_evals/boolq", {"shuffle": False}),
 MAX_TOKENS = 1024     # the model card's generation limit for GSM8K; short answers stop far earlier
 DTYPE = "bfloat16"    # the card's BF16 path; trainer checkpoints are saved in float32 and would otherwise load so
 MAX_TOKENS_TASK = {"ifeval_da": 3072}          # dfm-evals' eval set runs IFEval-Da with --max-tokens 3072
+MAX_CONN = os.environ.get("CAP_MAX_CONNECTIONS")   # Inspect's batch for hf/local; unset = Inspect's default
 # tasks whose per-question score is a dict: the field that counts (IFEval prompt-level strict, MultiWikiQA exact match)
 PRIMARY = {"ifeval_da": ("prompt", "strict"), "multi_wiki_qa": ("exact",)}
 # tasks whose scorer stores the predicted label (its macro F1 / MCC are computed over the set): right = label equals
@@ -139,7 +140,9 @@ def run_inspect(model_dir: Path, out: Path, limit: int | None, log: dict, only: 
             continue
         before = dict(STATS)
         max_tokens = MAX_TOKENS_TASK.get(name, MAX_TOKENS)
-        (res,) = inspect_eval(task, model="hf/local", task_args=args, limit=limit, temperature=0.0,
+        # unset: Inspect's default batch, as every run before; an 80 GB H100 ran out of memory on MMLU (2026-11-27)
+        conn = {"max_connections": int(MAX_CONN)} if MAX_CONN else {}
+        (res,) = inspect_eval(task, model="hf/local", task_args=args, limit=limit, temperature=0.0, **conn,
                               max_tokens=max_tokens, log_dir=str(out / "inspect" / "logs"),
                               model_args={"model_path": str(model_dir), "tokenizer_path": str(model_dir),
                                           "device": "cuda:0", "dtype": DTYPE})
@@ -147,7 +150,8 @@ def run_inspect(model_dir: Path, out: Path, limit: int | None, log: dict, only: 
             raise SystemExit(f"{name}: Inspect status {res.status}")
         rows = compact(read_eval_log_samples(res.location), name)
         log[name] = {**through_patch(before, name), "n": len(rows), "log": res.location, "task": task,
-                     "mean": sum(r["score"] for r in rows) / len(rows), "task_args": args, "max_tokens": max_tokens}
+                     "mean": sum(r["score"] for r in rows) / len(rows), "task_args": args, "max_tokens": max_tokens,
+                     "max_connections": int(MAX_CONN) if MAX_CONN else None}
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         print(f"[{name}] n {len(rows)}, mean {log[name]['mean']:.4f}, generate() calls {log[name]['calls']}")
