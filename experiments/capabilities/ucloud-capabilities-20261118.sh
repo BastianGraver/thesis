@@ -20,7 +20,8 @@ C=/work/code/experiments/capabilities
 M=/work/thesis_work/models
 BASE=/work/cap-base
 DFM_EVALS="dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e"
-export CUDA_VISIBLE_DEVICES=0 HF_HOME=/work/hf-home
+# GPU 0 unless set from outside (several runs on one multi-GPU machine, 2026-11-27)
+export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0} HF_HOME=/work/hf-home
 export HF_TOKEN=$(cat /work/thesis_work/hf-token)
 
 guarded_install() {
