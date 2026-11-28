@@ -1,0 +1,47 @@
+{
+  "tag": "grpo-glm1050-s42-ckpt260",
+  "model": "/work/thesis_work/models/grpo-glm1050-s42/trainer/checkpoint-260",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "winogrande",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "2f27a8e",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.292",
+    "inspect_evals": "0.30.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA B200",
+  "ucloud_job": "12482379",
+  "started": "2026-11-27T09:52:15.832619+00:00",
+  "benchmarks": {
+    "winogrande": {
+      "calls": 40,
+      "filled": 40,
+      "n": 1267,
+      "log": "/work/code/data/capabilities/grpo-glm1050-s42-ckpt260/inspect/logs/2026-11-27T09-52-37-00-00_winogrande_SoLm7rKshcxYWaLSJtJtJ6.eval",
+      "task": "inspect_evals/winogrande",
+      "mean": 0.26835043409629045,
+      "task_args": {
+        "fewshot": 5
+      },
+      "max_tokens": 1024
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 40
+  },
+  "finished": "2026-11-27T09:53:22.556492+00:00"
+}

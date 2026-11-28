@@ -1,0 +1,23 @@
+[09:47:18] preflight (run)
+code 708d2e0 | UCloud job 12482379 | NVIDIA B200 | drive ucloud
+[09:47:18] grpo-glm1050-s42-ckpt260 boolq
+[boolq] n 3270, mean 0.9031, generate() calls 103
+[09:51:42] grpo-glm1050-s42-ckpt260 winogrande
+[winogrande] n 1267, mean 0.2684, generate() calls 40
+[09:53:24] grpo-glm1050-s42-ckpt260 hellaswag
+[hellaswag] n 10042, mean 0.6938, generate() calls 315
+[10:10:40] grpo-glm1050-s42-ckpt260 mmlu
+[mmlu] n 14015, mean 0.6635, generate() calls 439
+[10:43:18] grpo-glm1050-s42-ckpt260 arc_challenge
+[arc_challenge] n 1172, mean 0.8336, generate() calls 37
+[10:47:51] grpo-glm1050-s42-ckpt260 gsm8k
+[gsm8k] n 1319, mean 0.9310, generate() calls 42
+[11:01:16] grpo-glm1050-s42-ckpt260 dala
+[dala] n 2048, mean 0.9707, generate() calls 65
+[11:02:35] grpo-glm1050-s42-ckpt260 piqa_da
+[piqa_da] n 108, mean 0.7593, generate() calls 4
+[11:03:01] grpo-glm1050-s42-ckpt260 ifeval_da
+[ifeval_da] n 541, mean 0.7061, generate() calls 18
+[11:55:07] grpo-glm1050-s42-ckpt260 multi_wiki_qa
+[multi_wiki_qa] n 2048, mean 0.6699, generate() calls 65
+[11:58:21] all done: download data/capabilities/ and /work/cap-*.log, /work/cap-pip-freeze.txt

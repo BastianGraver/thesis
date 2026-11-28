@@ -1,0 +1,10 @@
+nohup: ignoring input
+[12:12:30] preflight (run)
+code ebfabde | UCloud job 12482788 | NVIDIA H100 80GB HBM3 | drive ucloud
+[12:12:30] dpo264-s42 boolq
+[boolq] n 3270, mean 0.9153, generate() calls 103
+[12:16:30] dpo264-s42 winogrande
+[winogrande] n 1267, mean 0.7964, generate() calls 40
+[12:17:47] dpo264-s42 hellaswag
+[hellaswag] n 10042, mean 0.7866, generate() calls 315
+[12:28:38] dpo264-s42 mmlu

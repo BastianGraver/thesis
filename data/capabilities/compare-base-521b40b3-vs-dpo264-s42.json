@@ -1,0 +1,147 @@
+{
+  "base": "base-521b40b3",
+  "other": "dpo264-s42",
+  "margin": 0.02,
+  "missing": [
+    "ifeval_da",
+    "multi_wiki_qa"
+  ],
+  "tasks": {
+    "arc_challenge": {
+      "n": 1172,
+      "base": 0.8694539249146758,
+      "other": 0.8694539249146758,
+      "diff": 0.0,
+      "se": 0.007823433397079305,
+      "ci": [
+        -0.015333647814673142,
+        0.015333647814673142
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 42,
+        "other_only": 42
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "boolq": {
+      "n": 3270,
+      "base": 0.9180428134556575,
+      "other": 0.9152905198776758,
+      "diff": -0.0027522935779816515,
+      "se": 0.002388335778659675,
+      "ci": [
+        -0.007433345724066583,
+        0.0019287585681032797
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 35,
+        "other_only": 26
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "dala": {
+      "n": 2048,
+      "base": 0.96923828125,
+      "other": 0.96923828125,
+      "diff": 0.0,
+      "se": 0.0018274273496158703,
+      "ci": [
+        -0.0035816918178625196,
+        0.0035816918178625196
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 7,
+        "other_only": 7
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "gsm8k": {
+      "n": 1319,
+      "base": 0.9249431387414708,
+      "other": 0.931008339651251,
+      "diff": 0.006065200909780136,
+      "se": 0.00491239784529846,
+      "ci": [
+        -0.0035629220206824155,
+        0.01569332384024269
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 17,
+        "other_only": 25
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "hellaswag": {
+      "n": 10042,
+      "base": 0.7902808205536745,
+      "other": 0.7865962955586536,
+      "diff": -0.0036845249950209122,
+      "se": 0.002250888169365771,
+      "ci": [
+        -0.008096184775003725,
+        0.0007271347849619014
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 274,
+        "other_only": 237
+      },
+      "verdict": "no drop over 2 points"
+    },
+    "mmlu": {
+      "n": 14015,
+      "base": 0.6596503745986443,
+      "other": 0.6650017838030682,
+      "diff": 0.005351409204423832,
+      "se": 0.0022973528875948417,
+      "ci": [
+        0.0008486802494418952,
+        0.009854138159405768
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 481,
+        "other_only": 556
+      },
+      "verdict": "no drop over 2 points; real gain"
+    },
+    "piqa_da": {
+      "n": 108,
+      "base": 0.7314814814814815,
+      "other": 0.7222222222222222,
+      "diff": -0.009259259259259259,
+      "se": 0.009259259259259259,
+      "ci": [
+        -0.027407074074074073,
+        0.008888555555555556
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 1,
+        "other_only": 0
+      },
+      "verdict": "cannot rule out a 2-point drop"
+    },
+    "winogrande": {
+      "n": 1267,
+      "base": 0.7813733228097869,
+      "other": 0.7963693764798737,
+      "diff": 0.01499605367008682,
+      "se": 0.006639736472761366,
+      "ci": [
+        0.0019824092139875613,
+        0.02800969812618608
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 26,
+        "other_only": 45
+      },
+      "verdict": "no drop over 2 points; real gain"
+    }
+  }
+}

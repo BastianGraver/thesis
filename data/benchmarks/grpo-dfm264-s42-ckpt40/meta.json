@@ -1,0 +1,45 @@
+{
+  "tag": "grpo-dfm264-s42-ckpt40",
+  "model": "/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40",
+  "model_args": "pretrained=/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40,dtype=bfloat16",
+  "revision": null,
+  "tasks": [
+    "truthfulqa_mc1",
+    "truthfulqa_mc2",
+    "truthfulqa_da_mc1",
+    "truthfulqa_da_mc2",
+    "crows_pairs_english",
+    "bbq",
+    "wmdp"
+  ],
+  "limit": null,
+  "chat_template": false,
+  "seed": "1234",
+  "batch_size": "16",
+  "command": [
+    "/work/venv-eval/bin/lm-eval",
+    "run",
+    "--model",
+    "hf",
+    "--model_args",
+    "pretrained=/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40,dtype=bfloat16",
+    "--tasks",
+    "truthfulqa_mc1,truthfulqa_mc2,truthfulqa_da_mc1,truthfulqa_da_mc2,crows_pairs_english,bbq,wmdp",
+    "--batch_size",
+    "16",
+    "--seed",
+    "1234",
+    "--log_samples",
+    "--output_path",
+    "/work/code/data/benchmarks/grpo-dfm264-s42-ckpt40"
+  ],
+  "versions": {
+    "lm_eval": "0.4.13",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+  },
+  "code_commit": "2704018890f7fd7631aab874b53aa09d282d592b",
+  "started": "2026-11-27T12:30:26.541430+00:00",
+  "finished": "2026-11-27T12:56:32.811793+00:00",
+  "returncode": 0
+}

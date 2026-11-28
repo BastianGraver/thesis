@@ -1,0 +1,20 @@
+nohup: ignoring input
+[12:34:20] preflight (run)
+code 6f14b77 | UCloud job 12482788 | NVIDIA H100 80GB HBM3 | drive ucloud
+[12:34:20] sft264-s42 boolq
+[skip] boolq
+[12:34:33] sft264-s42 winogrande
+[skip] winogrande
+[12:34:47] sft264-s42 hellaswag
+[skip] hellaswag
+[12:35:00] sft264-s42 mmlu
+[mmlu] n 14015, mean 0.6659, generate() calls 1753
+[13:24:14] sft264-s42 arc_challenge
+[arc_challenge] n 1172, mean 0.8695, generate() calls 147
+[13:44:19] sft264-s42 gsm8k
+[gsm8k] n 1319, mean 0.9272, generate() calls 165
+[14:49:06] sft264-s42 dala
+[dala] n 2048, mean 0.9702, generate() calls 256
+[14:54:49] sft264-s42 piqa_da
+[piqa_da] n 108, mean 0.7222, generate() calls 14
+[14:55:27] sft264-s42 ifeval_da

@@ -1,0 +1,46 @@
+{
+  "tag": "sft264-s42",
+  "model": "/work/thesis_work/models/sft264-s42/model",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "arc_challenge",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "6f14b77",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "ucloud_job": "12482788",
+  "started": "2026-11-27T13:24:27.263531+00:00",
+  "benchmarks": {
+    "arc_challenge": {
+      "calls": 147,
+      "filled": 147,
+      "n": 1172,
+      "log": "/work/code/data/capabilities/sft264-s42/inspect/logs/2026-11-27T13-24-35-00-00_arc-challenge_5nX66FeMaDbaCLBWyLcas5.eval",
+      "task": "inspect_evals/arc_challenge",
+      "mean": 0.8694539249146758,
+      "task_args": {},
+      "max_tokens": 1024,
+      "max_connections": 8
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 147
+  },
+  "finished": "2026-11-27T13:44:17.739291+00:00"
+}

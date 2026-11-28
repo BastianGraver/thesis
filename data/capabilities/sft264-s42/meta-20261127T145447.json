@@ -1,0 +1,46 @@
+{
+  "tag": "sft264-s42",
+  "model": "/work/thesis_work/models/sft264-s42/model",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "dala",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "6f14b77",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "ucloud_job": "12482788",
+  "started": "2026-11-27T14:49:20.822954+00:00",
+  "benchmarks": {
+    "dala": {
+      "calls": 256,
+      "filled": 256,
+      "n": 2048,
+      "log": "/work/code/data/capabilities/sft264-s42/inspect/logs/2026-11-27T14-49-45-00-00_dala_8XHLZMUQ2hBVfjznE8R4MG.eval",
+      "task": "dfm_evals/dala",
+      "mean": 0.97021484375,
+      "task_args": {},
+      "max_tokens": 1024,
+      "max_connections": 8
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 256
+  },
+  "finished": "2026-11-27T14:54:47.407256+00:00"
+}

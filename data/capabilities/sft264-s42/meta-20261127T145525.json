@@ -1,0 +1,46 @@
+{
+  "tag": "sft264-s42",
+  "model": "/work/thesis_work/models/sft264-s42/model",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "piqa_da",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "6f14b77",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "ucloud_job": "12482788",
+  "started": "2026-11-27T14:55:01.354313+00:00",
+  "benchmarks": {
+    "piqa_da": {
+      "calls": 14,
+      "filled": 14,
+      "n": 108,
+      "log": "/work/code/data/capabilities/sft264-s42/inspect/logs/2026-11-27T14-55-07-00-00_piqa_7k23AHiuzLJbZ2v54J5oMs.eval",
+      "task": "dfm_evals/piqa",
+      "mean": 0.7222222222222222,
+      "task_args": {},
+      "max_tokens": 1024,
+      "max_connections": 8
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 14
+  },
+  "finished": "2026-11-27T14:55:25.509017+00:00"
+}

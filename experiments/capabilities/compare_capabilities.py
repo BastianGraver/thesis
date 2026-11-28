@@ -37,8 +37,10 @@ def rows(tag: str, task: str) -> dict[str, dict]:
 
 def compare(base: str, other: str) -> dict:
     tasks = sorted(f.stem for f in (OUT / base / "inspect").glob("*.jsonl") if "." not in f.stem)  # not side files
-    return {"base": base, "other": other, "margin": MARGIN,
-            "tasks": {t: paired(rows(base, t), rows(other, t), True) for t in tasks}}
+    # a benchmark the other model did not finish (SFT/DPO-DFM264: IFEval-Da, MultiWikiQA, 2026-11-27) is listed, not paired
+    have = [t for t in tasks if (OUT / other / "inspect" / f"{t}.jsonl").exists()]
+    return {"base": base, "other": other, "margin": MARGIN, "missing": [t for t in tasks if t not in have],
+            "tasks": {t: paired(rows(base, t), rows(other, t), True) for t in have}}
 
 
 def show(res: dict) -> None:
@@ -46,6 +48,8 @@ def show(res: dict) -> None:
     for task, r in res["tasks"].items():
         print(f"  {task:14s} n {r['n']:5d}  {r['base']:.3f} -> {r['other']:.3f}  {r['diff']:+.3f} "
               f"[{r['ci'][0]:+.3f}, {r['ci'][1]:+.3f}]  {r['verdict']}")
+    for task in res.get("missing", []):
+        print(f"  {task:14s} missing for {res['other']}")
 
 
 def selftest() -> None:

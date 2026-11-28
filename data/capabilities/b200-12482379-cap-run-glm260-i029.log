@@ -1,0 +1,24 @@
+nohup: ignoring input
+[12:05:15] preflight (run)
+code 2704018 | UCloud job 12482379 | NVIDIA B200 | drive ucloud
+[12:05:15] grpo-glm1050-s42-ckpt260-i029 boolq
+[boolq] n 3270, mean 0.9031, generate() calls 103
+[12:07:02] grpo-glm1050-s42-ckpt260-i029 winogrande
+[winogrande] n 1267, mean 0.7127, generate() calls 40
+[12:07:59] grpo-glm1050-s42-ckpt260-i029 hellaswag
+[hellaswag] n 10042, mean 0.7759, generate() calls 315
+[12:23:38] grpo-glm1050-s42-ckpt260-i029 mmlu
+[mmlu] n 14015, mean 0.6639, generate() calls 439
+[12:55:18] grpo-glm1050-s42-ckpt260-i029 arc_challenge
+[arc_challenge] n 1172, mean 0.8549, generate() calls 37
+[13:00:08] grpo-glm1050-s42-ckpt260-i029 gsm8k
+[gsm8k] n 1319, mean 0.9310, generate() calls 42
+[13:14:04] grpo-glm1050-s42-ckpt260-i029 dala
+[dala] n 2048, mean 0.9707, generate() calls 65
+[13:15:18] grpo-glm1050-s42-ckpt260-i029 piqa_da
+[piqa_da] n 108, mean 0.7593, generate() calls 4
+[13:15:45] grpo-glm1050-s42-ckpt260-i029 ifeval_da
+[ifeval_da] n 541, mean 0.7024, generate() calls 18
+[14:08:08] grpo-glm1050-s42-ckpt260-i029 multi_wiki_qa
+[multi_wiki_qa] n 2048, mean 0.6699, generate() calls 65
+[14:11:21] all done: download data/capabilities/ and /work/cap-*.log, /work/cap-pip-freeze.txt
