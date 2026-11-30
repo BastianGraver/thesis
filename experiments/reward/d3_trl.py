@@ -8,12 +8,14 @@ R11). Each call appends the judge rows and the rollouts to out_dir and logs per-
 metrics: dead-group share (span < 0.05, the readout rule's), None/truncated shares,
 mean p(na). Stdlib only. Plan 2026-10-14 (step 2 card). stream=True judges answers that
 finish during generation on a background thread (Streamer; plan 2026-10-17, card A).
+length_adjust=True removes the within-group effect of log length (run 2, decisions-log 2026-11-30).
 
     python d3_trl.py --selftest
 """
 
 import argparse
 import json
+import math
 import queue
 import statistics as st
 import threading
@@ -45,6 +47,29 @@ def group_stats(rewards: list, G: int) -> dict:
     return {"groups": len(rewards) // G, "scored_groups": len(spans),
             "dead_share": sum(s < DEAD_SPAN for s in spans) / len(spans) if spans else None,
             "span_median": st.median(spans) if spans else None}
+
+
+def adjust_for_length(rewards: list, n_tokens: list, G: int) -> tuple[list, float, float | None]:
+    """Length-aware reward (run 2, decisions-log 2026-11-30): remove the within-group linear effect of
+    log length. b = the pooled within-group slope of reward on log(tokens) over this call, clamped at 0;
+    r' = r - b * (log n - the group's mean log n), over scored answers in groups with >= 2 of them. Group
+    means are unchanged, so only GRPO's within-group comparison is affected."""
+    sxy = sxx = 0.0
+    centred = [None] * len(rewards)
+    for i in range(0, len(rewards), G):
+        idx = [j for j in range(i, i + G) if rewards[j] is not None]
+        if len(idx) < 2:
+            continue
+        logs = {j: math.log(max(n_tokens[j], 1)) for j in idx}
+        mx, mr = st.mean(logs.values()), st.mean(rewards[j] for j in idx)
+        for j in idx:
+            centred[j] = logs[j] - mx
+            sxy += centred[j] * (rewards[j] - mr)
+            sxx += centred[j] ** 2
+    b_raw = sxy / sxx if sxx > 0 else None
+    b = max(b_raw, 0.0) if b_raw is not None else 0.0
+    adjusted = [r if r is None or centred[j] is None else r - b * centred[j] for j, r in enumerate(rewards)]
+    return adjusted, b, b_raw
 
 
 def post_json(url: str, body: dict, timeout: float) -> dict:
@@ -104,10 +129,11 @@ class Streamer:
 
 def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: int, run_id: str,
                    strip: tuple = (TURN_END,), post=post_json, timeout: float = 1800, sleep=time.sleep,
-                   stream: bool = False):
+                   stream: bool = False, length_adjust: bool = False):
     """decode(ids) -> text with special tokens kept; eos_ids end a completion; cap = max tokens.
     stream=True: d3_reward.prejudge(i, ids, prompt, prompt_id, cls) queues answer i of the
-    coming call during generation (Streamer)."""
+    coming call during generation (Streamer). length_adjust=True: TRL gets adjust_for_length's
+    rewards; rollouts keep the judge's score as "reward" and add "reward_adjusted" and "length_b"."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     state = {"calls": 0, "trajectory": 0, "all_none": 0, "pending": []}
@@ -153,11 +179,16 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
         for i, row in by_i.items():
             if row["state"] == "ok":
                 rewards[i] = row["reward_expected"]
+        given, extra = rewards, {}
+        if length_adjust:
+            given, b, b_raw = adjust_for_length(rewards, [len(c) for c in completion_ids], G)
         with (out_dir / "judge-rows.jsonl").open("a", encoding="utf-8") as fj, \
                 (out_dir / "rollouts.jsonl").open("a", encoding="utf-8") as fr:
             for i in range(n):
                 state_i = ("truncated" if truncated[i] else by_i[i]["state"] if i in by_i else "server_error")
-                fr.write(json.dumps({"call": step, "index": i, "state": state_i, "reward": rewards[i],
+                if length_adjust:
+                    extra = {"reward_adjusted": given[i], "length_b": b}
+                fr.write(json.dumps({"call": step, "index": i, "state": state_i, "reward": rewards[i], **extra,
                                      "n_tokens": len(completion_ids[i]), "prejudged": i in pre, **recs[i]},
                                     ensure_ascii=False) + "\n")
                 if i in by_i:
@@ -176,6 +207,9 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
                    "d3/server_error": int(err is not None), "d3/p_na_mean": st.mean(p_na) if p_na else None,
                    "d3/judge_seconds": round(secs, 2), "d3/judged": len(send),
                    "d3/server_peak_gib": state.get("server_peak_gib")}
+        if length_adjust:
+            metrics |= {"d3/length_b": b, "d3/length_b_raw": b_raw,
+                        "d3/adjusted_dead_share": group_stats(given, G)["dead_share"]}
         if sstats is not None:
             metrics |= {"d3/prejudged_share": len(pre) / len(send) if send else None,
                         "d3/stream_wait_s": round(sstats["wait_s"], 2), "d3/stream_errors": sstats["errors"],
@@ -189,7 +223,7 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
         state["all_none"] = state["all_none"] + 1 if not scored else 0
         if state["all_none"] >= MAX_ALL_NONE:
             raise RuntimeError(f"{MAX_ALL_NONE} calls in a row without a single reward; last error: {err}")
-        return rewards
+        return given
 
     def prejudge(i: int, ids: list, prompt, prompt_id: str, cls: str) -> None:
         """Answer i of the coming call ended with an eos during generation: judge it now."""
@@ -325,10 +359,45 @@ def selftest() -> None:
         m = f.state["pending"][-1]
         assert got == seq[0] and calls[-1] == len(order) - 1
         assert m["d3/prejudged_share"] == 1 / len(order) and m["d3/stream_errors"] == 1 and m["d3/stream_stale"] == 1
+        # 5. length-aware reward (run 2): group means kept; b = the pooled within-group slope (checked against an
+        #    independent through-origin fit), clamped at 0; no within-group length effect left; rollouts keep both
+        base_r = [judged[k]["reward_expected"] for k in order]
+        for sign in (1, -1):        # longer answers for higher (+1) or for lower (-1) judge scores; all ended
+            idsL = [[i] + [7] * (100 + int(1000 * (base_r[i] if sign > 0 else 1 - base_r[i]))) + [EOS]
+                    for i in range(len(order))]
+            d = Path(tmp) / f"lenadj{sign}"
+            plain = make_d3_reward(G, "http://x", d / "plain", decode, {EOS}, CAP, "selftest",
+                                   post=replay)(prompts, None, idsL, **kw)
+            fa = make_d3_reward(G, "http://x", d / "adj", decode, {EOS}, CAP, "selftest", post=replay,
+                                length_adjust=True)
+            adj = fa(prompts, None, idsL, **kw)
+            m = fa.state["pending"][-1]
+            xs, ys = [], []
+            for i in range(0, len(order), G):
+                lg = [math.log(len(idsL[j])) for j in range(i, i + G)]
+                xs += [v - st.mean(lg) for v in lg]
+                ys += [plain[j] - st.mean(plain[i:i + G]) for j in range(i, i + G)]
+                assert abs(st.mean(adj[i:i + G]) - st.mean(plain[i:i + G])) < 1e-12
+            b_ref = st.linear_regression(xs, ys, proportional=True).slope
+            assert abs(m["d3/length_b_raw"] - b_ref) < 1e-12 and abs(m["d3/length_b"] - max(b_ref, 0.0)) < 1e-12
+            assert (b_ref > 0) == (sign > 0)
+            if sign > 0:            # no within-group covariance of log length and adjusted reward left
+                resid = sum(xs[k] * (adj[k] - st.mean(adj[k // G * G:k // G * G + G])) for k in range(len(adj)))
+                assert abs(resid) < 1e-9
+            else:                   # longer answers scored lower: b clamped to 0, rewards unchanged
+                assert adj == plain
+            row = json.loads((d / "adj" / "rollouts.jsonl").read_text().splitlines()[0])
+            assert row["reward"] == plain[0] and row["reward_adjusted"] == adj[0] and row["length_b"] == m["d3/length_b"]
+            assert "length_b" not in json.loads((d / "plain" / "rollouts.jsonl").read_text().splitlines()[0])
+        # None kept; a group with one scored answer is left as it is
+        r = adjust_for_length([0.5, None, 0.7, 0.9, 0.6], [100, 999, 200, 400, 150], G)[0]
+        assert r[1] is None and abs(st.mean([r[0], r[2], r[3], r[4]]) - 0.675) < 1e-12
+        assert adjust_for_length([0.5, None, None, None, None], [100] * G, G) == ([0.5, None, None, None, None], 0.0, None)
     print(f"selftest ok: corpus dead share {gs['dead_share']:.2f} over {gs['scored_groups']} groups (10-13: 26 %); "
           f"replay = reward_expected on {len(order)} answers; truncated not sent, failed/no_sections None; "
           f"ended-at-cap judged; mixed block rejected; server down retried, run stopped after {MAX_ALL_NONE}; "
-          f"streamed = sequential (rewards, rollouts, judge rows), stale/failed prejudges judged again")
+          f"streamed = sequential (rewards, rollouts, judge rows), stale/failed prejudges judged again; "
+          f"length-aware: group means kept, b = independent fit, clamped at 0, no length effect left, None kept")
 
 
 def main() -> None:

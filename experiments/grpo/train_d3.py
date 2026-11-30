@@ -320,6 +320,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100", help='"stub" runs without the judge')
     ap.add_argument("--reward", default="judge", choices=["judge", "length", "random"],
                     help="ablation controls without the judge: answer tokens / cap, or the answer-hash reward")
+    ap.add_argument("--length-adjust", action="store_true",
+                    help="length-aware judge reward (run 2, decisions-log 2026-11-30): d3_trl.adjust_for_length")
     ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
     ap.add_argument("--run-id", default=None, help="default grpo-smoke-YYYYMMDD")
     ap.add_argument("--set", default=str(SIBLINGS), help="prompts used first (a key-list set file)")
@@ -381,6 +383,8 @@ def main() -> None:
     add = Path(args.add_prompts) if args.add_prompts else None
     if add and not args.split:
         raise SystemExit("--add-prompts needs --split")
+    if args.length_adjust and args.reward != "judge":
+        raise SystemExit("--length-adjust adjusts the judge's reward; it needs --reward judge")
     prompts = split_prompts(Path(args.split), add) if args.split else build_prompts(Path(args.set), args.extra_prompts, args.seed)
     if add:
         cmap = json.loads((QDIR / DOCS[args.doc][1]).read_text(encoding="utf-8"))["classes"]
@@ -440,7 +444,7 @@ def main() -> None:
     reward = d3_trl.make_d3_reward(
         args.num_generations, args.judge_url, out, lambda ids: tokenizer.decode(ids, skip_special_tokens=False),
         eos_ids, args.max_completion_length, run_id, strip=strip,
-        post=reward_post(args, tokenizer), stream=args.stream_judge)
+        post=reward_post(args, tokenizer), stream=args.stream_judge, length_adjust=args.length_adjust)
     reward.__name__ = "d3_reward"
     timing = {"gen_s": 0.0, "reward_s": 0.0, "offload_s": 0.0, "oom_fallbacks": 0}   # since the last log line
     if args.memory_fraction:
