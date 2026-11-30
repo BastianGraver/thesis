@@ -1,0 +1,46 @@
+{
+  "tag": "dpo264-s42",
+  "model": "/work/thesis_work/models/dpo264-s42/model",
+  "base": "/work/cap-base",
+  "smoke": false,
+  "only": "ifeval_da",
+  "limit": null,
+  "max_tokens": 1024,
+  "max_tokens_task": {
+    "ifeval_da": 3072
+  },
+  "temperature": 0.0,
+  "code_commit": "a516339",
+  "versions": {
+    "torch": "2.14.1",
+    "transformers": "5.19.0",
+    "inspect_ai": "0.3.291",
+    "inspect_evals": "0.29.0",
+    "dfm-evals": "0.1.0"
+  },
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "ucloud_job": "12483439",
+  "started": "2026-11-28T09:43:45.820691+00:00",
+  "benchmarks": {
+    "ifeval_da": {
+      "calls": 136,
+      "filled": 136,
+      "n": 541,
+      "log": "/work/code/data/capabilities/dpo264-s42/inspect/logs/2026-11-28T09-44-01-00-00_ifeval-da_7Eitxhjgk5jehhVr8MczxD.eval",
+      "task": "dfm_evals/ifeval-da",
+      "mean": 0.678373382624769,
+      "task_args": {},
+      "max_tokens": 3072,
+      "max_connections": 4
+    }
+  },
+  "patched_model": {
+    "dtype": "torch.bfloat16",
+    "attn": "sdpa"
+  },
+  "greedy_enforced": {
+    "on": true,
+    "changed": 136
+  },
+  "finished": "2026-11-28T13:29:57.099650+00:00"
+}

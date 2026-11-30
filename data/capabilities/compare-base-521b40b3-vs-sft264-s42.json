@@ -2,10 +2,7 @@
   "base": "base-521b40b3",
   "other": "sft264-s42",
   "margin": 0.02,
-  "missing": [
-    "ifeval_da",
-    "multi_wiki_qa"
-  ],
+  "missing": [],
   "tasks": {
     "arc_challenge": {
       "n": 1172,
@@ -92,6 +89,23 @@
       },
       "verdict": "no drop over 2 points"
     },
+    "ifeval_da": {
+      "n": 541,
+      "base": 0.6709796672828097,
+      "other": 0.6839186691312384,
+      "diff": 0.012939001848428836,
+      "se": 0.016846374243209245,
+      "ci": [
+        -0.020079285198788526,
+        0.045957288895646195
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 38,
+        "other_only": 45
+      },
+      "verdict": "cannot rule out a 2-point drop"
+    },
     "mmlu": {
       "n": 14015,
       "base": 0.6596503745986443,
@@ -108,6 +122,23 @@
         "other_only": 568
       },
       "verdict": "no drop over 2 points; real gain"
+    },
+    "multi_wiki_qa": {
+      "n": 2048,
+      "base": 0.6689453125,
+      "other": 0.66943359375,
+      "diff": 0.00048828125,
+      "se": 0.003622058993032657,
+      "ci": [
+        -0.006610823982220258,
+        0.007587386482220258
+      ],
+      "higher_is_better": true,
+      "flips": {
+        "base_only": 27,
+        "other_only": 28
+      },
+      "verdict": "no drop over 2 points"
     },
     "piqa_da": {
       "n": 108,
