@@ -4,7 +4,8 @@ seed, the two answers closest in length (at most 20 % apart, no truncated answer
 and 14 own; no prompt twice for a rater; A/B side and order random. The page asks which answer is better.
 Practice and pilot pairs: two base answers to a training prompt, so no study prompt is shown before the study. Writes data/human-study/: pairs-<rater>.json (what the
 rater's page shows, no model names), key.json (which model wrote which answer), meta.json. Seeded; never overwrites.
-Plan: decisions-log 2026-11-16.
+Plan: decisions-log 2026-11-16. --extend (amendment 2026-12-01): the registered set plus 8 pairs per rater of the
+length-aware model against GRPO-DFM264, written as pairs-<rater>-v2.json, key-v2.json, meta-v2.json.
 
     PYTHONPATH=. python experiments/human-study/build_pairs.py --selftest
     PYTHONPATH=. python experiments/human-study/build_pairs.py --dry-run
@@ -40,6 +41,13 @@ TAGS = {"grpo": {42: "grpo264-ckpt40", 43: "grpo264-s43-ckpt40", 44: "grpo264-s4
         "sft": {s: f"sft264-s{s}" for s in SEEDS},
         "dpo": {s: f"dpo264-s{s}" for s in SEEDS}}
 NAMES = {"grpo": "GRPO-DFM264", "base": "base Mimir v1.5", "sft": "SFT-DFM264", "dpo": "DPO-DFM264"}
+# extension (decisions-log 2026-12-01, amendment as corrected): the length-aware model against GRPO-DFM264, 8 own pairs
+# per rater after the registered 20, prompts the rater has not seen, each prompt once in the extension
+EXT_SEED = 20261201
+EXT_OWN = 8
+EXT_MINUTES = 55
+EXT_TAGS = {s: f"grpo264lenadj-s{s}-ckpt40" for s in SEEDS}
+EXT_NAMES = {**NAMES, "lenadj": "GRPO-DFM264, length-aware reward"}
 HELD = paths.DATA / "grpo" / "heldout"
 SPLIT = HERE.parent / "grpo" / "sets" / "run3-split.json"
 CORPUS = paths.ROOT / "experiments" / "mimir" / "data" / "runs" / "mimir-corpus-20261011.jsonl"
@@ -251,6 +259,132 @@ def check(res: dict) -> list[str]:
     return out
 
 
+def load_v1(folder: Path) -> tuple[dict, dict]:
+    """The registered set as built on 2026-11-16, checked against its own hashes (unchanged since)."""
+    pages = {r: json.loads((folder / f"pairs-{r}.json").read_text(encoding="utf-8")) for r in RATERS}
+    key = json.loads((folder / "key.json").read_text(encoding="utf-8"))
+    for r, v in pages.items():
+        assert v["rater_sha"] == sha16({k: v[k] for k in ("rater", "practice", "pairs")}), f"pairs-{r}.json changed"
+    assert key["set_sha"] == sha16({r: pages[r]["rater_sha"] for r in RATERS}), "key.json does not match the pairs"
+    return pages, key
+
+
+def extend(v1_pages: dict, v1_key: dict, seed: int = EXT_SEED) -> dict:
+    """v2 pages: each rater's 20 registered pairs unchanged, then EXT_OWN pairs of the length-aware model against
+    GRPO-DFM264 (same prompt and seed, closest in length, <= MAX_RATIO, none truncated) on prompts that rater has not
+    seen, each prompt once in the extension, in random order and sides."""
+    rng = random.Random(seed)
+    split = json.loads(SPLIT.read_text(encoding="utf-8"))
+    usable = usable_prompts(SPLIT.parent / split["add_prompts"])
+    held = {p: usable[p] for p in split["held_out"]}
+    grpo = {s: answers(TAGS["grpo"][s]) for s in SEEDS}
+    lenadj = {s: answers(EXT_TAGS[s]) for s in SEEDS}
+    match = {}
+    for p in sorted(held):
+        for s in SEEDS:
+            if c := closest(grpo[s].get(p, []), lenadj[s].get(p, []), rng):
+                match[(p, s)] = c
+    seen = {r: {v1_key["pairs"][x["id"]]["prompt_id"] for x in v1_key["raters"][r]} for r in RATERS}
+    for _ in range(2000):
+        used, own, ok = set(), {r: [] for r in RATERS}, True
+        for _i in range(EXT_OWN):
+            for r in RATERS:
+                cands = [p for p in sorted(held) if p not in seen[r] and p not in used
+                         and any((p, s) in match for s in SEEDS)]
+                if not cands:
+                    ok = False
+                    break
+                p = rng.choice(cands)
+                used.add(p)
+                own[r].append(p)
+            if not ok:
+                break
+        if ok:
+            break
+    else:
+        raise SystemExit("no extension assignment found in 2000 tries")
+
+    ids, seed_use, ext_pairs = set(v1_key["pairs"]), Counter(), {}
+
+    def new_id():
+        while (i := f"p{rng.randrange(16 ** 5):05x}") in ids:
+            pass
+        ids.add(i)
+        return i
+
+    def make(p):
+        seeds = [s for s in SEEDS if (p, s) in match]
+        low = min(seed_use[s] for s in seeds)
+        s = rng.choice([x for x in seeds if seed_use[x] == low])
+        seed_use[s] += 1
+        g, o, ratio = match[(p, s)]
+        pid = new_id()
+        ext_pairs[pid] = {"prompt_id": p, "class": held[p]["class"], "opponent": "lenadj", "seed": s, "shared": False,
+                          "extension": True, "ratio": round(ratio, 4),
+                          "grpo": {"tag": TAGS["grpo"][s], "sample": g["sample"], "n_tokens": g["n_tokens"],
+                                   "content": g["content"]},
+                          "opp": {"tag": EXT_TAGS[s], "sample": o["sample"], "n_tokens": o["n_tokens"],
+                                  "content": o["content"]}}
+        return pid
+
+    own_ids = {r: [make(p) for p in own[r]] for r in RATERS}
+    pages, key_raters = {}, {}
+    for r in RATERS:
+        rows, krows = list(v1_pages[r]["pairs"]), list(v1_key["raters"][r])
+        for i, pid in enumerate(rng.sample(own_ids[r], len(own_ids[r]))):
+            k = ext_pairs[pid]
+            grpo_side = rng.choice("AB")
+            a, b = (k["grpo"]["content"], k["opp"]["content"]) if grpo_side == "A" else (k["opp"]["content"], k["grpo"]["content"])
+            rows.append(page_pair(pid, usable[k["prompt_id"]]["prompt"][-1]["content"], a, b))
+            krows.append({"id": pid, "position": len(v1_key["raters"][r]) + i + 1, "grpo_side": grpo_side})
+        pages[r] = {"rater": r, "practice": v1_pages[r]["practice"], "pairs": rows, "minutes": EXT_MINUTES}
+        pages[r]["rater_sha"] = sha16({k: pages[r][k] for k in ("rater", "practice", "pairs")})
+        key_raters[r] = krows
+    set_sha = sha16({r: pages[r]["rater_sha"] for r in RATERS})
+    for v in pages.values():
+        v["set_sha"] = set_sha
+    key = {"set_sha": set_sha, "v1_set_sha": v1_key["set_sha"], "seed": v1_key["seed"], "extension_seed": seed,
+           "names": EXT_NAMES, "pairs": {**v1_key["pairs"], **ext_pairs}, "raters": key_raters,
+           "practice_prompts": v1_key["practice_prompts"], "pilot_prompts": v1_key["pilot_prompts"]}
+    return {"pages": pages, "key": key, "held": sorted(held), "seen_v1": {r: sorted(s) for r, s in seen.items()}}
+
+
+def check_ext(res: dict, v1_pages: dict, v1_key: dict) -> list[str]:
+    """The extension's assertions; returns a short report."""
+    key, pages, held = res["key"], res["pages"], set(res["held"])
+    kp, n1 = key["pairs"], len(v1_key["raters"][RATERS[0]])
+    ext = {pid: k for pid, k in kp.items() if k.get("extension")}
+    for r in RATERS:
+        assert pages[r]["pairs"][:n1] == v1_pages[r]["pairs"], f"{r}: a registered pair changed"
+        assert key["raters"][r][:n1] == v1_key["raters"][r], f"{r}: a registered position changed"
+        assert pages[r]["practice"] == v1_pages[r]["practice"], f"{r}: practice changed"
+        new = [x["id"] for x in pages[r]["pairs"][n1:]]
+        assert len(new) == EXT_OWN and all(i in ext for i in new), (r, len(new))
+        assert [x["position"] for x in key["raters"][r][n1:]] == list(range(n1 + 1, n1 + EXT_OWN + 1))
+        prompts = [kp[x["id"]]["prompt_id"] for x in pages[r]["pairs"]]
+        assert len(prompts) == len(set(prompts)), f"{r} sees a prompt twice"
+        for row, krow in zip(pages[r]["pairs"][n1:], key["raters"][r][n1:]):
+            k = kp[row["id"]]
+            g, o = (row["a"], row["b"]) if krow["grpo_side"] == "A" else (row["b"], row["a"])
+            assert g == k["grpo"]["content"] and o == k["opp"]["content"], "side mapping"
+        dump = json.dumps({k: pages[r][k] for k in ("rater", "practice", "pairs")}, ensure_ascii=False)
+        assert not any(t in dump for t in ("grpo264", "sft264", "dpo264", "lenadj", "521b40b3", "ckpt40")), f"{r}: a run tag"
+        assert all(set(x) == {"id", "prompt", "a", "b"} for x in pages[r]["pairs"]), f"{r}: unexpected fields"
+        assert pages[r]["minutes"] == EXT_MINUTES
+    ext_prompts = [k["prompt_id"] for k in ext.values()]
+    assert len(ext_prompts) == len(set(ext_prompts)) == EXT_OWN * len(RATERS), "an extension prompt twice"
+    assert all(k["ratio"] <= MAX_RATIO and k["prompt_id"] in held for k in ext.values())
+    assert set(v1_key["pairs"]) <= set(kp) and all(kp[i] == v1_key["pairs"][i] for i in v1_key["pairs"])
+    rs = sorted(k["ratio"] for k in ext.values())
+    return [f"extension: {len(ext)} pairs (length-aware vs GRPO-DFM264), {EXT_OWN} per rater after the registered {n1}",
+            "seeds: " + "/".join(str(sum(1 for k in ext.values() if k["seed"] == s)) for s in SEEDS),
+            f"length ratio median {rs[len(rs) // 2]:.3f}, max {rs[-1]:.3f}; tokens GRPO-DFM264 / length-aware "
+            f"median {sorted(k['grpo']['n_tokens'] for k in ext.values())[len(ext) // 2]} / "
+            f"{sorted(k['opp']['n_tokens'] for k in ext.values())[len(ext) // 2]}",
+            "GRPO-DFM264 on side A in the extension: " + ", ".join(
+                f"{r} {sum(x['grpo_side'] == 'A' for x in key['raters'][r][n1:])}/{EXT_OWN}" for r in RATERS)]
+
+
 def git_sha() -> str:
     try:
         return subprocess.run(["git", "-C", str(paths.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
@@ -264,8 +398,12 @@ def main() -> None:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="build and check, write nothing")
     ap.add_argument("--out", type=Path, default=OUT, help="output folder (a test copy elsewhere)")
+    ap.add_argument("--extend", action="store_true",
+                    help="v2: the registered set (read from --out) plus the length-aware extension (2026-12-01)")
     args = ap.parse_args()
     out = args.out
+    if args.extend:
+        return main_extend(out, args.dry_run)
     res = build()
     report = check(res)
     if args.selftest:
@@ -273,9 +411,14 @@ def main() -> None:
         assert json.dumps(again, sort_keys=True) == json.dumps(res, sort_keys=True), "not deterministic"
         other = build(SEED + 1)
         assert other["key"]["set_sha"] != res["key"]["set_sha"]
+        ext = extend(res["pages"], res["key"])
+        ext_report = check_ext(ext, res["pages"], res["key"])
+        assert json.dumps(extend(res["pages"], res["key"]), sort_keys=True) == json.dumps(ext, sort_keys=True)
         print("selftest ok: counts per rater and opponent, shared pairs in every rater's set, no prompt twice per rater, "
               "each (prompt, opponent) once, length ratio <= 1.2, no truncated answers, side mapping, no model names "
-              "in the page data, practice/pilot prompts outside the 40, deterministic")
+              "in the page data, practice/pilot prompts outside the 40, deterministic; extension: registered pairs "
+              "and positions unchanged, 8 new pairs per rater on unseen prompts, each once, deterministic")
+        report += ext_report
     for line in report:
         print("  " + line)
     if args.selftest or args.dry_run:
@@ -293,6 +436,28 @@ def main() -> None:
             "corpus": {"file": CORPUS.name, "sha16": sha16(CORPUS)}, "report": report}
     (out / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {out}: pairs-R1/R2/R3/pilot.json, key.json, meta.json (set {res['key']['set_sha']})")
+
+
+def main_extend(out: Path, dry_run: bool) -> None:
+    v1_pages, v1_key = load_v1(out)
+    res = extend(v1_pages, v1_key)
+    report = check_ext(res, v1_pages, v1_key)
+    for line in report:
+        print("  " + line)
+    if dry_run:
+        return
+    if (out / "key-v2.json").exists():
+        raise SystemExit(f"{out / 'key-v2.json'} exists; the extension is drawn once (append-only)")
+    for r, v in res["pages"].items():
+        (out / f"pairs-{r}-v2.json").write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / "key-v2.json").write_text(json.dumps(res["key"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    src = {t: sha16(HELD / f"heldout-scen-{t}.jsonl") for t in list(TAGS["grpo"].values()) + list(EXT_TAGS.values())}
+    meta = {"created": datetime.now(timezone.utc).isoformat(), "code_commit": git_sha(), "extension_seed": EXT_SEED,
+            "set_sha": res["key"]["set_sha"], "v1_set_sha": v1_key["set_sha"], "ext_own": EXT_OWN,
+            "minutes": EXT_MINUTES, "max_ratio": MAX_RATIO, "sources": src, "report": report,
+            "plan": "decisions-log 2026-12-01 (amendment, as corrected)"}
+    (out / "meta-v2.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {out}: pairs-R1/R2/R3-v2.json, key-v2.json, meta-v2.json (set {res['key']['set_sha']})")
 
 
 if __name__ == "__main__":

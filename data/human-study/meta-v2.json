@@ -1,0 +1,25 @@
+{
+ "created": "2026-12-01T08:09:46.992799+00:00",
+ "code_commit": "7b0c30f7170080b2ffa66362b4d2677fc3261dbe",
+ "extension_seed": 20261201,
+ "set_sha": "bb66f5407498841a",
+ "v1_set_sha": "16d8968ef4b57711",
+ "ext_own": 8,
+ "minutes": 55,
+ "max_ratio": 1.2,
+ "sources": {
+  "grpo264-ckpt40": "3024b7e1fc978814",
+  "grpo264-s43-ckpt40": "d9a9c3ebe59181e2",
+  "grpo264-s44-ckpt40": "b4be6e1fa17bf177",
+  "grpo264lenadj-s42-ckpt40": "327efeae50c57e4c",
+  "grpo264lenadj-s43-ckpt40": "5b43c1847ec2e3bc",
+  "grpo264lenadj-s44-ckpt40": "d151fce7bef07463"
+ },
+ "report": [
+  "extension: 24 pairs (length-aware vs GRPO-DFM264), 8 per rater after the registered 20",
+  "seeds: 8/8/8",
+  "length ratio median 1.038, max 1.168; tokens GRPO-DFM264 / length-aware median 226 / 211",
+  "GRPO-DFM264 on side A in the extension: R1 4/8, R2 4/8, R3 5/8"
+ ],
+ "plan": "decisions-log 2026-12-01 (amendment, as corrected)"
+}

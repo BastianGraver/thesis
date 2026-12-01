@@ -135,7 +135,7 @@ function welcome() {
   <div class="card">
     <p>Tak, fordi du vil hjælpe! Du får vist <b>${DATA.pairs.length} par svar</b>. Hvert par er to svar fra en dansk sprogmodel
     på den samme besked. Din opgave er at vælge det svar, du synes er bedst.</p>
-    <p>Det tager omkring <b>45 minutter</b>. Du kan holde pause, når du vil. Dine valg gemmes undervejs i browseren, så længe du
+    <p>Det tager omkring <b>${DATA.minutes || 45} minutter</b>. Du kan holde pause, når du vil. Dine valg gemmes undervejs i browseren, så længe du
     bruger den samme computer og browser og ikke sletter browserdata.</p>
     <p>Du er anonym. Vi gemmer kun dit deltager-id (<b>${esc(DATA.rater)}</b>), dine valg, eventuelle kommentarer og hvor lang
     tid du bruger på hvert par.</p>

@@ -57,18 +57,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--data", type=Path, default=DATA, help="folder with pairs-*.json; pages go to <data>/app")
+    ap.add_argument("--v2", action="store_true", help="the extended set (pairs-*-v2.json -> hs-*-v2.html, 2026-12-01)")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-    files = sorted(args.data.glob("pairs-*.json"))
+    suffix = "-v2" if args.v2 else ""
+    files = [f for f in sorted(args.data.glob(f"pairs-*{suffix}.json")) if args.v2 or not f.stem.endswith("-v2")]
     if not files:
-        raise SystemExit(f"no pairs-*.json in {args.data}; run build_pairs.py first")
+        raise SystemExit(f"no pairs-*{suffix}.json in {args.data}; run build_pairs.py first")
     (args.data / "app").mkdir(parents=True, exist_ok=True)
     for f in files:
         data = json.loads(f.read_text(encoding="utf-8"))
         html = page(data)
         check(html, data)
-        out = args.data / "app" / f"hs-{data['rater']}.html"
+        out = args.data / "app" / f"hs-{data['rater']}{suffix}.html"
         out.write_text(html, encoding="utf-8")
         print(f"wrote {out.name}: {len(data['practice'])} practice + {len(data['pairs'])} pairs, set {data['set_sha']}")
 

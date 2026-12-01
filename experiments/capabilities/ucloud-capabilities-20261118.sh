@@ -89,6 +89,9 @@ declare -A MODELS=(
   # the same two checkpoints again after `pin` (Inspect as the pre-registered runs), 2026-11-27
   [grpo-glm1050-s42-ckpt260-i029]=$M/grpo-glm1050-s42/trainer/checkpoint-260
   [grpo-glm1050-s42-ckpt40-i029]=$M/grpo-glm1050-s42/trainer/checkpoint-40
+  # post-freeze runs 1 and 2, seed 42 (side-effect checks, decisions-log 2026-12-01), via `run` only
+  [sftgrpo-dfm264-s42-ckpt40]=$M/sftgrpo-dfm264-s42/trainer/checkpoint-40
+  [grpo264lenadj-s42-ckpt40]=$M/grpo264lenadj-s42/trainer/checkpoint-40
 )
 ORDER="base-521b40b3 grpo-dfm264-s42-ckpt40 sft264-s42 dpo264-s42 grpo-da112-s42-ckpt40"
 # run <tags>: only the named models (the drive may not hold all five), e.g. run base-521b40b3 grpo-dfm264-s42-ckpt40
