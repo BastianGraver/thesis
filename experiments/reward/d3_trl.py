@@ -9,6 +9,7 @@ metrics: dead-group share (span < 0.05, the readout rule's), None/truncated shar
 mean p(na). Stdlib only. Plan 2026-10-14 (step 2 card). stream=True judges answers that
 finish during generation on a background thread (Streamer; plan 2026-10-17, card A).
 length_adjust=True removes the within-group effect of log length (run 2, decisions-log 2026-11-30).
+Rows with p_yes (classifier/clf_server.py, run 3) also log the dead share on p(yes).
 
     python d3_trl.py --selftest
 """
@@ -207,6 +208,10 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
                    "d3/server_error": int(err is not None), "d3/p_na_mean": st.mean(p_na) if p_na else None,
                    "d3/judge_seconds": round(secs, 2), "d3/judged": len(send),
                    "d3/server_peak_gib": state.get("server_peak_gib")}
+        p_yes = [by_i[i].get("p_yes") if i in by_i and by_i[i]["state"] == "ok" else None for i in range(n)]
+        if any(p is not None for p in p_yes):     # classifier reward (run 3): the same dead rule on p(yes)
+            metrics |= {"d3/dead_share_p": group_stats(p_yes, G)["dead_share"],
+                        "d3/p_yes_mean": st.mean(p for p in p_yes if p is not None)}
         if length_adjust:
             metrics |= {"d3/length_b": b, "d3/length_b_raw": b_raw,
                         "d3/adjusted_dead_share": group_stats(given, G)["dead_share"]}

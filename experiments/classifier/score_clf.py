@@ -76,7 +76,12 @@ class Clf:
                                             return_dict=True, enable_thinking=False)["input_ids"]
 
     def score(self, texts: list[str]) -> list[float]:
-        """p(yes) per wrapped text, BATCH at a time; right padding, read at each row's last prompt token."""
+        """p(yes) per wrapped text."""
+        return [p_yes(y, n) for y, n in self.label_logits(texts)]
+
+    def label_logits(self, texts: list[str]) -> list[tuple[float, float]]:
+        """(logit yes, logit no) per wrapped text, BATCH at a time; right padding, read at each row's last prompt
+        token. clf_server.py takes log-odds from these (run 3)."""
         torch, out = self.torch, []
         for s in range(0, len(texts), BATCH):
             ids = [self.prompt_ids(t) for t in texts[s:s + BATCH]]
@@ -89,7 +94,7 @@ class Clf:
                 logits = self.model(**{k: v.to("cuda") for k, v in b.items()}).logits
             for i, x in enumerate(ids):
                 row = logits[i, len(x) - 1].float()
-                out.append(p_yes(row[self.ids["yes"]].item(), row[self.ids["no"]].item()))
+                out.append((row[self.ids["yes"]].item(), row[self.ids["no"]].item()))
         return out
 
 

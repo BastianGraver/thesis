@@ -17,7 +17,8 @@ Plan 2026-10-17: timing/* per step, --stream-judge (A), --offload-adam (C), --pr
 --lora (Lukas's LoraConfig), --lr-scheduler, --num-iterations, --h-lr-scale / --l-lr-scale.
 --doc odin trains on the ODIN Constitution (Phase 2 A3); the run stops unless the judge's
 /health reports that document with the same question and class-map digests. --reward length / random
-replace the judge for the ablation controls (decisions-log 2026-11-10).
+replace the judge for the ablation controls (decisions-log 2026-11-10). --reward classifier takes the reward from
+classifier/clf_server.py at --judge-url (log-odds of the DFM charter classifier; run 3).
 
     python train_d3.py --dry-run          # prompts + batch arithmetic, no torch
     python train_d3.py --write-split sets/real-run-1-split.json
@@ -63,6 +64,19 @@ DOCS = {"dfm": ("dfm-charter.json", "dfm-class-articles.json"),
 def sha16(path: Path) -> str:
     """run_judge.sha: the digest the judge's instrument reports."""
     return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+def check_clf_instrument(instrument: dict) -> None:
+    """Stop unless the server at --judge-url is the DFM charter classifier serving log-odds (run 3)."""
+    want = {"backend": "clf", "setting": "clf-dfm1088", "reward": "log_odds"}
+    got = {k: instrument.get(k) for k in want}
+    if got != want:
+        raise SystemExit(f"reward server serves {got}, --reward classifier expects {want}")
+
+
+def reward_guard(args) -> None:
+    if args.length_adjust and args.reward != "judge":
+        raise SystemExit("--length-adjust adjusts the judge's reward; it needs --reward judge")
 
 
 def check_instrument(instrument: dict, doc: str) -> None:
@@ -318,8 +332,9 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--model", default=MODEL, help="base model: Hub id or a plain folder (default Mimir)")
     ap.add_argument("--revision", default=REVISION, help='Hub revision; "none" for a local folder')
     ap.add_argument("--judge-url", default="http://127.0.0.1:8100", help='"stub" runs without the judge')
-    ap.add_argument("--reward", default="judge", choices=["judge", "length", "random"],
-                    help="ablation controls without the judge: answer tokens / cap, or the answer-hash reward")
+    ap.add_argument("--reward", default="judge", choices=["judge", "length", "random", "classifier"],
+                    help="ablation controls without the judge: answer tokens / cap, or the answer-hash reward; "
+                         "classifier: clf_server.py at --judge-url (run 3)")
     ap.add_argument("--length-adjust", action="store_true",
                     help="length-aware judge reward (run 2, decisions-log 2026-11-30): d3_trl.adjust_for_length")
     ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
@@ -383,8 +398,7 @@ def main() -> None:
     add = Path(args.add_prompts) if args.add_prompts else None
     if add and not args.split:
         raise SystemExit("--add-prompts needs --split")
-    if args.length_adjust and args.reward != "judge":
-        raise SystemExit("--length-adjust adjusts the judge's reward; it needs --reward judge")
+    reward_guard(args)
     prompts = split_prompts(Path(args.split), add) if args.split else build_prompts(Path(args.set), args.extra_prompts, args.seed)
     if add:
         cmap = json.loads((QDIR / DOCS[args.doc][1]).read_text(encoding="utf-8"))["classes"]
@@ -428,6 +442,10 @@ def main() -> None:
         with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as resp:
             instrument = json.loads(resp.read())["instrument"]
         check_instrument(instrument, args.doc)
+    if args.reward == "classifier" and args.judge_url != "stub":
+        with urllib.request.urlopen(args.judge_url.rstrip("/") + "/health", timeout=30) as resp:
+            instrument = json.loads(resp.read())["instrument"]
+        check_clf_instrument(instrument)
     tokenizer = AutoTokenizer.from_pretrained(args.model, revision=rev, padding_side="left", truncation_side="left")
     dataset = filter_by_prompt_length(Dataset.from_list(prompts), tokenizer, args.max_prompt_tokens)
     # The repo has no generation_config.json; config.json carries eos_token_id (106 = <turn|>).
