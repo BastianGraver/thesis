@@ -1,0 +1,10 @@
+nohup: ignoring input
+[13:44:29] preflight
+code 6bfaf2b | UCloud job 12485804 | NVIDIA B200 × 3 | B200 thesis_work | seeds 44 | GPU 2, port 8102
+[13:44:29] judge dfm-scen (GPU 2, port 8102)
+[13:50:29] seed 44: training sftgrpo-dfm264-s44 from /work/thesis_work/models/sft264-s44/model
+[14:48:29] scen-sftgrpo264-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-sftgrpo264-s44-ckpt40.jsonl: 160 answers, 155 scored, mean reward 0.7838, truncated 5, 673 s
+[14:59:59] dfmtest-sftgrpo264-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-sftgrpo264-s44-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.9088, truncated 0, 381 s
+[15:06:31] all done

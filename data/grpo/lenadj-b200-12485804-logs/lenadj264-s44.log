@@ -1,0 +1,10 @@
+nohup: ignoring input
+[15:37:53] preflight
+code 4652810 | UCloud job 12485804 | NVIDIA B200 × 3 | B200 thesis_work | seeds 44 | GPU 2, port 8102
+[15:37:53] judge dfm-scen (GPU 2, port 8102)
+[15:39:14] seed 44: training grpo264lenadj-s44 (length-aware reward)
+[16:18:52] scen-grpo264lenadj-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-grpo264lenadj-s44-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.7583, truncated 1, 591 s
+[16:28:56] dfmtest-grpo264lenadj-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-grpo264lenadj-s44-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8934, truncated 0, 257 s
+[16:33:23] all done

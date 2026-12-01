@@ -1,0 +1,8 @@
+[heldout] 40 prompts x 4 = 160 answers in rounds of 40
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights: 100%|██████████| 131/131 [00:00<00:00, 16633.99it/s]
+[round 1] 40 answers, longest 687, 53 s
+[round 2] 40 answers, longest 1280, 190 s
+[round 3] 40 answers, longest 1247, 385 s
+[round 4] 40 answers, longest 1280, 562 s
+[done] /work/code/data/grpo/heldout/heldout-scen-sftgrpo264-s43-ckpt40.jsonl: 160 answers, 156 scored, mean reward 0.7807, truncated 4, 666 s
