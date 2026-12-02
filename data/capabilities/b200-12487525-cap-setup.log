@@ -1,0 +1,496 @@
+[13:28:03] venv
+Requirement already satisfied: pip in /work/venv-cap/lib/python3.12/site-packages (24.0)
+Collecting pip
+  Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 56.8 MB/s eta 0:00:00
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 24.0
+    Uninstalling pip-24.0:
+      Successfully uninstalled pip-24.0
+Successfully installed pip-26.3
+Collecting dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e (from dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Cloning https://github.com/schneiderkamplab/dfm-evals (to revision ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) to /tmp/pip-install-fw282jz7/dfm-evals_174844eb32b2409ea299b15dceb390d3
+  Running command git clone --filter=blob:none --quiet https://github.com/schneiderkamplab/dfm-evals /tmp/pip-install-fw282jz7/dfm-evals_174844eb32b2409ea299b15dceb390d3
+  Running command git rev-parse -q --verify 'ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e^{commit}'
+  ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e
+  Resolved https://github.com/schneiderkamplab/dfm-evals to commit ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting inspect_ai==0.3.291
+  Downloading inspect_ai-0.3.291-py3-none-any.whl.metadata (9.1 kB)
+Collecting inspect_evals==0.29.0
+  Downloading inspect_evals-0.29.0-py3-none-any.whl.metadata (16 kB)
+Requirement already satisfied: datasets>=5.0.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (5.1.0)
+Collecting langdetect>=1.0.9 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading langdetect-1.0.9.tar.gz (981 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 981.5/981.5 kB 58.2 MB/s  0:00:00
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting prime>=0.5.42 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading prime-0.27.1-py3-none-any.whl.metadata (21 kB)
+Collecting prime-sandboxes>=0.2.16 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading prime_sandboxes-0.5.20-py3-none-any.whl.metadata (26 kB)
+Requirement already satisfied: pydantic>=2.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (2.14.1)
+Requirement already satisfied: PyYAML>=6.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (6.0.3)
+Collecting sacrebleu>=2.5.1 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading sacrebleu-2.6.0-py3-none-any.whl.metadata (39 kB)
+Collecting trueskill>=0.4.5 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading trueskill-0.4.5.tar.gz (21 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: typing_extensions>=4.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (4.16.0)
+Collecting rouge-score>=0.1.2 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading rouge_score-0.1.2.tar.gz (17 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting bert-score>=0.3.13 (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading bert_score-0.3.13-py3-none-any.whl.metadata (15 kB)
+Collecting instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git (from dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Cloning https://github.com/josejg/instruction_following_eval.git to /tmp/pip-install-fw282jz7/instruction-following-eval_eec03284b3d84e54839d443474007921
+  Running command git clone --filter=blob:none --quiet https://github.com/josejg/instruction_following_eval.git /tmp/pip-install-fw282jz7/instruction-following-eval_eec03284b3d84e54839d443474007921
+  Resolved https://github.com/josejg/instruction_following_eval.git to commit 0c495b2f95155e8b10acb919ae283bfb4d5be6e2
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting immutabledict (from instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading immutabledict-4.3.1-py3-none-any.whl.metadata (3.5 kB)
+Collecting nltk (from instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading nltk-3.10.4-py3-none-any.whl.metadata (5.0 kB)
+Requirement already satisfied: pandas in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (3.0.6)
+Requirement already satisfied: typer in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.27.3)
+Collecting agent-client-protocol>=0.12.0 (from inspect_ai==0.3.291)
+  Downloading agent_client_protocol-1.1.0-py3-none-any.whl.metadata (5.9 kB)
+Collecting aiobotocore>=2.18.0 (from inspect_ai==0.3.291)
+  Downloading aiobotocore-3.10.0-py3-none-any.whl.metadata (32 kB)
+Requirement already satisfied: anyio>=4.14.2 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (4.15.1)
+Collecting beautifulsoup4>=4.10.0 (from inspect_ai==0.3.291)
+  Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+Collecting boto3 (from inspect_ai==0.3.291)
+  Downloading boto3-1.44.16-py3-none-any.whl.metadata (7.6 kB)
+Requirement already satisfied: click!=8.2.0,!=8.2.2,!=8.3.0,!=8.3.1,>=8.1.3 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (8.5.0)
+Collecting debugpy (from inspect_ai==0.3.291)
+  Downloading debugpy-1.8.22-cp312-cp312-manylinux_2_34_x86_64.whl.metadata (1.4 kB)
+Collecting docstring-parser>=0.16 (from inspect_ai==0.3.291)
+  Downloading docstring_parser-0.18.0-py3-none-any.whl.metadata (3.5 kB)
+Collecting fastapi>=0.119.0 (from inspect_ai==0.3.291)
+  Downloading fastapi-0.165.0-py3-none-any.whl.metadata (27 kB)
+Collecting fsspec<=2026.6.0,>=2023.1.0 (from inspect_ai==0.3.291)
+  Downloading fsspec-2026.6.0-py3-none-any.whl.metadata (10 kB)
+Collecting httpx (from inspect_ai==0.3.291)
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting ijson>=3.2.0 (from inspect_ai==0.3.291)
+  Downloading ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (23 kB)
+Collecting jsonlines>=3.0.0 (from inspect_ai==0.3.291)
+  Downloading jsonlines-4.0.0-py3-none-any.whl.metadata (1.6 kB)
+Collecting jsonpatch>=1.32 (from inspect_ai==0.3.291)
+  Downloading jsonpatch-1.48-py3-none-any.whl.metadata (4.9 kB)
+Collecting jsonpath-ng>=1.8.0 (from inspect_ai==0.3.291)
+  Downloading jsonpath_ng-1.17.0-py3-none-any.whl.metadata (17 kB)
+Collecting jsonref>=1.1.0 (from inspect_ai==0.3.291)
+  Downloading jsonref-1.1.0-py3-none-any.whl.metadata (2.7 kB)
+Collecting jsonschema>3.1.1 (from inspect_ai==0.3.291)
+  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+Requirement already satisfied: markdown-it-py>=2.2.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (4.2.0)
+Collecting mmh3>3.1.0 (from inspect_ai==0.3.291)
+  Downloading mmh3-5.3.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (13 kB)
+Collecting nest_asyncio2>=1.7.4 (from inspect_ai==0.3.291)
+  Downloading nest_asyncio2-1.7.4-py3-none-any.whl.metadata (7.0 kB)
+Requirement already satisfied: numpy in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (2.5.4)
+Requirement already satisfied: platformdirs>=2.3.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (4.13.0)
+Requirement already satisfied: psutil in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (7.2.2)
+Requirement already satisfied: python-dotenv>=0.16.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (1.2.4)
+Requirement already satisfied: rich!=14.0.0,>=13.3.3 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (15.0.0)
+Collecting s3fs>=2023 (from inspect_ai==0.3.291)
+  Downloading s3fs-2026.9.0-py3-none-any.whl.metadata (1.2 kB)
+Collecting semver>=3.0.0 (from inspect_ai==0.3.291)
+  Downloading semver-3.2.0-py3-none-any.whl.metadata (5.1 kB)
+Collecting shortuuid (from inspect_ai==0.3.291)
+  Downloading shortuuid-1.0.13-py3-none-any.whl.metadata (5.8 kB)
+Requirement already satisfied: sniffio in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_ai==0.3.291) (1.3.1)
+Collecting tenacity (from inspect_ai==0.3.291)
+  Downloading tenacity-9.2.1-py3-none-any.whl.metadata (1.4 kB)
+Collecting textual>=6.2.0 (from inspect_ai==0.3.291)
+  Downloading textual-8.2.8-py3-none-any.whl.metadata (9.1 kB)
+Collecting tiktoken>=0.12.0 (from inspect_ai==0.3.291)
+  Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.7 kB)
+Collecting universal-pathlib>=0.2.6 (from inspect_ai==0.3.291)
+  Downloading universal_pathlib-0.3.11-py3-none-any.whl.metadata (42 kB)
+Collecting uvicorn (from inspect_ai==0.3.291)
+  Downloading uvicorn-0.55.0-py3-none-any.whl.metadata (6.8 kB)
+Collecting zipfile-zstd>=0.0.4 (from inspect_ai==0.3.291)
+  Downloading zipfile_zstd-0.0.4-py3-none-any.whl.metadata (2.0 kB)
+Collecting zipp>=3.19.1 (from inspect_ai==0.3.291)
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting zstandard>=0.20.0 (from inspect_ai==0.3.291)
+  Downloading zstandard-0.25.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+Collecting backoff>=2.2.0 (from inspect_evals==0.29.0)
+  Downloading backoff-2.2.1-py3-none-any.whl.metadata (14 kB)
+Collecting inspect-evals-utils==0.2.0 (from inspect-evals-utils[huggingface]==0.2.0->inspect_evals==0.29.0)
+  Downloading inspect_evals_utils-0.2.0-py3-none-any.whl.metadata (6.6 kB)
+Requirement already satisfied: huggingface_hub>=1.2.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_evals==0.29.0) (2.2.0)
+Requirement already satisfied: hf_xet in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_evals==0.29.0) (1.7.0)
+Requirement already satisfied: jinja2 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_evals==0.29.0) (3.1.6)
+Collecting pillow>=11.3.0 (from inspect_evals==0.29.0)
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Requirement already satisfied: requests>=2.32.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from inspect_evals==0.29.0) (2.34.2)
+Collecting toml>=0.10.2 (from inspect_evals==0.29.0)
+  Downloading toml-0.10.2-py2.py3-none-any.whl.metadata (7.1 kB)
+Requirement already satisfied: pydantic-core>=2.18.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from agent-client-protocol>=0.12.0->inspect_ai==0.3.291) (2.50.1)
+Requirement already satisfied: aiohttp<4.0.0,>=3.14.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiobotocore>=2.18.0->inspect_ai==0.3.291) (3.14.5)
+Collecting aioitertools<1.0.0,>=0.5.1 (from aiobotocore>=2.18.0->inspect_ai==0.3.291)
+  Downloading aioitertools-0.13.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting botocore<1.43.118,>=1.43.115 (from aiobotocore>=2.18.0->inspect_ai==0.3.291)
+  Downloading botocore-1.43.117-py3-none-any.whl.metadata (5.6 kB)
+Collecting jmespath<2.0.0,>=0.7.1 (from aiobotocore>=2.18.0->inspect_ai==0.3.291)
+  Downloading jmespath-1.1.0-py3-none-any.whl.metadata (7.6 kB)
+Requirement already satisfied: multidict<8.0.0,>=6.0.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiobotocore>=2.18.0->inspect_ai==0.3.291) (7.1.0)
+Requirement already satisfied: python-dateutil<3.0.0,>=2.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiobotocore>=2.18.0->inspect_ai==0.3.291) (2.9.0.post0)
+Collecting wrapt<3.0.0,>=1.10.10 (from aiobotocore>=2.18.0->inspect_ai==0.3.291)
+  Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+Requirement already satisfied: aiohappyeyeballs>=2.5.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (2.7.1)
+Requirement already satisfied: aiosignal>=1.4.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (1.4.0)
+Requirement already satisfied: attrs>=17.3.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (26.1.0)
+Requirement already satisfied: frozenlist>=1.1.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (1.8.0)
+Requirement already satisfied: propcache>=0.2.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (0.5.4)
+Requirement already satisfied: yarl<2.0,>=1.25.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (1.25.1)
+Requirement already satisfied: urllib3!=2.2.0,<3,>=1.25.4 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from botocore<1.43.118,>=1.43.115->aiobotocore>=2.18.0->inspect_ai==0.3.291) (2.8.0)
+Requirement already satisfied: six>=1.5 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from python-dateutil<3.0.0,>=2.1->aiobotocore>=2.18.0->inspect_ai==0.3.291) (1.17.0)
+Requirement already satisfied: idna>=2.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from yarl<2.0,>=1.25.1->aiohttp<4.0.0,>=3.14.0->aiobotocore>=2.18.0->inspect_ai==0.3.291) (3.20)
+Collecting soupsieve>=1.6.1 (from beautifulsoup4>=4.10.0->inspect_ai==0.3.291)
+  Downloading soupsieve-4.1.3-py3-none-any.whl.metadata (4.4 kB)
+Requirement already satisfied: torch>=1.0.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (2.14.1)
+Requirement already satisfied: transformers>=3.0.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (5.19.0)
+Requirement already satisfied: tqdm>=4.31.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (4.70.1)
+Collecting matplotlib (from bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+Requirement already satisfied: packaging>=20.9 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (26.3)
+Requirement already satisfied: filelock in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from datasets>=5.0.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (4.1.1)
+Requirement already satisfied: pyarrow>=24.0.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from datasets>=5.0.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (26.0.0)
+Requirement already satisfied: dill<0.4.2,>=0.3.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from datasets>=5.0.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.4.1)
+Requirement already satisfied: xxhash in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from datasets>=5.0.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (4.0.1)
+Requirement already satisfied: multiprocess<0.70.20 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from datasets>=5.0.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.70.19)
+Requirement already satisfied: httpx2<3,>=2.0.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from huggingface_hub>=1.2.0->inspect_evals==0.29.0) (2.13.1)
+Requirement already satisfied: httpcore2==2.13.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from httpx2<3,>=2.0.0->huggingface_hub>=1.2.0->inspect_evals==0.29.0) (2.13.1)
+Requirement already satisfied: truststore>=0.10 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from httpx2<3,>=2.0.0->huggingface_hub>=1.2.0->inspect_evals==0.29.0) (0.10.5)
+Requirement already satisfied: h11>=0.16 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from httpcore2==2.13.1->httpx2<3,>=2.0.0->huggingface_hub>=1.2.0->inspect_evals==0.29.0) (0.16.0)
+Collecting starlette>=1.6.0 (from fastapi>=0.119.0->inspect_ai==0.3.291)
+  Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Requirement already satisfied: typing-inspection>=0.4.2 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from fastapi>=0.119.0->inspect_ai==0.3.291) (0.4.4)
+Requirement already satisfied: annotated-doc>=0.0.2 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from fastapi>=0.119.0->inspect_ai==0.3.291) (0.0.5)
+Requirement already satisfied: opentelemetry-api>=1.44.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from fastapi>=0.119.0->inspect_ai==0.3.291) (1.45.1)
+Requirement already satisfied: certifi in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from httpx->inspect_ai==0.3.291) (2026.7.22)
+Collecting httpcore==1.* (from httpx->inspect_ai==0.3.291)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting jsonpointer>=3.8 (from jsonpatch>=1.32->inspect_ai==0.3.291)
+  Downloading jsonpointer-3.12-py3-none-any.whl.metadata (2.7 kB)
+Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>3.1.1->inspect_ai==0.3.291)
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+Collecting referencing>=0.28.4 (from jsonschema>3.1.1->inspect_ai==0.3.291)
+  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting rpds-py>=0.25.0 (from jsonschema>3.1.1->inspect_ai==0.3.291)
+  Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+Requirement already satisfied: mdurl~=0.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from markdown-it-py>=2.2.0->inspect_ai==0.3.291) (0.1.2)
+Collecting build>=1.0.0 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading build-1.6.1-py3-none-any.whl.metadata (5.6 kB)
+Collecting cryptography>=50.0.2 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+Collecting gitignore-parser>=0.1.13 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading gitignore_parser-0.1.13.tar.gz (5.6 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting prime-evals>=0.2.4 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading prime_evals-0.2.4-py3-none-any.whl.metadata (8.8 kB)
+Collecting prime-traces>=0.0.10 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading prime_traces-0.0.13-py3-none-any.whl.metadata (8.9 kB)
+Collecting prime-tunnel>=0.1.11 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading prime_tunnel-0.1.18-py3-none-any.whl.metadata (3.4 kB)
+Collecting tomli>=2.0.0 (from prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Collecting typer (from instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading typer-0.25.1-py3-none-any.whl.metadata (15 kB)
+Requirement already satisfied: shellingham>=1.3.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from typer->instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (1.5.4)
+Collecting boto3 (from inspect_ai==0.3.291)
+  Downloading boto3-1.44.15-py3-none-any.whl.metadata (6.6 kB)
+INFO: pip is looking at multiple versions of boto3 to determine which version is compatible with other requirements. This could take a while.
+  Downloading boto3-1.44.14-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.13-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.12-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.11-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.10-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.9-py3-none-any.whl.metadata (6.6 kB)
+INFO: pip is still looking at multiple versions of boto3 to determine which version is compatible with other requirements. This could take a while.
+  Downloading boto3-1.44.8-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.7-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.6-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.5-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.4-py3-none-any.whl.metadata (6.6 kB)
+INFO: This is taking longer than usual. You might need to provide the dependency resolver with stricter constraints to reduce runtime. See https://pip.pypa.io/warnings/backtracking for guidance. If you want to abort this run, press Ctrl + C.
+  Downloading boto3-1.44.3-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.2-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.1-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.44.0-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.127-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.126-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.125-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.124-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.123-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.122-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.121-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.120-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.119-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.118-py3-none-any.whl.metadata (6.6 kB)
+  Downloading boto3-1.43.117-py3-none-any.whl.metadata (6.6 kB)
+Collecting s3transfer<0.20.0,>=0.19.0 (from boto3->inspect_ai==0.3.291)
+  Downloading s3transfer-0.19.3-py3-none-any.whl.metadata (1.7 kB)
+Collecting pyproject_hooks (from build>=1.0.0->prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading pyproject_hooks-1.3.3-py3-none-any.whl.metadata (1.3 kB)
+Collecting cffi>=2.0.0 (from cryptography>=50.0.2->prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography>=50.0.2->prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting aiofiles>=23.0.0 (from prime-sandboxes>=0.2.16->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading aiofiles-25.1.0-py3-none-any.whl.metadata (6.3 kB)
+Collecting connectrpc<0.12,>=0.11.1 (from prime-sandboxes>=0.2.16->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading connectrpc-0.11.1-py3-none-any.whl.metadata (7.1 kB)
+Requirement already satisfied: protobuf>=6.31.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from prime-sandboxes>=0.2.16->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (7.36.2)
+Collecting pyqwest>=0.6.0 (from prime-sandboxes>=0.2.16->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading pyqwest-0.15.0-cp311-abi3-manylinux_2_28_x86_64.whl.metadata (3.1 kB)
+Collecting protobuf-py==0.1.1 (from connectrpc<0.12,>=0.11.1->prime-sandboxes>=0.2.16->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading protobuf_py-0.1.1-py3-none-any.whl.metadata (11 kB)
+Collecting protobuf-py-ext==0.1.1 (from protobuf-py==0.1.1->connectrpc<0.12,>=0.11.1->prime-sandboxes>=0.2.16->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading protobuf_py_ext-0.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (482 bytes)
+Collecting orjson>=3.11.6 (from prime-traces>=0.0.10->prime>=0.5.42->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+Requirement already satisfied: annotated-types>=0.6.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from pydantic>=2.0->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.8.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from requests>=2.32.0->inspect_evals==0.29.0) (3.5.2)
+Requirement already satisfied: pygments<3.0.0,>=2.13.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from rich!=14.0.0,>=13.3.3->inspect_ai==0.3.291) (2.21.0)
+Collecting absl-py (from rouge-score>=0.1.2->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading absl_py-2.5.1-py3-none-any.whl.metadata (3.3 kB)
+Collecting s3fs>=2023 (from inspect_ai==0.3.291)
+  Downloading s3fs-2026.7.0-py3-none-any.whl.metadata (1.2 kB)
+INFO: pip is looking at multiple versions of s3fs to determine which version is compatible with other requirements. This could take a while.
+  Downloading s3fs-2026.6.0-py3-none-any.whl.metadata (1.2 kB)
+Collecting portalocker (from sacrebleu>=2.5.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading portalocker-4.4.2-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: regex in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from sacrebleu>=2.5.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (2026.9.29)
+Collecting tabulate>=0.8.9 (from sacrebleu>=2.5.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading tabulate-0.10.0-py3-none-any.whl.metadata (40 kB)
+Collecting colorama (from sacrebleu>=2.5.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting lxml (from sacrebleu>=2.5.1->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+Collecting mdit-py-plugins (from textual>=6.2.0->inspect_ai==0.3.291)
+  Downloading mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+Collecting linkify-it-py<3,>=1 (from markdown-it-py[linkify]>=2.1.0->textual>=6.2.0->inspect_ai==0.3.291)
+  Downloading linkify_it_py-2.2.0-py3-none-any.whl.metadata (8.6 kB)
+Requirement already satisfied: setuptools>=77.0.3 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (84.0.0)
+Requirement already satisfied: sympy>=1.13.3 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (3.7)
+Requirement already satisfied: cuda-toolkit==13.0.3 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.0.3.0)
+Requirement already satisfied: cuda-bindings<14,>=13.0.3 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.4.3)
+Requirement already satisfied: nvidia-cudnn-cu13==9.24.0.43 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (9.24.0.43)
+Requirement already satisfied: nvidia-cusparselt-cu13==0.8.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.8.1)
+Requirement already satisfied: nvidia-nccl-cu13==2.30.7 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (2.30.7)
+Requirement already satisfied: nvidia-nvshmem-cu13==3.4.5 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (3.4.5)
+Requirement already satisfied: triton~=3.8.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (3.8.0)
+Requirement already satisfied: nvidia-cublas==13.1.1.3.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.1.1.3)
+Requirement already satisfied: nvidia-cuda-nvrtc==13.0.88.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.0.88)
+Requirement already satisfied: nvidia-cuda-runtime==13.0.96.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.0.96)
+Requirement already satisfied: nvidia-cufft==12.0.0.61.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (12.0.0.61)
+Requirement already satisfied: nvidia-nvjitlink<14,>=13.0.88 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.4.92)
+Requirement already satisfied: nvidia-cufile==1.15.1.6.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (1.15.1.6)
+Requirement already satisfied: nvidia-cuda-cupti==13.0.85.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.0.85)
+Requirement already satisfied: nvidia-curand==10.4.0.35.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (10.4.0.35)
+Requirement already satisfied: nvidia-cusolver==12.0.4.66.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (12.0.4.66)
+Requirement already satisfied: nvidia-cusparse==12.6.3.3.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (12.6.3.3)
+Requirement already satisfied: nvidia-nvtx==13.0.85.* in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (13.0.85)
+Requirement already satisfied: cuda-pathfinder>=1.4.2 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from cuda-bindings<14,>=13.0.3->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (1.8.3)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from sympy>=1.13.3->torch>=1.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (1.3.0)
+Requirement already satisfied: tokenizers<0.24.0,>=0.23.1 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from transformers>=3.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.23.3)
+Requirement already satisfied: safetensors>=0.8.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from transformers>=3.0.0->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e) (0.8.0)
+Collecting pathlib-abc<0.6.0,>=0.5.1 (from universal-pathlib>=0.2.6->inspect_ai==0.3.291)
+  Downloading pathlib_abc-0.5.2-py3-none-any.whl.metadata (4.6 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in /work/thesis_work/venv-grpo/lib/python3.12/site-packages (from jinja2->inspect_evals==0.29.0) (3.0.4)
+Collecting contourpy>=1.0.1 (from matplotlib->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Collecting cycler>=0.10 (from matplotlib->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (147 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+Collecting pyparsing>=3 (from matplotlib->bert-score>=0.3.13->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting defusedxml (from nltk->instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+Collecting joblib (from nltk->instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+Collecting cloudpickle>=3.0 (from joblib->nltk->instruction_following_eval @ git+https://github.com/josejg/instruction_following_eval.git->dfm-evals @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e->dfm-evals[ifeval] @ git+https://github.com/schneiderkamplab/dfm-evals@ef46ff1eccd2c80bf4ab3bda90cc4aa35153c85e)
+  Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+Downloading inspect_ai-0.3.291-py3-none-any.whl (35.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.8/35.8 MB 83.7 MB/s  0:00:00
+Downloading inspect_evals-0.29.0-py3-none-any.whl (21.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 21.4/21.4 MB 192.7 MB/s  0:00:00
+Downloading inspect_evals_utils-0.2.0-py3-none-any.whl (38 kB)
+Downloading fsspec-2026.6.0-py3-none-any.whl (203 kB)
+Downloading agent_client_protocol-1.1.0-py3-none-any.whl (134 kB)
+Downloading aiobotocore-3.10.0-py3-none-any.whl (102 kB)
+Downloading aioitertools-0.13.0-py3-none-any.whl (24 kB)
+Downloading botocore-1.43.117-py3-none-any.whl (16.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.1/16.1 MB 249.0 MB/s  0:00:00
+Downloading jmespath-1.1.0-py3-none-any.whl (20 kB)
+Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+Downloading backoff-2.2.1-py3-none-any.whl (15 kB)
+Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+Downloading bert_score-0.3.13-py3-none-any.whl (61 kB)
+Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Downloading ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (150 kB)
+Downloading jsonlines-4.0.0-py3-none-any.whl (8.7 kB)
+Downloading jsonpatch-1.48-py3-none-any.whl (27 kB)
+Downloading jsonpath_ng-1.17.0-py3-none-any.whl (87 kB)
+Downloading jsonpointer-3.12-py3-none-any.whl (10 kB)
+Downloading jsonref-1.1.0-py3-none-any.whl (9.4 kB)
+Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Downloading mmh3-5.3.1-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (103 kB)
+Downloading nest_asyncio2-1.7.4-py3-none-any.whl (8.5 kB)
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 380.4 MB/s  0:00:00
+Downloading prime-0.27.1-py3-none-any.whl (420 kB)
+Downloading typer-0.25.1-py3-none-any.whl (58 kB)
+Downloading boto3-1.43.117-py3-none-any.whl (140 kB)
+Downloading s3transfer-0.19.3-py3-none-any.whl (90 kB)
+Downloading build-1.6.1-py3-none-any.whl (31 kB)
+Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 404.6 MB/s  0:00:00
+Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Downloading prime_evals-0.2.4-py3-none-any.whl (14 kB)
+Downloading prime_sandboxes-0.5.20-py3-none-any.whl (115 kB)
+Downloading connectrpc-0.11.1-py3-none-any.whl (64 kB)
+Downloading protobuf_py-0.1.1-py3-none-any.whl (181 kB)
+Downloading protobuf_py_ext-0.1.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (326 kB)
+Downloading aiofiles-25.1.0-py3-none-any.whl (14 kB)
+Downloading prime_traces-0.0.13-py3-none-any.whl (44 kB)
+Downloading orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+Downloading prime_tunnel-0.1.18-py3-none-any.whl (21 kB)
+Downloading pyqwest-0.15.0-cp311-abi3-manylinux_2_28_x86_64.whl (5.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.7/5.7 MB 100.9 MB/s  0:00:00
+Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+Downloading s3fs-2026.6.0-py3-none-any.whl (32 kB)
+Downloading sacrebleu-2.6.0-py3-none-any.whl (100 kB)
+Downloading semver-3.2.0-py3-none-any.whl (19 kB)
+Downloading soupsieve-4.1.3-py3-none-any.whl (59 kB)
+Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Downloading tabulate-0.10.0-py3-none-any.whl (39 kB)
+Downloading tenacity-9.2.1-py3-none-any.whl (32 kB)
+Downloading textual-8.2.8-py3-none-any.whl (731 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 731.4/731.4 kB 303.9 MB/s  0:00:00
+Downloading linkify_it_py-2.2.0-py3-none-any.whl (21 kB)
+Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl (1.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 404.5 MB/s  0:00:00
+Downloading toml-0.10.2-py2.py3-none-any.whl (16 kB)
+Downloading tomli-2.5.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (286 kB)
+Downloading universal_pathlib-0.3.11-py3-none-any.whl (89 kB)
+Downloading pathlib_abc-0.5.2-py3-none-any.whl (19 kB)
+Downloading zipfile_zstd-0.0.4-py3-none-any.whl (4.1 kB)
+Downloading zipp-4.1.2-py3-none-any.whl (10 kB)
+Downloading zstandard-0.25.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.5/5.5 MB 84.3 MB/s  0:00:00
+Downloading absl_py-2.5.1-py3-none-any.whl (137 kB)
+Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Downloading debugpy-1.8.22-cp312-cp312-manylinux_2_34_x86_64.whl (4.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.0/4.0 MB 199.1 MB/s  0:00:00
+Downloading immutabledict-4.3.1-py3-none-any.whl (5.0 kB)
+Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 40.4 MB/s  0:00:00
+Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.9/9.9 MB 284.2 MB/s  0:00:00
+Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Downloading fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.7/6.7 MB 315.6 MB/s  0:00:00
+Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 546.2 MB/s  0:00:00
+Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Downloading mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+Downloading nltk-3.10.4-py3-none-any.whl (1.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 595.9 MB/s  0:00:00
+Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+Downloading portalocker-4.4.2-py3-none-any.whl (129 kB)
+Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading pyproject_hooks-1.3.3-py3-none-any.whl (10 kB)
+Downloading shortuuid-1.0.13-py3-none-any.whl (10 kB)
+Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+Building wheels for collected packages: dfm-evals, instruction_following_eval, langdetect, gitignore-parser, rouge-score, trueskill
+  Building wheel for dfm-evals (pyproject.toml): started
+  Building wheel for dfm-evals (pyproject.toml): finished with status 'done'
+  Created wheel for dfm-evals: filename=dfm_evals-0.1.0-py3-none-any.whl size=242704 sha256=cabc270ac45e395dadeff3746b739b1f1d58b601c038b8484fe8c4d9bad73908
+  Stored in directory: /home/ucloud/.cache/pip/wheels/bb/6c/c0/b83547aa5456a4d2f273de100daffe64ea324de33f023f5d2d
+  Building wheel for instruction_following_eval (pyproject.toml): started
+  Building wheel for instruction_following_eval (pyproject.toml): finished with status 'done'
+  Created wheel for instruction_following_eval: filename=instruction_following_eval-0.1.0-py3-none-any.whl size=79138 sha256=c45b909163f3f87a0577cdeefae4254bb10843af491800f9ba8be763c4596f68
+  Stored in directory: /tmp/pip-ephem-wheel-cache-rb_x5br5/wheels/f2/db/80/28fbd461500e670f351223429055b03c3b6e23201e26ff2685
+  Building wheel for langdetect (pyproject.toml): started
+  Building wheel for langdetect (pyproject.toml): finished with status 'done'
+  Created wheel for langdetect: filename=langdetect-1.0.9-py3-none-any.whl size=993332 sha256=f932c52fad216f1b9c16a78389599cfcd01570b2bad1b65b01f57b688c231c1f
+  Stored in directory: /home/ucloud/.cache/pip/wheels/c1/67/88/e844b5b022812e15a52e4eaa38a1e709e99f06f6639d7e3ba7
+  Building wheel for gitignore-parser (pyproject.toml): started
+  Building wheel for gitignore-parser (pyproject.toml): finished with status 'done'
+  Created wheel for gitignore-parser: filename=gitignore_parser-0.1.13-py3-none-any.whl size=5228 sha256=c622aa6e217327d977719462169e37115daa735707838cac08154478ab9b15a8
+  Stored in directory: /home/ucloud/.cache/pip/wheels/93/72/51/3fa746d7bd1addebe118ffcac1173591683e6d5f074cd12b83
+  Building wheel for rouge-score (pyproject.toml): started
+  Building wheel for rouge-score (pyproject.toml): finished with status 'done'
+  Created wheel for rouge-score: filename=rouge_score-0.1.2-py3-none-any.whl size=24985 sha256=f930cfa5eab8262ba76ce3aec28d704d3c09f10686879447b792d00c22ce3251
+  Stored in directory: /home/ucloud/.cache/pip/wheels/85/9d/af/01feefbe7d55ef5468796f0c68225b6788e85d9d0a281e7a70
+  Building wheel for trueskill (pyproject.toml): started
+  Building wheel for trueskill (pyproject.toml): finished with status 'done'
+  Created wheel for trueskill: filename=trueskill-0.4.5-py3-none-any.whl size=18133 sha256=62ef357682aed010b503143f512d99d1cc481d91f38d42b73c4a97e6feb8c6b5
+  Stored in directory: /home/ucloud/.cache/pip/wheels/59/4b/f1/77b5cc5195004634fbbf9f9f332527868bee0a555863ad4949
+Successfully built dfm-evals instruction_following_eval langdetect gitignore-parser rouge-score trueskill
+Installing collected packages: gitignore-parser, zstandard, zipp, wrapt, uvicorn, trueskill, tomli, toml, tenacity, tabulate, soupsieve, shortuuid, semver, rpds-py, pyproject_hooks, pyparsing, pycparser, protobuf-py-ext, portalocker, pillow, pathlib-abc, orjson, nest_asyncio2, mmh3, lxml, linkify-it-py, langdetect, kiwisolver, jsonref, jsonpointer, jsonpath-ng, jsonlines, jmespath, immutabledict, ijson, httpcore, fsspec, fonttools, docstring-parser, defusedxml, debugpy, cycler, contourpy, colorama, cloudpickle, backoff, aioitertools, aiofiles, absl-py, zipfile-zstd, universal-pathlib, tiktoken, starlette, sacrebleu, referencing, pyqwest, protobuf-py, mdit-py-plugins, matplotlib, jsonpatch, joblib, httpx, cffi, build, botocore, beautifulsoup4, typer, textual, s3transfer, prime-tunnel, prime-traces, prime-evals, nltk, jsonschema-specifications, fastapi, cryptography, connectrpc, aiobotocore, agent-client-protocol, s3fs, rouge-score, prime-sandboxes, jsonschema, instruction_following_eval, boto3, prime, inspect_ai, inspect-evals-utils, bert-score, inspect_evals, dfm-evals
+  Attempting uninstall: fsspec
+    Found existing installation: fsspec 2026.7.0
+    Not uninstalling fsspec at /work/thesis_work/venv-grpo/lib/python3.12/site-packages, outside environment /work/venv-cap
+    Can't uninstall 'fsspec'. No files were found to uninstall.
+  Attempting uninstall: typer
+    Found existing installation: typer 0.27.3
+    Not uninstalling typer at /work/thesis_work/venv-grpo/lib/python3.12/site-packages, outside environment /work/venv-cap
+    Can't uninstall 'typer'. No files were found to uninstall.
+
+Successfully installed absl-py-2.5.1 agent-client-protocol-1.1.0 aiobotocore-3.10.0 aiofiles-25.1.0 aioitertools-0.13.0 backoff-2.2.1 beautifulsoup4-4.15.0 bert-score-0.3.13 boto3-1.43.117 botocore-1.43.117 build-1.6.1 cffi-2.1.1 cloudpickle-3.1.3 colorama-0.4.6 connectrpc-0.11.1 contourpy-1.4.0 cryptography-50.0.2 cycler-0.12.1 debugpy-1.8.22 defusedxml-0.7.1 dfm-evals-0.1.0 docstring-parser-0.18.0 fastapi-0.165.0 fonttools-4.69.1 fsspec-2026.6.0 gitignore-parser-0.1.13 httpcore-1.0.9 httpx-0.29.0 ijson-3.6.0 immutabledict-4.3.1 inspect-evals-utils-0.2.0 inspect_ai-0.3.291 inspect_evals-0.29.0 instruction_following_eval-0.1.0 jmespath-1.1.0 joblib-1.6.0 jsonlines-4.0.0 jsonpatch-1.48 jsonpath-ng-1.17.0 jsonpointer-3.12 jsonref-1.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.1 langdetect-1.0.9 linkify-it-py-2.2.0 lxml-6.2.1 matplotlib-3.11.2 mdit-py-plugins-0.7.0 mmh3-5.3.1 nest_asyncio2-1.7.4 nltk-3.10.4 orjson-3.13.0 pathlib-abc-0.5.2 pillow-13.0.0 portalocker-4.4.2 prime-0.27.1 prime-evals-0.2.4 prime-sandboxes-0.5.20 prime-traces-0.0.13 prime-tunnel-0.1.18 protobuf-py-0.1.1 protobuf-py-ext-0.1.1 pycparser-3.12 pyparsing-3.3.3 pyproject_hooks-1.3.3 pyqwest-0.15.0 referencing-0.37.0 rouge-score-0.1.2 rpds-py-2026.9.1 s3fs-2026.6.0 s3transfer-0.19.3 sacrebleu-2.6.0 semver-3.2.0 shortuuid-1.0.13 soupsieve-4.1.3 starlette-1.10.0 tabulate-0.10.0 tenacity-9.2.1 textual-8.2.8 tiktoken-0.14.0 toml-0.10.2 tomli-2.5.0 trueskill-0.4.5 typer-0.25.1 universal-pathlib-0.3.11 uvicorn-0.55.0 wrapt-2.5.2 zipfile-zstd-0.0.4 zipp-4.1.2 zstandard-0.25.0
+torch, transformers before: 2.14.1+cu130 5.19.0 | after: 2.14.1+cu130 5.19.0
+dfm_evals, inspect_ai, inspect_evals import
+[13:29:05] base snapshot
+Fetching 19 files:   0%|          | 0/19 [00:00<?, ?it/s]Fetching 19 files:   5%|▌         | 1/19 [00:00<00:02,  6.34it/s]Fetching 19 files:  21%|██        | 4/19 [00:00<00:01, 14.90it/s]Fetching 19 files:  58%|█████▊    | 11/19 [00:00<00:00, 34.84it/s]Fetching 19 files:  79%|███████▉  | 15/19 [00:00<00:00, 33.08it/s]Fetching 19 files: 100%|██████████| 19/19 [00:07<00:00,  1.62it/s]Fetching 19 files: 100%|██████████| 19/19 [00:07<00:00,  2.57it/s]
+[13:29:13] setup done

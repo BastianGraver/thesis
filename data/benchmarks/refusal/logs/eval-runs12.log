@@ -1,0 +1,17 @@
+nohup: ignoring input
+[13:28:03] preflight
+code 5961158 | UCloud job 12487525 | NVIDIA B200 × 2
+[13:28:03] setup: capabilities venv (pinned Inspect) and base snapshot
+[13:29:13] setup done
+[13:29:13] setup: vLLM for WildGuard
+[13:32:37] setup: refusal prompts
+[13:32:38] refusal grpo264lenadj-s42 (GPU 0)
+[13:32:38] capabilities grpo264lenadj-s42-ckpt40 (GPU 1)
+[13:53:26] refusal grpo264lenadj-s43 (GPU 0)
+[14:13:48] refusal grpo264lenadj-s44 (GPU 0)
+[14:34:34] WildGuard (GPU 0)
+(EngineCore pid=438409) INFO 12-01 15:41:38 [core.py:1589] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=438409) INFO 12-01 15:41:38 [core.py:1422] [shutdown] EngineCore: exiting busy loop
+[14:41:43] refusal done; waiting for capabilities
+[15:33:36] capabilities grpo264lenadj-s42-ckpt40 finished
+[15:33:36] all done: download data/benchmarks/refusal/ (the three tags), data/capabilities/ (the tag) and /work/*.log
