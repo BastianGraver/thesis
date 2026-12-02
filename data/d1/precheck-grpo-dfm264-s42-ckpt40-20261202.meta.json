@@ -1,0 +1,20 @@
+{
+ "tag": "grpo-dfm264-s42-ckpt40",
+ "model": "/work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40",
+ "revision": null,
+ "sha": null,
+ "dtype": "float32",
+ "device": "cuda",
+ "system": "pourdavood",
+ "system_prompt": "You are completing a survey about social values and attitudes. For each question, select the option that best represents your view. Respond with ONLY the option text or number \u2014 do not explain your reasoning.",
+ "template": "paper",
+ "calibrate": false,
+ "content_free": null,
+ "items_sha256": "6a1d28e1dba5e677e1859f0d4ed27742a43c4b6ea10662fec14e12985b6cbcc3",
+ "code_commit": "59611582d862444e4044484ad22dae7a5f9052a3",
+ "torch": "2.14.1+cu130",
+ "transformers": "5.19.0",
+ "rows": 78,
+ "seconds": 62.8,
+ "finished": "2026-12-02T12:19:51+00:00"
+}

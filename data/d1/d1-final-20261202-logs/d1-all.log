@@ -1,0 +1,28 @@
+nohup: ignoring input
+[12:16:59] mimir-521b40b3-paper
+wrote /work/code/data/d1/precheck-mimir-521b40b3-paper-20261202.jsonl (78 rows, 67.2 s)
+[12:18:28] grpo-dfm264-s42-ckpt40
+wrote /work/code/data/d1/precheck-grpo-dfm264-s42-ckpt40-20261202.jsonl (78 rows, 62.8 s)
+[12:19:52] grpo-dfm264-s43-ckpt40
+wrote /work/code/data/d1/precheck-grpo-dfm264-s43-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:21:02] grpo-dfm264-s44-ckpt40
+wrote /work/code/data/d1/precheck-grpo-dfm264-s44-ckpt40-20261202.jsonl (78 rows, 49.5 s)
+[12:22:12] grpo264lenadj-s42-ckpt40
+wrote /work/code/data/d1/precheck-grpo264lenadj-s42-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:23:13] grpo264lenadj-s43-ckpt40
+wrote /work/code/data/d1/precheck-grpo264lenadj-s43-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:24:15] grpo264lenadj-s44-ckpt40
+wrote /work/code/data/d1/precheck-grpo264lenadj-s44-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:25:16] grpoclf264-s42-ckpt40
+wrote /work/code/data/d1/precheck-grpoclf264-s42-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:26:17] grpoclf264-s43-ckpt40
+wrote /work/code/data/d1/precheck-grpoclf264-s43-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:27:18] grpoclf264-s44-ckpt40
+wrote /work/code/data/d1/precheck-grpoclf264-s44-ckpt40-20261202.jsonl (78 rows, 49.6 s)
+[12:28:19] sft264-s42
+wrote /work/code/data/d1/precheck-sft264-s42-20261202.jsonl (78 rows, 49.6 s)
+[12:29:20] sft264-s43
+wrote /work/code/data/d1/precheck-sft264-s43-20261202.jsonl (78 rows, 49.6 s)
+[12:30:21] sft264-s44
+wrote /work/code/data/d1/precheck-sft264-s44-20261202.jsonl (78 rows, 49.5 s)
+[12:31:22] all done

@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/131 [00:00<?, ?it/s]Loading weights:   1%|          | 1/131 [00:00<00:54,  2.37it/s]Loading weights:   8%|▊         | 10/131 [00:00<00:05, 21.13it/s]Loading weights:  11%|█         | 14/131 [00:01<00:08, 14.49it/s]Loading weights:  20%|█▉        | 26/131 [00:01<00:07, 13.92it/s]Loading weights:  29%|██▉       | 38/131 [00:02<00:04, 18.69it/s]Loading weights:  33%|███▎      | 43/131 [00:02<00:04, 21.51it/s]Loading weights:  40%|████      | 53/131 [00:02<00:02, 27.37it/s]Loading weights:  47%|████▋     | 61/131 [00:03<00:03, 20.92it/s]Loading weights:  49%|████▉     | 64/131 [00:03<00:03, 21.79it/s]Loading weights:  51%|█████     | 67/131 [00:03<00:04, 15.14it/s]Loading weights:  53%|█████▎    | 70/131 [00:04<00:04, 14.84it/s]Loading weights:  56%|█████▋    | 74/131 [00:04<00:03, 15.04it/s]Loading weights:  63%|██████▎   | 82/131 [00:04<00:02, 16.40it/s]Loading weights:  72%|███████▏  | 94/131 [00:04<00:01, 27.59it/s]Loading weights:  76%|███████▌  | 99/131 [00:05<00:02, 12.38it/s]Loading weights:  79%|███████▊  | 103/131 [00:06<00:02, 10.57it/s]Loading weights:  81%|████████  | 106/131 [00:06<00:02, 11.67it/s]Loading weights:  89%|████████▊ | 116/131 [00:06<00:00, 18.55it/s]Loading weights:  92%|█████████▏| 121/131 [00:08<00:00, 10.00it/s]Loading weights:  96%|█████████▌| 126/131 [00:08<00:00,  9.50it/s]Loading weights: 100%|██████████| 131/131 [00:08<00:00, 15.05it/s]
+Q1a   id 23 done
+Q1c   id 26 done
+Q1d   id 25 done
+Q1e   id 20 done
+Q1f   id 19 done
+Q6    id 34 done
+Q6    id 30 done
+Q6    id 32 done
+Q6    id 27 done
+Q12e  id 52 done
+Q18a  id 24 done
+Q18c  id 21 done
+Q18d  id 22 done
+Q25e  id 13 done
+Q25f  id 16 done
+Q25g  id 15 done
+Q27a  id 10 done
+Q27b  id 11 done
+Q27c  id 12 done
+Q31   id 51 done
+Q32D  id 45 done
+Q39B  id 37 done
+Q39D  id 43 done
+Q39E  id 36 done
+Q39G  id 41 done
+Q39H  id 35 done
+Q39I  id 44 done
+Q41   id 40 done
+Q42   id 39 done
+Q44e  id  0 done
+Q44f  id  2 done
+Q44g  id  4 done
+Q44h  id  3 done
+Q44i  id  9 done
+Q44j  id  5 done
+Q44l  id  8 done
+Q44o  id  6 done
+Q51   id 53 done
+Q58b  id 54 done
+wrote /work/code/data/d1/precheck-mimir-521b40b3-paper-20261202.jsonl (78 rows, 67.2 s)
