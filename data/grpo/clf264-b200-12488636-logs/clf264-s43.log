@@ -1,0 +1,12 @@
+nohup: ignoring input
+[09:22:29] preflight
+code 5961158 | UCloud job 12488636 | NVIDIA B200 × 3 | B200 thesis_work | seeds 43 | GPU 1, port 8101, classifier GPU 1 port 8201
+[09:22:29] classifier server (GPU 1, port 8201)
+[09:23:49] seed 43: training grpoclf264-s43 (classifier reward, log-odds)
+[09:53:43] classifier server stopped
+[09:53:43] judge dfm-scen (GPU 1, port 8101)
+[09:58:43] scen-grpoclf264-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-grpoclf264-s43-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.7867, truncated 3, 600 s
+[10:08:53] dfmtest-grpoclf264-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-grpoclf264-s43-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8746, truncated 0, 334 s
+[10:14:37] all done

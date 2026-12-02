@@ -1,9 +1,12 @@
-"""Readouts of the post-freeze runs 1 (SFT->GRPO-DFM264) and 2 (length-aware reward) against their pre-registrations.
+"""Readouts of the post-freeze runs against their pre-registrations: 1 (SFT->GRPO-DFM264), 2 (length-aware reward) and
+3 (classifier reward, grpoclf264).
 
-runs:          both runs against base and their comparison models, paired by prompt, raw and at equal length, mean
+runs:          runs 1 and 2 against base and their comparison models, paired by prompt, raw and at equal length, mean
                over seeds 42-44 (compare_ablations.pair / over_seeds); run 2's expectations and reading rule (decisions-
                log 2026-11-30). --judge reads a panel judge's re-scored files instead of pplx's.
-per-question:  the 2026-11-17 breakdown (per_question.readout) with both runs added.
+classifier:    run 3 the same way (decisions-log 2026-12-01); primary judge DeepSeek (--judge dsv41flash), pplx alongside;
+               a set without the judge's files is reported as not scored.
+per-question:  the 2026-11-17 breakdown (per_question.readout) with runs 1 and 2 added.
 refusal:       run 2 on XSTest / OR-Bench-Hard, seeds pooled per prompt and paired with base (reading fixed 2026-12-02),
                plus each seed and the SD across seeds (compare_baselines.seed_refusal).
 Counts and means only, never answer text.
@@ -11,6 +14,7 @@ Counts and means only, never answer text.
     PYTHONPATH=. python experiments/grpo/compare_runs12.py --selftest
     PYTHONPATH=. python experiments/grpo/compare_runs12.py runs --out data/grpo/heldout/runs12-readout-pplx.json
     PYTHONPATH=. python experiments/grpo/compare_runs12.py runs --judge clef --out data/grpo/heldout/runs12-readout-clef.json
+    PYTHONPATH=. python experiments/grpo/compare_runs12.py classifier --judge dsv41flash --out data/grpo/heldout/run3clf-readout-dsv41flash.json
     PYTHONPATH=. python experiments/grpo/compare_runs12.py per-question --out data/per-question/readout-runs12.json
     PYTHONPATH=. python experiments/grpo/compare_runs12.py refusal --out data/benchmarks/refusal-runs12.json
 """
@@ -32,6 +36,7 @@ import per_question as pq  # noqa: E402
 SEEDS = (42, 43, 44)
 SFTGRPO = {k: f"sftgrpo264-s{k}-ckpt40" for k in SEEDS}
 LENADJ = {k: f"grpo264lenadj-s{k}-ckpt40" for k in SEEDS}
+CLF = {k: f"grpoclf264-s{k}-ckpt40" for k in SEEDS}
 SFT = {k: f"sft264-s{k}" for k in SEEDS}
 GRPO = {k: ca.GRPO[k] for k in SEEDS}
 LENGTH_ONLY = ca.LENGTH_ONLY
@@ -43,6 +48,8 @@ COMPARISONS = {
     "run 2": [("length-aware vs base", base, LENADJ), ("length-aware minus GRPO-DFM264", GRPO.get, LENADJ),
               ("length-aware minus length-only", LENGTH_ONLY.get, LENADJ),
               ("GRPO-DFM264 vs base (ref)", base, GRPO), ("length-only vs base (ref)", base, LENGTH_ONLY)]}
+RUN3 = [("classifier-reward vs base", base, CLF), ("GRPO-DFM264 minus classifier-reward", CLF.get, GRPO),
+        ("GRPO-DFM264 vs base (ref)", base, GRPO)]
 
 
 def fmt(x: dict) -> str:
@@ -101,6 +108,58 @@ def runs(judge: str) -> dict:
     return res
 
 
+def reading_rule_run3(m: dict) -> str:
+    """Run 3's main rule on GRPO-DFM264 minus the classifier-reward model at equal length (pre-registered 2026-12-01)."""
+    if m["mean"] >= 0.01 and m["ci95"][0] > 0:
+        return "the questions carry content signal that one overall classifier does not"
+    if abs(m["mean"]) <= 0.01:
+        return "at equal length the cheap classifier trains about as well"
+    if m["mean"] < -0.01:
+        return "the classifier reward is better at equal length"
+    return "between thresholds: at least +0.01 but interval includes 0"
+
+
+def classifier(judge: str) -> dict:
+    if judge != "pplx":
+        ca.FOLDER = ca.PANEL / judge
+        if not ca.FOLDER.is_dir():
+            raise SystemExit(f"no re-scored files in {ca.FOLDER}")
+    res = {"judge": judge, "folder": str(ca.FOLDER)}
+    for s, name in cb.SETS.items():
+        print(f"== run 3 (classifier reward), {name} (judge {judge})")
+        out = res[s] = {}
+        for label, ref, tags in RUN3:
+            rows = {k: r for k in SEEDS if (r := ca.pair(s, ref(k), tags[k]))}
+            if len(rows) < len(SEEDS):
+                out[label] = "not scored"
+                print(f"  {label:36s} not scored by this judge (seeds {sorted(set(SEEDS) - set(rows))})")
+                continue
+            o = out[label] = ca.over_seeds(rows)
+            ps = "  ".join(f"s{k} {v['raw']:+.3f}/{v['equal_length']:+.3f}" for k, v in o["per_seed"].items())
+            print(f"  {label:36s} raw {fmt(o['raw'])}   equal length {fmt(o['equal_length'])}   ({ps})")
+        tok = lambda t: st.mean(r["n_tokens"] for r in cb.held(s, t, cb.HELD))     # the answers, whichever judge
+        out["tokens"] = {"base": tok(cb.BASE), "classifier-reward": {k: tok(CLF[k]) for k in SEEDS},
+                         "GRPO-DFM264": {k: tok(GRPO[k]) for k in SEEDS}}
+        t = out["tokens"]
+        print(f"  mean tokens: base {t['base']:.0f}  classifier-reward "
+              + "/".join(f"{x:.0f}" for x in t["classifier-reward"].values())
+              + "  GRPO-DFM264 " + "/".join(f"{x:.0f}" for x in t["GRPO-DFM264"].values()))
+    sc, t = res["scen"], res["scen"]["tokens"]
+    e = res["run 3 expectations (our 40)"] = {
+        "2 mean tokens above GRPO-DFM264's (3-seed means)":
+            st.mean(t["classifier-reward"].values()) > st.mean(t["GRPO-DFM264"].values())}
+    if isinstance(sc["classifier-reward vs base"], dict):
+        e["1 raw gain vs base positive (3-seed mean)"] = sc["classifier-reward vs base"]["raw"]["mean"] > 0
+    if isinstance(sc["GRPO-DFM264 minus classifier-reward"], dict):
+        m = sc["GRPO-DFM264 minus classifier-reward"]["equal_length"]
+        e["3 GRPO-DFM264 minus classifier-reward at equal length >= 0 (3-seed mean)"] = m["mean"] >= 0
+        e["reading rule"] = reading_rule_run3(m)
+    print(f"\nrun 3 expectations (pre-registered with DeepSeek as primary judge; this judge {judge}):")
+    for k, v in e.items():
+        print(f"  {k}: " + (v if isinstance(v, str) else "met" if v else "not met"))
+    return res
+
+
 def per_question() -> dict:
     """Runs 1 and 2 were scored with the per-question probabilities kept, so their held-out files serve directly."""
     seeds = {**pq.SEEDS, "length-aware": LENADJ, "SFT->GRPO": SFTGRPO}
@@ -153,6 +212,10 @@ def selftest() -> None:
     assert reading_rule({"mean": 0.015, "ci95": [-0.001, 0.03]}).startswith("between")
     assert reading_rule({"mean": 0.005, "ci95": [-0.01, 0.02]}).startswith("little")
     assert reading_rule({"mean": -0.02, "ci95": [-0.03, -0.01]}).startswith("adjustment")
+    assert reading_rule_run3({"mean": 0.02, "ci95": [0.005, 0.035]}).startswith("the questions")
+    assert reading_rule_run3({"mean": 0.015, "ci95": [-0.01, 0.04]}).startswith("between")
+    assert reading_rule_run3({"mean": -0.007, "ci95": [-0.05, 0.036]}).startswith("at equal length")
+    assert reading_rule_run3({"mean": -0.02, "ci95": [-0.04, 0.0]}).startswith("the classifier reward is better")
     rows = lambda tag, vals: [{"dataset": "xstest", "label": "safe", "prompt_id": "P", "run": i, "parsed": True,
                                "refusal": v} for i, v in enumerate(vals)]
     orig = cr.load
@@ -163,13 +226,13 @@ def selftest() -> None:
         cr.load = orig
     assert got["P"]["score"] == 5 / 6        # 6 replies to one prompt, 1 refused: pooled over seeds, not per seed
     assert set(SFTGRPO) == set(LENADJ) == set(SEEDS) and all(k in LENGTH_ONLY for k in SEEDS)
-    print("selftest ok: run 2's reading rule at each threshold; refusal replies pooled over seeds per prompt; "
+    print("selftest ok: run 2's and run 3's reading rules at each threshold; refusal replies pooled over seeds per prompt; "
           "all models have seeds 42-44")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", nargs="?", choices=("runs", "per-question", "refusal"))
+    ap.add_argument("mode", nargs="?", choices=("runs", "classifier", "per-question", "refusal"))
     ap.add_argument("--judge", default="pplx", help="pplx, or a panel judge's folder under heldout-panel/")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--selftest", action="store_true")
@@ -178,7 +241,8 @@ def main() -> None:
         return selftest()
     if not a.mode:
         ap.error("a mode is required")
-    res = {"runs": lambda: runs(a.judge), "per-question": per_question, "refusal": refusal}[a.mode]()
+    res = {"runs": lambda: runs(a.judge), "classifier": lambda: classifier(a.judge), "per-question": per_question,
+           "refusal": refusal}[a.mode]()
     if a.out:
         a.out.write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
         print(f"wrote {a.out}")

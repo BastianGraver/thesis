@@ -243,4 +243,4 @@ PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compa
 PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py refusal --out data/benchmarks/refusal-runs12.json
 ```
 
-Run 3 (classifier as reward): `clf264-chain.sh`; readout to follow.
+Run 3 (classifier as reward): `clf264-chain.sh`; readout `compare_runs12.py classifier --judge dsv41flash` (primary) and `--judge pplx`, written to `data/grpo/heldout/run3clf-readout-{dsv41flash,pplx}.json`.
