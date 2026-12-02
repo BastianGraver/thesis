@@ -228,3 +228,19 @@ and `glmtest-existing-chain.sh` (base, GRPO-DFM264 s42 and GRPO-DA112 s42, check
 Each starts its judge on its own port (8100 / 8101) and stops it by pid, so both can run in one job. Held-out
 files: `data/grpo/heldout/heldout-{scen,dfmtest,glmtest}-glm1050-ckpt*.jsonl` and
 `heldout-glmtest-{base-521b40b3,grpo264-ckpt40,run2a-ckpt40}.jsonl`. Plan: decisions-log 2026-11-24.
+
+## Post-freeze runs 1 and 2 (2026-11-30, pre-registered)
+
+As-run chains: `sftgrpo264-chain.sh` (run 1, SFT->GRPO-DFM264) and `lenadj264-chain.sh` (run 2, length-aware
+reward), seeds 42-44, checkpoint 40. Readouts against the pre-registrations (decisions-log 2026-11-30, 12-01, 12-02):
+
+```
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py --selftest
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py runs --out data/grpo/heldout/runs12-readout-pplx.json
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py runs --judge dsv41flash --out data/grpo/heldout/runs12-readout-dsv41flash.json
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py runs --judge clef --out data/grpo/heldout/runs12-readout-clef.json
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py per-question --out data/per-question/readout-runs12.json
+PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compare_runs12.py refusal --out data/benchmarks/refusal-runs12.json
+```
+
+Run 3 (classifier as reward): `clf264-chain.sh`; readout to follow.

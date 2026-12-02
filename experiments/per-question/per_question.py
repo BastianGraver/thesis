@@ -11,6 +11,7 @@ decisions-log 2026-11-17. Counts and means only, never answer text (Bastian rate
 """
 
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -24,6 +25,7 @@ sys.path.insert(0, str(HERE.parent / "v3-judge"))
 from compare_seeds import seed_row  # noqa: E402
 from compare_baselines import summary  # noqa: E402
 import run_judge as rj  # noqa: E402
+import jev_judge as jj  # noqa: E402
 
 GROUPS = HERE / "question-groups.json"
 DATA = paths.DATA / "per-question"
@@ -99,6 +101,24 @@ def compare(base: list[dict], rows: list[dict], qids: list[str]) -> dict | None:
             "raw": s["diff_mean"], "equal_length": s["equal_length"]["gain"]}
 
 
+@functools.cache
+def dfm_kinds() -> dict:
+    return jj.base_ctx("dfm-scen")["kinds"]
+
+
+def totals_mismatch(rows: list[dict], ins: dict) -> int:
+    """Answers whose stored total does not follow from their own per-question probabilities (jev_judge.expected_d3)."""
+    bad = 0
+    for r in rows:
+        if not r["decisions"]:
+            bad += r["reward"] is not None
+            continue
+        e, _ = jj.expected_d3({d["id"]: d["p"] for d in r["decisions"]}, dfm_kinds(),
+                              ins.get("draws", jj.DRAWS), ins.get("seed", jj.SEED))
+        bad += (e is None) != (r["reward"] is None) or (e is not None and abs(round(e, 6) - r["reward"]) > 1e-6)
+    return bad
+
+
 def load(set_: str, tag: str, folder: Path) -> list[dict] | None:
     f = folder / f"heldout-{set_}-{tag}.jsonl"
     if not f.exists():
@@ -107,25 +127,36 @@ def load(set_: str, tag: str, folder: Path) -> list[dict] | None:
     ins = meta["judge_instrument"]
     if ins["doc"] != "dfm-scen" or ins["questions_sha"] != rj.sha(rj.QUESTIONS["dfm-scen"]):
         raise SystemExit(f"{f.name} was not scored with the 'dfm-scen' questions")
-    same = meta.get("expect_same") or {}
+    rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+    same = meta.get("expect_same")
+    if same is None:
+        # scored once with the per-question probabilities kept, so there is no re-scoring to compare with: every
+        # stored total must instead follow from its own probabilities (decisions-log 2026-12-02)
+        if bad := totals_mismatch(rows, ins):
+            raise SystemExit(f"{f.name}: {bad} totals do not follow from their per-question probabilities")
+        return rows
     # exact (B200 files), or within the amended limits (other GPU types; decisions-log 2026-11-17)
     if not (same.get("passed") if "passed" in same else same.get("mismatched", 1) == 0):
-        raise SystemExit(f"{f.name}: no totals check, or totals differ from the stored file")
-    return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+        raise SystemExit(f"{f.name}: totals differ from the stored file")
+    return rows
 
 
-def readout(folder: Path = FILES, groups: Path = GROUPS) -> dict:
+def readout(folder: Path = FILES, groups: Path = GROUPS, seeds: dict | None = None,
+            also: Path | None = None) -> dict:
+    """seeds: models to compare (default SEEDS); also: a second folder for files missing from folder."""
+    seeds = SEEDS if seeds is None else seeds
+    find = lambda s, t: load(s, t, folder) or (load(s, t, also) if also else None)
     g = load_groups(groups)
     us = units(g, question_ids())
     res, missing = {"groups_file": groups.name, "units": {}}, []
     for s in SETS:
-        base = load(s, BASE, folder)
+        base = find(s, BASE)
         if base is None:
             missing.append(f"{s}-{BASE}")
             continue
         out = res["units"][s] = {}
-        for model, tags in SEEDS.items():
-            rows = {k: load(s, t, folder) for k, t in tags.items()}
+        for model, tags in seeds.items():
+            rows = {k: find(s, t) for k, t in tags.items()}
             missing += [f"{s}-{t}" for k, t in tags.items() if rows[k] is None]
             for kind, uu in us.items():
                 for u, qids in uu.items():
@@ -232,9 +263,27 @@ def selftest() -> None:
             raise AssertionError("a file whose totals differ must stop the readout")
         except SystemExit:
             pass
+        # scored directly (no expect_same): loads when each total follows from its probabilities, else stops
+        direct = rows(0.1, 3)[-3:]
+        for r in direct[:2]:
+            r["reward"] = round(jj.expected_d3({d["id"]: d["p"] for d in r["decisions"]}, dfm_kinds(), 200)[0], 6)
+        ins = {**meta["judge_instrument"], "draws": 200, "seed": 0}
+        (folder / "heldout-dfmtest-direct.meta.json").write_text(json.dumps({"judge_instrument": ins}))
+        put = lambda rs: (folder / "heldout-dfmtest-direct.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rs))
+        put(direct)
+        assert len(load("dfmtest", "direct", folder)) == 3
+        put([{**direct[0], "reward": direct[0]["reward"] + 0.01}] + direct[1:])
+        try:
+            load("dfmtest", "direct", folder)
+            raise AssertionError("a total that does not follow from its probabilities must stop the readout")
+        except SystemExit:
+            pass
+        (folder / f"heldout-scen-{BASE}.meta.json").write_text(json.dumps(meta))
+        assert readout(Path(t) / "none", also=folder)["units"]["scen"]["group"]["adds_content"]["GRPO-DFM264"]["raw"]
     print("selftest ok: grouping covers the 77 questions once (a gap is caught), units add up; known gains per "
           "group recovered, n/a questions carry no weight, predictions (a) / (b) and the reading rule; missing files "
-          "named; a file failing the totals check stops the readout")
+          "named; a file failing the totals check stops the readout; a directly scored file loads only if its "
+          "totals follow from its probabilities; files missing from the folder are read from 'also'")
 
 
 def main() -> None:

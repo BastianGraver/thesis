@@ -49,6 +49,9 @@ def targets(task: str, root: Path = OUT) -> dict[str, str]:
         if path.suffix not in (".eval", ".zip"):
             continue
         z = zipfile.ZipFile(path)
+        if "header.json" not in z.namelist():     # an unfinished run's log (e.g. 11-27 IFEval-Da): no task to read
+            print(f"  skipped (no header.json): {path.parent.parent.parent.name}/{path.name}")
+            continue
         head = json.loads(entry(path, z, "header.json"))["eval"]
         if names.get(head["task"].split("/")[-1]) != task:
             continue

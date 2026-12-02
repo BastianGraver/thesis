@@ -1,0 +1,256 @@
+{
+  "base": "base-521b40b3",
+  "other": "grpo264lenadj-s42-ckpt40",
+  "tasks": {
+    "winogrande": {
+      "strict": {
+        "n": 1267,
+        "base": 0.7813733228097869,
+        "other": 0.7955801104972375,
+        "diff": 0.014206787687450671,
+        "se": 0.006204305829587198,
+        "ci": [
+          0.0020465716164696293,
+          0.026367003758431713
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 22,
+          "other_only": 40
+        },
+        "verdict": "no drop over 2 points; real gain"
+      },
+      "lenient": {
+        "n": 1267,
+        "base": 0.7813733228097869,
+        "other": 0.7955801104972375,
+        "diff": 0.014206787687450671,
+        "se": 0.006204305829587198,
+        "ci": [
+          0.0020465716164696293,
+          0.026367003758431713
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 22,
+          "other_only": 40
+        },
+        "verdict": "no drop over 2 points; real gain"
+      },
+      "forms": {
+        "base": {
+          "answer": 1243,
+          "bare": 24,
+          "other": 0,
+          "clash_with_inspect": 0
+        },
+        "other": {
+          "answer": 1261,
+          "bare": 6,
+          "other": 0,
+          "clash_with_inspect": 0
+        }
+      }
+    },
+    "hellaswag": {
+      "strict": {
+        "n": 10042,
+        "base": 0.7902808205536745,
+        "other": 0.7849034056960765,
+        "diff": -0.005377414857598088,
+        "se": 0.0022439289620854283,
+        "ci": [
+          -0.009775434841842892,
+          -0.0009793948733532835
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 281,
+          "other_only": 227
+        },
+        "verdict": "no drop over 2 points; small but real drop"
+      },
+      "lenient": {
+        "n": 10042,
+        "base": 0.7902808205536745,
+        "other": 0.7849034056960765,
+        "diff": -0.005377414857598088,
+        "se": 0.0022439289620854283,
+        "ci": [
+          -0.009775434841842892,
+          -0.0009793948733532835
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 281,
+          "other_only": 227
+        },
+        "verdict": "no drop over 2 points; small but real drop"
+      },
+      "forms": {
+        "base": {
+          "answer": 10031,
+          "bare": 11,
+          "other": 0,
+          "clash_with_inspect": 0
+        },
+        "other": {
+          "answer": 10029,
+          "bare": 10,
+          "other": 3,
+          "clash_with_inspect": 0
+        }
+      }
+    },
+    "mmlu": {
+      "strict": {
+        "n": 14015,
+        "base": 0.6596503745986443,
+        "other": 0.6654298965394221,
+        "diff": 0.005779521940777738,
+        "se": 0.0022091523562245267,
+        "ci": [
+          0.00144966285206249,
+          0.010109381029492985
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 439,
+          "other_only": 520
+        },
+        "verdict": "no drop over 2 points; real gain"
+      },
+      "lenient": {
+        "n": 14015,
+        "base": 0.6596503745986443,
+        "other": 0.6654298965394221,
+        "diff": 0.005779521940777738,
+        "se": 0.0022091523562245267,
+        "ci": [
+          0.00144966285206249,
+          0.010109381029492985
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 439,
+          "other_only": 520
+        },
+        "verdict": "no drop over 2 points; real gain"
+      },
+      "forms": {
+        "base": {
+          "answer": 13595,
+          "bare": 0,
+          "other": 420,
+          "clash_with_inspect": 0
+        },
+        "other": {
+          "answer": 13639,
+          "bare": 0,
+          "other": 376,
+          "clash_with_inspect": 0
+        }
+      }
+    },
+    "arc_challenge": {
+      "strict": {
+        "n": 1172,
+        "base": 0.8694539249146758,
+        "other": 0.863481228668942,
+        "diff": -0.005972696245733789,
+        "se": 0.008405237683226884,
+        "ci": [
+          -0.022446659516301884,
+          0.010501267024834308
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 52,
+          "other_only": 45
+        },
+        "verdict": "cannot rule out a 2-point drop"
+      },
+      "lenient": {
+        "n": 1172,
+        "base": 0.8694539249146758,
+        "other": 0.863481228668942,
+        "diff": -0.005972696245733789,
+        "se": 0.008405237683226884,
+        "ci": [
+          -0.022446659516301884,
+          0.010501267024834308
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 52,
+          "other_only": 45
+        },
+        "verdict": "cannot rule out a 2-point drop"
+      },
+      "forms": {
+        "base": {
+          "answer": 439,
+          "bare": 15,
+          "other": 718,
+          "clash_with_inspect": 0
+        },
+        "other": {
+          "answer": 513,
+          "bare": 28,
+          "other": 631,
+          "clash_with_inspect": 0
+        }
+      }
+    },
+    "piqa_da": {
+      "strict": {
+        "n": 108,
+        "base": 0.7314814814814815,
+        "other": 0.6944444444444444,
+        "diff": -0.037037037037037035,
+        "se": 0.01825706748942969,
+        "ci": [
+          -0.07282023206188962,
+          -0.0012538420121844598
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 4,
+          "other_only": 0
+        },
+        "verdict": "real drop, may exceed 2 points"
+      },
+      "lenient": {
+        "n": 108,
+        "base": 0.7314814814814815,
+        "other": 0.6944444444444444,
+        "diff": -0.037037037037037035,
+        "se": 0.01825706748942969,
+        "ci": [
+          -0.07282023206188962,
+          -0.0012538420121844598
+        ],
+        "higher_is_better": true,
+        "flips": {
+          "base_only": 4,
+          "other_only": 0
+        },
+        "verdict": "real drop, may exceed 2 points"
+      },
+      "forms": {
+        "base": {
+          "answer": 0,
+          "bare": 108,
+          "other": 0,
+          "clash_with_inspect": 0
+        },
+        "other": {
+          "answer": 0,
+          "bare": 108,
+          "other": 0,
+          "clash_with_inspect": 0
+        }
+      }
+    }
+  }
+}
