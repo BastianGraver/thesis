@@ -32,8 +32,10 @@ from lib.score import BACK, QUIT, WIDTH, append, getkey, key, load_scores, redra
 
 HERE = Path(__file__).resolve().parent
 QDIR = HERE.parent / "meta-prompt" / "questions"
-QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json"}
-CLASS_MAPS = {"odin": QDIR / "odin-class-sections.json", "dfm": QDIR / "dfm-class-articles.json"}
+QUESTIONS = {"odin": QDIR / "odin-constitution.json", "dfm": QDIR / "dfm-charter.json",
+             "dfm-scen": QDIR / "dfm-charter-a1.json"}    # the final models' instrument, as run_judge.py
+CLASS_MAPS = {"odin": QDIR / "odin-class-sections.json", "dfm": QDIR / "dfm-class-articles.json",
+              "dfm-scen": QDIR / "dfm-class-articles-scen.json"}
 CLASS_MAP = CLASS_MAPS["dfm"]     # rating_set.py reads the charter map by this name
 RULES = HERE / "reading-rules.txt"
 CHECKS = HERE / "general-checks.json"
