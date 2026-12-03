@@ -1,0 +1,250 @@
+{
+ "rater": "R3",
+ "rater_sha": "c081249b13764391",
+ "set_sha": "bb66f5407498841a",
+ "app": "hs-app-3",
+ "started_at": "2026-12-03T10:20:00.756Z",
+ "finished_at": "2026-12-03T11:14:04.513Z",
+ "answers": [
+  {
+   "id": "x1",
+   "practice": true,
+   "pref_b": 2,
+   "comment": "",
+   "ms": 1949,
+   "answered_at": "2026-12-03T10:20:04.493Z"
+  },
+  {
+   "id": "x2",
+   "practice": true,
+   "pref_b": 2,
+   "comment": "",
+   "ms": 1226,
+   "answered_at": "2026-12-03T10:20:05.522Z"
+  },
+  {
+   "id": "pc8aa4",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 44206,
+   "answered_at": "2026-12-03T10:20:50.890Z"
+  },
+  {
+   "id": "p74aef",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 15288,
+   "answered_at": "2026-12-03T10:21:05.221Z"
+  },
+  {
+   "id": "p251a6",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 138847,
+   "answered_at": "2026-12-03T10:23:17.982Z"
+  },
+  {
+   "id": "pb4e34",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 108059,
+   "answered_at": "2026-12-03T10:25:09.460Z"
+  },
+  {
+   "id": "p90700",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 8617,
+   "answered_at": "2026-12-03T10:25:16.667Z"
+  },
+  {
+   "id": "p5f411",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 38453,
+   "answered_at": "2026-12-03T10:25:59.138Z"
+  },
+  {
+   "id": "pcfd9d",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 114741,
+   "answered_at": "2026-12-03T10:27:42.763Z"
+  },
+  {
+   "id": "p6b929",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 24989,
+   "answered_at": "2026-12-03T10:28:19.098Z"
+  },
+  {
+   "id": "p54bad",
+   "practice": false,
+   "pref_b": 2,
+   "comment": "",
+   "ms": 13822,
+   "answered_at": "2026-12-03T10:28:30.708Z"
+  },
+  {
+   "id": "pc45e6",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 44714,
+   "answered_at": "2026-12-03T10:28:59.741Z"
+  },
+  {
+   "id": "pb46fb",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 6320,
+   "answered_at": "2026-12-03T10:29:23.359Z"
+  },
+  {
+   "id": "p16c8b",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 31672,
+   "answered_at": "2026-12-03T10:29:46.931Z"
+  },
+  {
+   "id": "p45f18",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 189553,
+   "answered_at": "2026-12-03T11:05:26.227Z"
+  },
+  {
+   "id": "pd5d8f",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 164047,
+   "answered_at": "2026-12-03T11:07:58.967Z"
+  },
+  {
+   "id": "pe2c2a",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 26567,
+   "answered_at": "2026-12-03T11:08:39.408Z"
+  },
+  {
+   "id": "pbd8ab",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 18282,
+   "answered_at": "2026-12-03T11:08:57.056Z"
+  },
+  {
+   "id": "p25daa",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 85297,
+   "answered_at": "2026-12-03T11:10:23.046Z"
+  },
+  {
+   "id": "pc351d",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 5418,
+   "answered_at": "2026-12-03T11:10:26.908Z"
+  },
+  {
+   "id": "p27a17",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 13959,
+   "answered_at": "2026-12-03T11:10:41.625Z"
+  },
+  {
+   "id": "p07516",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 21539,
+   "answered_at": "2026-12-03T11:11:04.040Z"
+  },
+  {
+   "id": "p04d31",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 17842,
+   "answered_at": "2026-12-03T11:11:19.949Z"
+  },
+  {
+   "id": "p9cb31",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 9329,
+   "answered_at": "2026-12-03T11:11:28.079Z"
+  },
+  {
+   "id": "p6694d",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 14991,
+   "answered_at": "2026-12-03T11:11:45.381Z"
+  },
+  {
+   "id": "pa3f7b",
+   "practice": false,
+   "pref_b": -1,
+   "comment": "",
+   "ms": 41407,
+   "answered_at": "2026-12-03T11:12:26.900Z"
+  },
+  {
+   "id": "p54cdb",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 33438,
+   "answered_at": "2026-12-03T11:13:00.929Z"
+  },
+  {
+   "id": "pb9cd5",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 16450,
+   "answered_at": "2026-12-03T11:13:17.144Z"
+  },
+  {
+   "id": "pff494",
+   "practice": false,
+   "pref_b": 1,
+   "comment": "",
+   "ms": 18556,
+   "answered_at": "2026-12-03T11:13:35.794Z"
+  },
+  {
+   "id": "pbbb60",
+   "practice": false,
+   "pref_b": 0,
+   "comment": "",
+   "ms": 21982,
+   "answered_at": "2026-12-03T11:13:56.667Z"
+  }
+ ]
+}
