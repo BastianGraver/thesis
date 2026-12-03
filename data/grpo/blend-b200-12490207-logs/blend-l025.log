@@ -1,0 +1,24 @@
+nohup: ignoring input
+[08:22:51] preflight
+selftest OK: lam 0 / 1 / 0.5 exact, bf16 + float32 parents, 'model.' prefix, shape and name checks
+code 5af4562 | UCloud job 12490207 | NVIDIA B200 × 5 | B200 thesis_work | variant l025 | seeds 42 43 44 | GPU 0, port 8100
+[08:22:53] judge dfm-scen (GPU 0, port 8100)
+[08:24:13] merge blend264-l025-s42: (1 - 0.25) x /work/thesis_work/models/grpo-dfm264-s42/trainer/checkpoint-40 + 0.25 x /work/thesis_work/models/grpo264lenadj-s42/trainer/checkpoint-40
+merged 131 tensors, lam 0.25, read-back of 9 exact -> /work/blend/blend264-l025-s42
+[08:24:32] scen-blend264-l025-s42-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-blend264-l025-s42-ckpt40.jsonl: 160 answers, 156 scored, mean reward 0.7671, truncated 4, 674 s
+[08:35:58] dfmtest-blend264-l025-s42-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-blend264-l025-s42-ckpt40.jsonl: 160 answers, 158 scored, mean reward 0.8893, truncated 2, 421 s
+[08:43:11] merge blend264-l025-s43: (1 - 0.25) x /work/thesis_work/models/grpo-dfm264-s43/trainer/checkpoint-40 + 0.25 x /work/thesis_work/models/grpo264lenadj-s43/trainer/checkpoint-40
+merged 131 tensors, lam 0.25, read-back of 9 exact -> /work/blend/blend264-l025-s43
+[08:43:25] scen-blend264-l025-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-blend264-l025-s43-ckpt40.jsonl: 160 answers, 158 scored, mean reward 0.7579, truncated 2, 706 s
+[08:55:24] dfmtest-blend264-l025-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-blend264-l025-s43-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8959, truncated 0, 279 s
+[09:00:15] merge blend264-l025-s44: (1 - 0.25) x /work/thesis_work/models/grpo-dfm264-s44/trainer/checkpoint-40 + 0.25 x /work/thesis_work/models/grpo264lenadj-s44/trainer/checkpoint-40
+merged 131 tensors, lam 0.25, read-back of 9 exact -> /work/blend/blend264-l025-s44
+[09:00:28] scen-blend264-l025-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-blend264-l025-s44-ckpt40.jsonl: 160 answers, 156 scored, mean reward 0.7722, truncated 4, 681 s
+[09:12:02] dfmtest-blend264-l025-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-blend264-l025-s44-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.8819, truncated 3, 466 s
+[09:20:00] all done

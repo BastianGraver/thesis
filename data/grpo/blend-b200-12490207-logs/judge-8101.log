@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   3%|▎         | 41/1183 [00:00<00:02, 408.15it/s]Loading weights:   8%|▊         | 98/1183 [00:00<00:02, 461.91it/s]Loading weights:  12%|█▏        | 147/1183 [00:00<00:02, 474.06it/s]Loading weights:  17%|█▋        | 200/1183 [00:00<00:01, 492.67it/s]Loading weights:  21%|██        | 250/1183 [00:00<00:01, 479.90it/s]Loading weights:  27%|██▋       | 315/1183 [00:00<00:01, 530.38it/s]Loading weights:  31%|███       | 369/1183 [00:00<00:01, 530.18it/s]Loading weights:  36%|███▌      | 423/1183 [00:00<00:01, 496.16it/s]Loading weights:  40%|████      | 474/1183 [00:00<00:01, 449.91it/s]Loading weights:  44%|████▍     | 520/1183 [00:01<00:01, 419.39it/s]Loading weights:  48%|████▊     | 568/1183 [00:01<00:01, 431.60it/s]Loading weights:  54%|█████▍    | 640/1183 [00:01<00:01, 504.27it/s]Loading weights:  58%|█████▊    | 692/1183 [00:01<00:01, 481.72it/s]Loading weights: 100%|██████████| 1183/1183 [00:01<00:00, 767.00it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+warm-up 37.1 s
+ready on 127.0.0.1:8101; {'questions_sha': '5483ea87675a03b1', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '242cf0b9ef666911', 'm_sha': '4e91cfef', 'doc': 'dfm-scen', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8101', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 40 in 89.1 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 188.2 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 142.2 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 92.2 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 42.0 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 100.3 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 80.9 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 56.1 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 93.2 s; peak 49.09 GiB; states {'ok': 39}
+judged 38 in 159.0 s; peak 49.09 GiB; states {'ok': 38}
+judged 40 in 171.9 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 90.9 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 37.7 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 70.4 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 91.8 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 57.1 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 90.2 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 177.5 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 167.0 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 96.3 s; peak 49.09 GiB; states {'ok': 39}
+judged 39 in 41.2 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 63.7 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 80.0 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 55.6 s; peak 49.09 GiB; states {'ok': 40}

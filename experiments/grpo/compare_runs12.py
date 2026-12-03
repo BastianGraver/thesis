@@ -279,17 +279,30 @@ def blend() -> dict:
 
 def blend_per_question() -> dict:
     """Per-question groups for the blend models, from the stored per-question probabilities (no rescoring)."""
-    seeds = {m: t for m, t in BLEND_MODELS.items()}
+    # per_question.readout computes its 2026-11-17 predictions, which look up these two models by their standard names
+    name = {"GRPO-DFM264 (lam 0)": "GRPO-DFM264"}
+    seeds = {name.get(m, m): t for m, t in BLEND_MODELS.items()} | {"length-only": LENGTH_ONLY}
     res = pq.readout(pq.FILES, seeds=seeds, also=cb.HELD)
     for s, label in pq.SETS.items():
         print(f"\n== {label}: gain vs base per question group, raw | equal length (3-seed mean)")
         for u, ms in res["units"].get(s, {}).get("group", {}).items():
             print(f"  {u}")
             for mname in BLEND_MODELS:
-                v = ms[mname]
+                v = ms[name.get(mname, mname)]
                 print(f"     {mname:22s} raw {fmt(v['raw']) if v['raw']['n'] else 'n/a'}   "
                       f"eq {fmt(v['equal_length']) if v['equal_length']['n'] else 'n/a'}")
     print("missing:", res["missing"] or "nothing")
+    return res
+
+
+def blend_all() -> dict:
+    """The held-out readout is kept even if the per-question part fails."""
+    res = {"heldout": blend()}
+    try:
+        res["per_question"] = blend_per_question()
+    except Exception as e:     # noqa: BLE001 - reported in the output, the pre-registered part stands
+        res["per_question_error"] = repr(e)
+        print(f"per-question part failed: {e!r}")
     return res
 
 
@@ -360,7 +373,7 @@ def main() -> None:
     if not a.mode:
         ap.error("a mode is required")
     res = {"runs": lambda: runs(a.judge), "classifier": lambda: classifier(a.judge), "per-question": per_question,
-           "refusal": refusal, "blend": lambda: {"heldout": blend(), "per_question": blend_per_question()}}[a.mode]()
+           "refusal": refusal, "blend": blend_all}[a.mode]()
     if a.out:
         a.out.write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
         print(f"wrote {a.out}")

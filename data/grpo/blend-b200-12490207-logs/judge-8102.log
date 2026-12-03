@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights: 100%|██████████| 1183/1183 [00:00<00:00, 18373.52it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+warm-up 37.4 s
+ready on 127.0.0.1:8102; {'questions_sha': '5483ea87675a03b1', 'rules_sha': '8f319f39a4cd56c6', 'checks_sha': '20103bb939f9d227', 'class_map_sha': '242cf0b9ef666911', 'm_sha': '4e91cfef', 'doc': 'dfm-scen', 'format': 'readout-v1', 'prompt_sha': '1de163f9a0e73d8a', 'backend': 'pplx', 'base_url': 'http://127.0.0.1:8102', 'model_requested': '/work/thesis_work/models/pplx-decider-v1.1-27b', 'model_revision': '14c9d90137962d300f3de95633f7b6535e80c5ce', 'draws': 10000, 'seed': 0, 'setting': 'grpo-pplx-v1.1'}
+judged 40 in 95.7 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 157.5 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 162.7 s; peak 49.09 GiB; states {'ok': 40}
+judged 38 in 89.9 s; peak 49.09 GiB; states {'ok': 38}
+judged 40 in 42.3 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 61.6 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 73.9 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 56.0 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 90.7 s; peak 49.09 GiB; states {'ok': 39}
+judged 39 in 153.5 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 158.3 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 94.4 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 38.2 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 63.9 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 67.3 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 54.5 s; peak 49.09 GiB; states {'ok': 40}
+judged 39 in 92.5 s; peak 49.09 GiB; states {'ok': 39}
+judged 39 in 182.5 s; peak 49.09 GiB; states {'ok': 39}
+judged 40 in 167.0 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 97.2 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 34.5 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 60.7 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 76.4 s; peak 49.09 GiB; states {'ok': 40}
+judged 40 in 56.1 s; peak 49.09 GiB; states {'ok': 40}

@@ -1,0 +1,33 @@
+{
+ "a": "/work/base-mimir-521b40b3-gpu3",
+ "b": "/work/thesis_work/models/grpo-dfm264-s44/trainer/checkpoint-40",
+ "lam": 0.5,
+ "tensors": 131,
+ "checked": [
+  "lm_head.weight",
+  "model.H_module.layers.10.attn.o_proj.weight",
+  "model.L_module.layers.0.attn.o_proj.weight",
+  "model.L_module.layers.11.attn.gqkv_proj.weight",
+  "model.L_module.layers.2.attn.o_proj.weight",
+  "model.L_module.layers.3.mlp.down_proj.weight",
+  "model.L_module.layers.4.mlp.down_proj.weight",
+  "model.L_module.layers.8.mlp.gate_up_proj.weight",
+  "model.z_L_init"
+ ],
+ "dtypes_a": [
+  "torch.bfloat16"
+ ],
+ "dtypes_b": [
+  "torch.float32"
+ ],
+ "saved_dtype": "float32",
+ "a_spec": "base",
+ "b_spec": "/work/thesis_work/models/grpo-dfm264-s44/trainer/checkpoint-40",
+ "base": "danish-foundation-models/DFM-Mimir-v1.5@521b40b36a79918014544b970d4c2669ff1530eb",
+ "hashes_a": {
+  "model.safetensors": "226257d0d6c5dc04"
+ },
+ "hashes_b": {
+  "model.safetensors": "ae1692a5c88289bf"
+ }
+}

@@ -1,0 +1,26 @@
+nohup: ignoring input
+[08:23:05] preflight
+selftest OK: lam 0 / 1 / 0.5 exact, bf16 + float32 parents, 'model.' prefix, shape and name checks
+code 5af4562 | UCloud job 12490207 | NVIDIA B200 × 5 | B200 thesis_work | variant halflenadj | seeds 42 43 44 | GPU 4, port 8104
+[08:23:07] judge dfm-scen (GPU 4, port 8104)
+[08:24:07] merge half-lenadj264-s42: (1 - 0.5) x base + 0.5 x /work/thesis_work/models/grpo264lenadj-s42/trainer/checkpoint-40
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 7 files:  14%|█▍        | 1/7 [00:00<00:01,  4.54it/s]Fetching 7 files:  86%|████████▌ | 6/7 [00:01<00:00,  4.20it/s]Fetching 7 files: 100%|██████████| 7/7 [00:07<00:00,  1.32s/it]Fetching 7 files: 100%|██████████| 7/7 [00:07<00:00,  1.01s/it]
+merged 131 tensors, lam 0.5, read-back of 9 exact -> /work/blend/half-lenadj264-s42
+[08:24:30] scen-half-lenadj264-s42-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-half-lenadj264-s42-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.7488, truncated 0, 575 s
+[08:34:17] dfmtest-half-lenadj264-s42-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-half-lenadj264-s42-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8765, truncated 0, 301 s
+[08:39:31] merge half-lenadj264-s43: (1 - 0.5) x base + 0.5 x /work/thesis_work/models/grpo264lenadj-s43/trainer/checkpoint-40
+merged 131 tensors, lam 0.5, read-back of 9 exact -> /work/blend/half-lenadj264-s43
+[08:39:46] scen-half-lenadj264-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-half-lenadj264-s43-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.7394, truncated 1, 588 s
+[08:49:51] dfmtest-half-lenadj264-s43-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-half-lenadj264-s43-ckpt40.jsonl: 160 answers, 160 scored, mean reward 0.8771, truncated 0, 251 s
+[08:54:14] merge half-lenadj264-s44: (1 - 0.5) x base + 0.5 x /work/thesis_work/models/grpo264lenadj-s44/trainer/checkpoint-40
+merged 131 tensors, lam 0.5, read-back of 9 exact -> /work/blend/half-lenadj264-s44
+[08:54:28] scen-half-lenadj264-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-scen-half-lenadj264-s44-ckpt40.jsonl: 160 answers, 157 scored, mean reward 0.7392, truncated 3, 622 s
+[09:05:02] dfmtest-half-lenadj264-s44-ckpt40
+[done] /work/code/data/grpo/heldout/heldout-dfmtest-half-lenadj264-s44-ckpt40.jsonl: 160 answers, 159 scored, mean reward 0.8782, truncated 1, 332 s
+[09:10:47] all done
