@@ -244,3 +244,13 @@ PYTHONPATH=. /Users/bastiangraver/venvs/thesis/bin/python experiments/grpo/compa
 ```
 
 Run 3 (classifier as reward): `clf264-chain.sh`; readout `compare_runs12.py classifier --judge dsv41flash` (primary) and `--judge pplx`, written to `data/grpo/heldout/run3clf-readout-{dsv41flash,pplx}.json`.
+
+## Weight blends (2026-12-03, pre-registered, freeze exception 5)
+
+No training. `merge_weights.py` interpolates two checkpoints, or base and one checkpoint, tensor by tensor in
+float32 (`--selftest` first); `blend264-chain.sh <variant>` merges per seed into job-local `/work`, scores both
+held-out sets with pplx and deletes the merge. Variants: `l025`, `l050`, `l075` (GRPO-DFM264 → length-aware model)
+and the half-update controls `halfgrpo`, `halflenadj`; one per GPU. Held-out files
+`data/grpo/heldout/heldout-{scen,dfmtest}-{blend264-l0XX,half-grpo264,half-lenadj264}-s4X-ckpt40.jsonl`, merge records
+`data/grpo/blend/*-merge-meta.json`. Plan and reading rules: decisions-log 2026-12-03.
+
