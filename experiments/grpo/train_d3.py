@@ -58,7 +58,8 @@ DOCS = {"dfm": ("dfm-charter.json", "dfm-class-articles.json"),
         "odin": ("odin-constitution.json", "odin-class-sections.json"),   # (questions, class map)
         "dfm-a1": ("dfm-charter-a1.json", "dfm-class-articles-a1.json"),  # run 3: + Article 1
         "dfm-ctrl": ("dfm-charter.json", "dfm-class-articles-ctrl.json"),  # run 3's control: no Article 1
-        "dfm-scen": ("dfm-charter-a1.json", "dfm-class-articles-scen.json")}  # baselines: + DFM's scenarios
+        "dfm-scen": ("dfm-charter-a1.json", "dfm-class-articles-scen.json"),  # baselines: + DFM's scenarios
+        "dfm-sm": ("dfm-charter-a1.json", "dfm-class-articles-sm.json")}  # Sara Monopolet (eval only)
 
 
 def sha16(path: Path) -> str:
