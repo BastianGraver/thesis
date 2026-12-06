@@ -214,7 +214,10 @@ def main() -> None:
                    f"http://127.0.0.1:{args.port}", args.doc)
     # the first predict in a job compiles flash-linear-attention's Triton kernels (~1 min): pay it here
     t0 = time.monotonic()
-    jj.judge(bakeoff_records(1)[0], ctx)
+    rec = bakeoff_records(1)[0]
+    if rec["class"] not in ctx["cmap"]:          # dfm-sm has only the dilemma classes; the warm-up only compiles
+        rec = {**rec, "class": next(iter(ctx["cmap"]))}
+    jj.judge(rec, ctx)
     print(f"warm-up {time.monotonic() - t0:.1f} s", flush=True)
     print(f"ready on 127.0.0.1:{args.port}; {ctx['instrument']}", flush=True)
     serve(ctx, args.port).serve_forever()
