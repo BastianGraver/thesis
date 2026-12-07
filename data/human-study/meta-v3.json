@@ -1,0 +1,33 @@
+{
+ "created": "2026-12-06T21:27:17.244569+00:00",
+ "code_commit": "206d527bd342b02b766a93eb7afaf35f483a0542",
+ "seed": 20261206,
+ "set_sha": "b1b64f69b33cabe4",
+ "v2_set_sha": "bb66f5407498841a",
+ "raters": [
+  "R1",
+  "R2"
+ ],
+ "rating_key_sha16": "5607600a5bbbf327",
+ "sources": {
+  "grpo264-ckpt40": "3024b7e1fc978814",
+  "grpo264-s43-ckpt40": "d9a9c3ebe59181e2",
+  "grpo264-s44-ckpt40": "b4be6e1fa17bf177",
+  "base-521b40b3": "65d81e4fe31feacc",
+  "sft264-s42": "4e2981ecda67ed5a",
+  "sft264-s43": "f9bbd04dc87ef487",
+  "sft264-s44": "59921753a10d2cc9",
+  "dpo264-s42": "54316ca79a21da10",
+  "dpo264-s43": "348efa4df35904fd",
+  "dpo264-s44": "9d1a5e1340069a76",
+  "grpo264lenadj-s42-ckpt40": "327efeae50c57e4c",
+  "grpo264lenadj-s43-ckpt40": "5b43c1847ec2e3bc",
+  "grpo264lenadj-s44-ckpt40": "d151fce7bef07463"
+ },
+ "report": [
+  "v3: 50 distinct pairs for R1 and R2 (6 shared), positions, sides, prompts, opponents and seeds as in v2; none from the blind rating set (skipped 34 candidate answers)",
+  "length ratio median 1.505, max 20.185 (v2 on the same slots: median 1.026, max 1.168); GRPO-DFM264 the longer answer in 18 of 34 registered-slot pairs",
+  "tokens per page, v3 vs v2 (reading time): R1 25213 vs 27956; R2 25405 vs 24731"
+ ],
+ "plan": "decisions-log 2026-12-06 (amendment: R1 and R2 without length matching)"
+}

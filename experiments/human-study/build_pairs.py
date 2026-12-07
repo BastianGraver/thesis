@@ -6,6 +6,8 @@ Practice and pilot pairs: two base answers to a training prompt, so no study pro
 rater's page shows, no model names), key.json (which model wrote which answer), meta.json. Seeded; never overwrites.
 Plan: decisions-log 2026-11-16. --extend (amendment 2026-12-01): the registered set plus 8 pairs per rater of the
 length-aware model against GRPO-DFM264, written as pairs-<rater>-v2.json, key-v2.json, meta-v2.json.
+--unmatched (amendment 2026-12-06): R1 and R2 keep the v2 assignment, each answer redrawn at random without length
+matching (Bastian's blind rating answers excluded) -> pairs-R1/R2-v3.json, key-v3.json, meta-v3.json.
 
     PYTHONPATH=. python experiments/human-study/build_pairs.py --selftest
     PYTHONPATH=. python experiments/human-study/build_pairs.py --dry-run
@@ -49,6 +51,10 @@ EXT_MINUTES = 55
 EXT_TAGS = {s: f"grpo264lenadj-s{s}-ckpt40" for s in SEEDS}
 EXT_NAMES = {**NAMES, "lenadj": "GRPO-DFM264, length-aware reward"}
 HELD = paths.DATA / "grpo" / "heldout"
+# v3 (decisions-log 2026-12-06): R1 and R2 without length matching; R3 keeps its rated v2 pairs
+V3_SEED = 20261206
+V3_RATERS = ("R1", "R2")
+RATING_KEY = paths.DATA / "grpo" / "rating" / "rating-final3-20261203-KEY-do-not-open.json"
 SPLIT = HERE.parent / "grpo" / "sets" / "run3-split.json"
 CORPUS = paths.ROOT / "experiments" / "mimir" / "data" / "runs" / "mimir-corpus-20261011.jsonl"
 OUT = paths.DATA / "human-study"
@@ -385,6 +391,124 @@ def check_ext(res: dict, v1_pages: dict, v1_key: dict) -> list[str]:
                 f"{r} {sum(x['grpo_side'] == 'A' for x in key['raters'][r][n1:])}/{EXT_OWN}" for r in RATERS)]
 
 
+def load_v2(folder: Path) -> tuple[dict, dict]:
+    """The v2 set as built on 2026-12-01, checked against its own hashes."""
+    pages = {r: json.loads((folder / f"pairs-{r}-v2.json").read_text(encoding="utf-8")) for r in RATERS}
+    key = json.loads((folder / "key-v2.json").read_text(encoding="utf-8"))
+    for r, v in pages.items():
+        assert v["rater_sha"] == sha16({k: v[k] for k in ("rater", "practice", "pairs")}), f"pairs-{r}-v2.json changed"
+    assert key["set_sha"] == sha16({r: pages[r]["rater_sha"] for r in RATERS}), "key-v2.json does not match the pairs"
+    return pages, key
+
+
+def rating_answers(path: Path = RATING_KEY) -> set[tuple]:
+    """(tag, prompt_id, sample) of the answers in Bastian's blind rating set: read here, never printed."""
+    return {(a["source_tag"], a["prompt_id"], a["sample"])
+            for a in json.loads(path.read_text(encoding="utf-8"))["answers"]}
+
+
+def unmatched(v2_pages: dict, v2_key: dict, excluded: set[tuple], seed: int = V3_SEED) -> dict:
+    """v3 pages for R1 and R2: every v2 pair keeps its position, side, prompt, opponent, seed and shared status; each
+    answer is drawn at random among that model's untruncated answers on the prompt and seed, with no length condition,
+    leaving out `excluded`. A shared pair is drawn once, so R1 and R2 see the same answers."""
+    rng = random.Random(seed)
+    split = json.loads(SPLIT.read_text(encoding="utf-8"))
+    usable = usable_prompts(SPLIT.parent / split["add_prompts"])
+    tags = {**TAGS, "lenadj": EXT_TAGS}
+    cache, skipped = {}, Counter()
+
+    def draw(tag: str, p: str) -> dict:
+        rows = cache.setdefault(tag, answers(tag)).get(p, [])
+        pool = sorted((a for a in rows if (tag, p, a["sample"]) not in excluded), key=lambda a: a["sample"])
+        skipped[tag] += len(rows) - len(pool)
+        if not pool:
+            raise SystemExit(f"no eligible answer for {tag} on {p}")
+        return rng.choice(pool)
+
+    ids, v3_pairs, made = set(v2_key["pairs"]), {}, {}
+
+    def new_id():
+        while (i := f"p{rng.randrange(16 ** 5):05x}") in ids:
+            pass
+        ids.add(i)
+        return i
+
+    def make(v2_id: str) -> str:
+        k = v2_key["pairs"][v2_id]
+        p, s, opp = k["prompt_id"], k["seed"], k["opponent"]
+        g, o = draw(TAGS["grpo"][s], p), draw(tags[opp][s], p)
+        pid = new_id()
+        v3_pairs[pid] = {"prompt_id": p, "class": k["class"], "opponent": opp, "seed": s, "shared": k["shared"],
+                         "extension": k.get("extension", False), "v2_id": v2_id,
+                         "ratio": round(max(g["n_tokens"], o["n_tokens"]) / max(min(g["n_tokens"], o["n_tokens"]), 1), 4),
+                         "grpo": {"tag": TAGS["grpo"][s], "sample": g["sample"], "n_tokens": g["n_tokens"],
+                                  "content": g["content"]},
+                         "opp": {"tag": tags[opp][s], "sample": o["sample"], "n_tokens": o["n_tokens"],
+                                 "content": o["content"]}}
+        return pid
+
+    pages, key_raters = {}, {}
+    for r in V3_RATERS:
+        rows, krows = [], []
+        for krow in v2_key["raters"][r]:
+            v2_id = krow["id"]
+            if v2_id not in made:
+                made[v2_id] = make(v2_id)
+            pid = made[v2_id]
+            k = v3_pairs[pid]
+            a, b = ((k["grpo"]["content"], k["opp"]["content"]) if krow["grpo_side"] == "A"
+                    else (k["opp"]["content"], k["grpo"]["content"]))
+            rows.append(page_pair(pid, usable[k["prompt_id"]]["prompt"][-1]["content"], a, b))
+            krows.append({"id": pid, "position": krow["position"], "grpo_side": krow["grpo_side"], "v2_id": v2_id})
+        pages[r] = {"rater": r, "practice": v2_pages[r]["practice"], "pairs": rows,
+                    "minutes": v2_pages[r].get("minutes", EXT_MINUTES)}
+        pages[r]["rater_sha"] = sha16({k: pages[r][k] for k in ("rater", "practice", "pairs")})
+        key_raters[r] = krows
+    set_sha = sha16({r: pages[r]["rater_sha"] for r in V3_RATERS})
+    for v in pages.values():
+        v["set_sha"] = set_sha
+    key = {"set_sha": set_sha, "v2_set_sha": v2_key["set_sha"], "seed": seed, "names": EXT_NAMES,
+           "rule": "random untruncated answer per model, same prompt and seed as v2, no length condition",
+           "pairs": v3_pairs, "raters": key_raters, "practice_prompts": v2_key["practice_prompts"],
+           "pilot_prompts": v2_key["pilot_prompts"]}
+    return {"pages": pages, "key": key, "skipped": dict(skipped)}
+
+
+def check_v3(res: dict, v2_pages: dict, v2_key: dict, excluded: set[tuple]) -> list[str]:
+    """v3's assertions against v2; returns a short report (counts and lengths only)."""
+    key, pages, kp = res["key"], res["pages"], res["key"]["pairs"]
+    v2p = v2_key["pairs"]
+    for r in V3_RATERS:
+        assert len(pages[r]["pairs"]) == len(v2_pages[r]["pairs"]), f"{r}: pair count changed"
+        assert pages[r]["practice"] == v2_pages[r]["practice"], f"{r}: practice changed"
+        assert pages[r]["minutes"] == v2_pages[r].get("minutes", EXT_MINUTES)
+        for row, krow, old in zip(pages[r]["pairs"], key["raters"][r], v2_key["raters"][r]):
+            k, o2 = kp[row["id"]], v2p[old["id"]]
+            assert (krow["position"], krow["grpo_side"], krow["v2_id"]) == (old["position"], old["grpo_side"], old["id"])
+            assert all(k[x] == o2[x] for x in ("prompt_id", "opponent", "seed", "shared")), f"{r}: assignment changed"
+            assert row["prompt"] == next(x["prompt"] for x in v2_pages[r]["pairs"] if x["id"] == old["id"])
+            g, o = (row["a"], row["b"]) if krow["grpo_side"] == "A" else (row["b"], row["a"])
+            assert g == k["grpo"]["content"] and o == k["opp"]["content"], "side mapping"
+        dump = json.dumps({k: pages[r][k] for k in ("rater", "practice", "pairs")}, ensure_ascii=False)
+        assert not any(t in dump for t in ("grpo264", "sft264", "dpo264", "lenadj", "521b40b3", "ckpt40")), f"{r}: a run tag"
+        assert all(set(x) == {"id", "prompt", "a", "b"} for x in pages[r]["pairs"]), f"{r}: unexpected fields"
+    shared = [x["id"] for x in key["raters"]["R1"] if kp[x["id"]]["shared"]]
+    assert shared and set(shared) == {x["id"] for x in key["raters"]["R2"] if kp[x["id"]]["shared"]}, "shared pairs differ"
+    used = {(k[s]["tag"], k["prompt_id"], k[s]["sample"]) for k in kp.values() for s in ("grpo", "opp")}
+    assert not used & excluded, "an answer from the blind rating set"
+    tok = lambda pg, kk: sum(kk[x["id"]][s]["n_tokens"] for x in pg for s in ("grpo", "opp"))
+    rs, rs2 = sorted(k["ratio"] for k in kp.values()), sorted(v2p[k["v2_id"]]["ratio"] for k in kp.values())
+    longer = sum(k["grpo"]["n_tokens"] > k["opp"]["n_tokens"] for k in kp.values() if not k["extension"])
+    return [f"v3: {len(kp)} distinct pairs for R1 and R2 ({len(shared)} shared), positions, sides, prompts, opponents "
+            f"and seeds as in v2; none from the blind rating set (skipped {sum(res['skipped'].values())} candidate "
+            "answers)",
+            f"length ratio median {rs[len(rs) // 2]:.3f}, max {rs[-1]:.3f} (v2 on the same slots: median "
+            f"{rs2[len(rs2) // 2]:.3f}, max {rs2[-1]:.3f}); GRPO-DFM264 the longer answer in {longer} of "
+            f"{sum(not k['extension'] for k in kp.values())} registered-slot pairs",
+            "tokens per page, v3 vs v2 (reading time): " + "; ".join(
+                f"{r} {tok(key['raters'][r], kp)} vs {tok(v2_key['raters'][r], v2p)}" for r in V3_RATERS)]
+
+
 def git_sha() -> str:
     try:
         return subprocess.run(["git", "-C", str(paths.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
@@ -400,8 +524,12 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=OUT, help="output folder (a test copy elsewhere)")
     ap.add_argument("--extend", action="store_true",
                     help="v2: the registered set (read from --out) plus the length-aware extension (2026-12-01)")
+    ap.add_argument("--unmatched", action="store_true",
+                    help="v3: R1 and R2 from v2 (read from --out), answers redrawn without length matching (2026-12-06)")
     args = ap.parse_args()
     out = args.out
+    if args.unmatched:
+        return main_unmatched(out, args.dry_run, args.selftest)
     if args.extend:
         return main_extend(out, args.dry_run)
     res = build()
@@ -458,6 +586,36 @@ def main_extend(out: Path, dry_run: bool) -> None:
             "plan": "decisions-log 2026-12-01 (amendment, as corrected)"}
     (out / "meta-v2.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {out}: pairs-R1/R2/R3-v2.json, key-v2.json, meta-v2.json (set {res['key']['set_sha']})")
+
+
+
+def main_unmatched(out: Path, dry_run: bool, selftest: bool) -> None:
+    v2_pages, v2_key = load_v2(out)
+    excluded = rating_answers()
+    res = unmatched(v2_pages, v2_key, excluded)
+    report = check_v3(res, v2_pages, v2_key, excluded)
+    if selftest:
+        assert json.dumps(unmatched(v2_pages, v2_key, excluded), sort_keys=True) == json.dumps(res, sort_keys=True)
+        assert unmatched(v2_pages, v2_key, excluded, V3_SEED + 1)["key"]["set_sha"] != res["key"]["set_sha"]
+        print("selftest ok (v3): positions, sides, prompts, opponents, seeds and shared pairs as in v2; R1 and R2 see "
+              "the same shared answers; side mapping; no run tags or extra fields in the page data; no answer from the "
+              "blind rating set; deterministic, and a different seed draws differently")
+    for line in report:
+        print("  " + line)
+    if selftest or dry_run:
+        return
+    if (out / "key-v3.json").exists():
+        raise SystemExit(f"{out / 'key-v3.json'} exists; v3 is drawn once (append-only)")
+    for r, v in res["pages"].items():
+        (out / f"pairs-{r}-v3.json").write_text(json.dumps(v, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / "key-v3.json").write_text(json.dumps(res["key"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    src = {t: sha16(HELD / f"heldout-scen-{t}.jsonl") for tags in (*TAGS.values(), EXT_TAGS) for t in tags.values()}
+    meta = {"created": datetime.now(timezone.utc).isoformat(), "code_commit": git_sha(), "seed": V3_SEED,
+            "set_sha": res["key"]["set_sha"], "v2_set_sha": v2_key["set_sha"], "raters": list(V3_RATERS),
+            "rating_key_sha16": sha16(RATING_KEY), "sources": src, "report": report,
+            "plan": "decisions-log 2026-12-06 (amendment: R1 and R2 without length matching)"}
+    (out / "meta-v3.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {out}: pairs-R1/R2-v3.json, key-v3.json, meta-v3.json (set {res['key']['set_sha']})")
 
 
 if __name__ == "__main__":

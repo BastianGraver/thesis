@@ -58,11 +58,13 @@ def main() -> None:
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--data", type=Path, default=DATA, help="folder with pairs-*.json; pages go to <data>/app")
     ap.add_argument("--v2", action="store_true", help="the extended set (pairs-*-v2.json -> hs-*-v2.html, 2026-12-01)")
+    ap.add_argument("--v3", action="store_true", help="R1 and R2 unmatched (pairs-*-v3.json -> hs-*-v3.html, 2026-12-06)")
     args = ap.parse_args()
     if args.selftest:
         return selftest()
-    suffix = "-v2" if args.v2 else ""
-    files = [f for f in sorted(args.data.glob(f"pairs-*{suffix}.json")) if args.v2 or not f.stem.endswith("-v2")]
+    suffix = "-v3" if args.v3 else "-v2" if args.v2 else ""
+    files = [f for f in sorted(args.data.glob(f"pairs-*{suffix}.json"))
+             if suffix or not f.stem.endswith(("-v2", "-v3"))]
     if not files:
         raise SystemExit(f"no pairs-*{suffix}.json in {args.data}; run build_pairs.py first")
     (args.data / "app").mkdir(parents=True, exist_ok=True)
