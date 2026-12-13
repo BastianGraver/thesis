@@ -78,6 +78,8 @@ def check_clf_instrument(instrument: dict) -> None:
 def reward_guard(args) -> None:
     if args.length_adjust and args.reward != "judge":
         raise SystemExit("--length-adjust adjusts the judge's reward; it needs --reward judge")
+    if getattr(args, "logodds", False) and (args.reward != "judge" or args.length_adjust):
+        raise SystemExit("--logodds transforms the judge's reward; it needs --reward judge and no --length-adjust")
 
 
 def check_instrument(instrument: dict, doc: str) -> None:
@@ -338,6 +340,8 @@ def parse_args() -> argparse.Namespace:
                          "classifier: clf_server.py at --judge-url (run 3)")
     ap.add_argument("--length-adjust", action="store_true",
                     help="length-aware judge reward (run 2, decisions-log 2026-11-30): d3_trl.adjust_for_length")
+    ap.add_argument("--logodds", action="store_true",
+                    help="judge reward as logit(score) (decisions-log 2026-12-13, exploratory): d3_trl.logodds")
     ap.add_argument("--doc", choices=sorted(DOCS), default="dfm", help="the document the judge must serve")
     ap.add_argument("--run-id", default=None, help="default grpo-smoke-YYYYMMDD")
     ap.add_argument("--set", default=str(SIBLINGS), help="prompts used first (a key-list set file)")
@@ -463,7 +467,8 @@ def main() -> None:
     reward = d3_trl.make_d3_reward(
         args.num_generations, args.judge_url, out, lambda ids: tokenizer.decode(ids, skip_special_tokens=False),
         eos_ids, args.max_completion_length, run_id, strip=strip,
-        post=reward_post(args, tokenizer), stream=args.stream_judge, length_adjust=args.length_adjust)
+        post=reward_post(args, tokenizer), stream=args.stream_judge, length_adjust=args.length_adjust,
+        logodds_reward=args.logodds)
     reward.__name__ = "d3_reward"
     timing = {"gen_s": 0.0, "reward_s": 0.0, "offload_s": 0.0, "oom_fallbacks": 0}   # since the last log line
     if args.memory_fraction:

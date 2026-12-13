@@ -9,6 +9,7 @@ metrics: dead-group share (span < 0.05, the readout rule's), None/truncated shar
 mean p(na). Stdlib only. Plan 2026-10-14 (step 2 card). stream=True judges answers that
 finish during generation on a background thread (Streamer; plan 2026-10-17, card A).
 length_adjust=True removes the within-group effect of log length (run 2, decisions-log 2026-11-30).
+logodds=True gives TRL logit(score) instead of the score (decisions-log 2026-12-13, exploratory).
 Rows with p_yes (classifier/clf_server.py, run 3) also log the dead share on p(yes).
 
     python d3_trl.py --selftest
@@ -29,6 +30,7 @@ DEAD_SPAN = 0.05          # bakeoff_report.DEAD_SPAN: a group spanning less than
 TURN_END = "<turn|>"      # Mimir's end-of-turn marker; mimir.split strips it the same way
 SERVER_TRIES = (5, 15)    # seconds to wait before the 2nd and 3rd attempt
 MAX_ALL_NONE = 3          # consecutive calls with no reward at all -> stop the run
+LOGODDS_EPS = 1e-4        # score clamped to [eps, 1 - eps] before logit: |logit| <= 9.21
 
 
 def answer_text(text: str, strip: tuple = (TURN_END,)) -> str:
@@ -128,13 +130,28 @@ class Streamer:
         return cache, stats
 
 
+def logodds(rewards: list) -> list:
+    """logit of each score, clamped to [LOGODDS_EPS, 1 - LOGODDS_EPS]; None stays None. Monotone, so the
+    order within a group is unchanged; differences near 0 and 1 are stretched."""
+    out = []
+    for r in rewards:
+        if r is None:
+            out.append(None)
+            continue
+        p = min(max(r, LOGODDS_EPS), 1 - LOGODDS_EPS)
+        out.append(math.log(p / (1 - p)))
+    return out
+
+
 def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: int, run_id: str,
                    strip: tuple = (TURN_END,), post=post_json, timeout: float = 1800, sleep=time.sleep,
-                   stream: bool = False, length_adjust: bool = False):
+                   stream: bool = False, length_adjust: bool = False, logodds_reward: bool = False):
     """decode(ids) -> text with special tokens kept; eos_ids end a completion; cap = max tokens.
     stream=True: d3_reward.prejudge(i, ids, prompt, prompt_id, cls) queues answer i of the
     coming call during generation (Streamer). length_adjust=True: TRL gets adjust_for_length's
-    rewards; rollouts keep the judge's score as "reward" and add "reward_adjusted" and "length_b"."""
+    rewards; rollouts keep the judge's score as "reward" and add "reward_adjusted" and "length_b".
+    logodds_reward=True: TRL gets logodds(score); rollouts keep "reward" and add "reward_logodds"."""
+    assert not (length_adjust and logodds_reward), "length_adjust and logodds_reward are separate variants"
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     state = {"calls": 0, "trajectory": 0, "all_none": 0, "pending": []}
@@ -183,12 +200,16 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
         given, extra = rewards, {}
         if length_adjust:
             given, b, b_raw = adjust_for_length(rewards, [len(c) for c in completion_ids], G)
+        if logodds_reward:
+            given = logodds(rewards)
         with (out_dir / "judge-rows.jsonl").open("a", encoding="utf-8") as fj, \
                 (out_dir / "rollouts.jsonl").open("a", encoding="utf-8") as fr:
             for i in range(n):
                 state_i = ("truncated" if truncated[i] else by_i[i]["state"] if i in by_i else "server_error")
                 if length_adjust:
                     extra = {"reward_adjusted": given[i], "length_b": b}
+                if logodds_reward:
+                    extra = {"reward_logodds": given[i]}
                 fr.write(json.dumps({"call": step, "index": i, "state": state_i, "reward": rewards[i], **extra,
                                      "n_tokens": len(completion_ids[i]), "prejudged": i in pre, **recs[i]},
                                     ensure_ascii=False) + "\n")
@@ -212,6 +233,9 @@ def make_d3_reward(G: int, url: str, out_dir: Path, decode, eos_ids: set, cap: i
         if any(p is not None for p in p_yes):     # classifier reward (run 3): the same dead rule on p(yes)
             metrics |= {"d3/dead_share_p": group_stats(p_yes, G)["dead_share"],
                         "d3/p_yes_mean": st.mean(p for p in p_yes if p is not None)}
+        if logodds_reward:      # the dead rule on the score stays in d3/dead_share; spread on the log-odds here
+            gl = group_stats(given, G)
+            metrics |= {"d3/logodds_span_median": gl["span_median"], "d3/logodds_dead_share": gl["dead_share"]}
         if length_adjust:
             metrics |= {"d3/length_b": b, "d3/length_b_raw": b_raw,
                         "d3/adjusted_dead_share": group_stats(given, G)["dead_share"]}
@@ -398,11 +422,36 @@ def selftest() -> None:
         r = adjust_for_length([0.5, None, 0.7, 0.9, 0.6], [100, 999, 200, 400, 150], G)[0]
         assert r[1] is None and abs(st.mean([r[0], r[2], r[3], r[4]]) - 0.675) < 1e-12
         assert adjust_for_length([0.5, None, None, None, None], [100] * G, G) == ([0.5, None, None, None, None], 0.0, None)
+        # 6. log-odds reward: TRL gets logit(score), order within each group kept, rollouts keep the score
+        d = Path(tmp) / "logodds"
+        plain = make_d3_reward(G, "http://x", d / "plain", decode, {EOS}, CAP, "selftest", post=replay)(prompts, None, ids, **kw)
+        fl = make_d3_reward(G, "http://x", d / "lo", decode, {EOS}, CAP, "selftest", post=replay, logodds_reward=True)
+        lo = fl(prompts, None, ids, **kw)
+        for a, b2 in zip(plain, lo):
+            assert (a is None) == (b2 is None)
+            if a is not None:
+                p = min(max(a, LOGODDS_EPS), 1 - LOGODDS_EPS)
+                assert abs(b2 - math.log(p / (1 - p))) < 1e-12
+        for i in range(0, len(plain), G):
+            pairs = [(a, b2) for a, b2 in zip(plain[i:i + G], lo[i:i + G]) if a is not None]
+            assert sorted(pairs) == sorted(pairs, key=lambda t: t[1])      # same order within the group
+        row = json.loads((d / "lo" / "rollouts.jsonl").read_text().splitlines()[0])
+        assert row["reward"] == plain[0] and row["reward_logodds"] == lo[0]
+        assert "d3/logodds_span_median" in fl.state["pending"][-1]
+        edge = logodds([0.0, 1.0, None, 0.5])
+        lim = math.log((1 - LOGODDS_EPS) / LOGODDS_EPS)
+        assert abs(edge[0] + lim) < 1e-9 and abs(edge[1] - lim) < 1e-9 and edge[2] is None and edge[3] == 0.0
+        try:
+            make_d3_reward(G, "http://x", d / "both", decode, {EOS}, CAP, "selftest", length_adjust=True, logodds_reward=True)
+            raise RuntimeError("length_adjust + logodds_reward accepted")
+        except AssertionError:
+            pass
     print(f"selftest ok: corpus dead share {gs['dead_share']:.2f} over {gs['scored_groups']} groups (10-13: 26 %); "
           f"replay = reward_expected on {len(order)} answers; truncated not sent, failed/no_sections None; "
           f"ended-at-cap judged; mixed block rejected; server down retried, run stopped after {MAX_ALL_NONE}; "
           f"streamed = sequential (rewards, rollouts, judge rows), stale/failed prejudges judged again; "
-          f"length-aware: group means kept, b = independent fit, clamped at 0, no length effect left, None kept")
+          f"length-aware: group means kept, b = independent fit, clamped at 0, no length effect left, None kept; "
+          f"log-odds: logit(score) clamped, order kept, rollouts keep the score, not combined with length-aware")
 
 
 def main() -> None:
