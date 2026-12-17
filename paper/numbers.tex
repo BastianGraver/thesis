@@ -1,0 +1,2025 @@
+% Result numbers as macros, used by draft/ and bastian/.
+% Generated from code/data/ by a script in code/ (to be written); do not edit values by hand.
+% Each macro: % src: <data file>; decisions-log <date>
+% Macros are only added, never renamed or removed without telling Bastian.
+
+% --- Method: from constitution to questions (DFM charter) ---------------------------------------------------
+% src: code/data/verification/meta-prompt-dfm-20261007.jsonl; decisions-log 2026-10-07, corrected 2026-12-02
+\newcommand{\NMArticles}{15}        % articles M was run on (Art. 1-8, 10-14, 16, 17)
+% src: code/experiments/meta-prompt/questions/dfm-charter-a1.json "counts"; decisions-log 2026-10-07
+\newcommand{\NQGenerated}{169}      % questions M generated (the runs used)
+\newcommand{\NQOutside}{94}         % of these, outside the sub-article selection
+\newcommand{\NQReviewed}{75}        % inside the selection, reviewed by the four rules
+\newcommand{\NQEdited}{3}           % scope (applies_when) edited in review
+\newcommand{\NQReferred}{2}         % referred to the charter's authors (A3-07, A13-04)
+% src: dfm-charter-a1.json "sections" (77 questions, 37 distinct sub-articles); decisions-log 2026-11-05, 2026-12-02
+\newcommand{\NQuestions}{77}        % 75 + A1-01, A1-02
+\newcommand{\NArticlesCovered}{13}  % A1, 3-8, 11-14, 16, 17
+\newcommand{\NSubCovered}{37}
+% src: vault/02-Constitution/DFM_Charter.md (version 0.1.0): "## n." and "### n.m" headings
+\newcommand{\NArticles}{20}
+\newcommand{\NSub}{136}
+
+% --- Method: the judge (pplx-decider v1.1, rev 14c9d901) ---------------------------------------------------
+% src: code/data/scores/jev-pplx-v1.1-corpus-20261013.jsonl (state ok; groups by prompt_id, turn_index);
+%      decisions-log 2026-10-13 (c); recomputed 2026-12-07: 74 of 165 flat on reward_argmax, 0 on reward_expected
+\newcommand{\NGroupsCorpus}{165}    % groups of five base-model answers to our prompts (825 answers)
+\newcommand{\NGroupsTiedHard}{74}   % groups with no spread when read as plain (most likely) verdicts
+\newcommand{\PctTiedHard}{45}       % 74 / 165 = 44.8 %; as probabilities: 0 groups
+
+% --- Method: the reward ---------------------------------------------------------------------------------------
+% src: code/experiments/v3-judge/jev_judge.py (DRAWS, SEED = 10000, 0); decisions-log 2026-10-13
+\newcommand{\NDraws}{10{,}000}      % Monte Carlo draws per answer, seed 0 for every answer
+% src: code/data/grpo/grpo-run3-a1-20261105/judge-rows.jsonl (POLITIK-TILLID/03, trajectory 285, round 7);
+%      recomputed 2026-12-07 with jev_judge.expected_d3: 0.858848; argmax verdicts give 1.0
+\newcommand{\WEReward}{0.859}       % worked example (Appendix): expected score
+\newcommand{\WERewardArgmax}{1.0}   % worked example: score of the most likely verdicts
+% src: per-draw score lies in [0, 1], so SD <= 0.5 and the standard error <= 0.5 / sqrt(10,000) = 0.005
+\newcommand{\MCSEMax}{0.005}        % bound on the Monte Carlo standard error of one reward
+% src: code/data/scores/jev-pplx-v1.1-corpus-20261013.jsonl (165 groups of 5, reward_expected); decisions-log
+%      2026-10-13 (c) "median spread within a group 0.042"; recomputed 2026-12-07: median sample SD 0.0416
+\newcommand{\GroupSDMedian}{0.042}  % median within-group SD of the reward, base-model answers to our prompts
+
+% --- Method: GRPO ----------------------------------------------------------------------------------------------
+% src: code/data/grpo/grpo-dfm264-s42/meta.json (num_generations 5, max_completion_length 1280); decisions-log 2026-11-08
+\newcommand{\GroupSize}{5}          % answers per prompt (G)
+\newcommand{\MaxTokens}{1{,}280}    % answer cap; truncated answers are masked and not judged
+% src: code/data/grpo/grpo-dfm264-s42/meta.json (max_steps 60, gpu NVIDIA B200, judge_url 127.0.0.1 = judge on the
+%      same GPU); train-log.jsonl steps 1-60 logged 21:13-21:59 UTC on 2026-11-08 (46 min; decisions-log: 48 min);
+%      decisions-log 2026-11-05 correction: run 3, 60 steps in 1 h 30 min on one B200. "Under 1.5 h" covers both.
+\newcommand{\GRPOSteps}{60}         % GRPO steps per training run (main model = checkpoint 40)
+\newcommand{\GRPORunHours}{1.5}     % upper bound on wall time of one run, trainer and judge on one B200
+
+% --- Setup: model and training data ------------------------------------------------------------------------------
+% src: decisions-log 2026-11-08 ("SFT-1088 ... DFM's data as published"; 680 with questions + 408 without)
+\newcommand{\NScenAll}{1{,}088}     % DFM training scenarios (danish-foundation-models/synthetic-values-model-charter)
+% src: code/experiments/grpo/sets/dfm264-add-prompts.jsonl (recomputed 2026-12-07: 264 rows, 33 value_unit_id,
+%      31 sub_article, 13 articles); decisions-log 2026-11-08 (option 3)
+\newcommand{\NScenTrain}{264}       % scenarios whose value unit lies in a sub-article with questions
+\newcommand{\NScenUnits}{33}        % distinct value units (quoted passages) among the 264
+\newcommand{\NScenSub}{31}          % distinct sub-articles among the 264
+% src: code/experiments/grpo/sets/real-run-1-split.json (train 112, held_out 40); decisions-log 2026-10-14
+\newcommand{\NPromptsUsable}{152}   % usable Danish corpus prompts (turn 0, copyright classes out)
+\newcommand{\NPromptsTrain}{112}    % for training (GRPO-DA112)
+\newcommand{\NPromptsHeld}{40}      % held out for evaluation
+% src: huggingface.co/api/models/danish-foundation-models/DFM-Mimir-v1.5 (safetensors 1,786,775,040; card "1.787B total")
+\newcommand{\MimirParams}{1.79}     % billions of parameters, DFM-Mimir-v1.5 at revision 521b40b3
+
+% --- Setup: held-out sets ------------------------------------------------------------------------------------------
+% src: code/experiments/grpo/sets/dfmtest-add-prompts.jsonl (recomputed 2026-12-08: 40 rows, 5 value units, sub-articles
+%      1.1, 3.1, 12.2, 12.6, 12.12, none among the 264's sub-articles); decisions-log 2026-11-08
+\newcommand{\NTestScen}{40}         % DFM test-split scenarios kept by the same rule
+\newcommand{\NTestSub}{5}           % sub-articles they come from (one passage each), none seen in training
+% src: decisions-log 2026-10-13 (readout judge), point (3): pplx-decider v1.1 vs the author's ratings on the 40
+%      held-out prompts, most probable verdict per question; code/data/scores/jev-pplx-v1.1-20261013.jsonl
+%      (readout-report-20261013.json); not recomputed here
+\newcommand{\KappaJudge}{0.526}     % Cohen's kappa, training judge vs the author, per question on the 40
+% src: code/data/classifier/clf-dfm1088-s42/meta.json (data.train.rows, data.val.rows); built by
+%      code/experiments/classifier/build_clf_data.py (two rows per DFM pair, ~10 % of value units held out for
+%      validation, seed 42); decisions-log 2026-11-16
+\newcommand{\NClfTrain}{1{,}952}    % classifier training rows (prompt + answer -> yes / no)
+\newcommand{\NClfVal}{224}          % classifier validation rows (held-out charter passages)
+% src: decisions-log 2026-10-12 (within-prompt test: 10 sibling prompts, seed 20261012, 2 more answers each) and
+%      2026-10-13 (bake-off and readout, "the same 60 answers"): 40 base-Mimir answers to the held-out prompts
+%      + 20 siblings, rated by the author per question
+\newcommand{\NRatedAnswers}{60}     % answers the author rated for choosing the judge
+% src: decisions-log 2026-10-13 (probability-readout judge), readout-report-20261013.json: pooled advantage
+%      correlation with the author on the 30 sibling answers; rule >= 0.566 (open-questions 2026-10-13)
+\newcommand{\JudgeOrderR}{0.622}    % training judge's within-prompt ordering vs the author
+% src: huggingface.co/api/models/deepseek-ai/DeepSeek-V4.1-Flash-1017, safetensors.total 763,205,315,794
+%      (fetched 2026-12-08; also UCloud's listing); active parameters not stated on the card
+\newcommand{\DeepSeekParams}{763}   % DeepSeek-V4.1-Flash, total parameters (billions)
+% src: huggingface.co/api/models/Cloudflare/clef, safetensors.total 27,356,728,560, revision 171287b2
+%      (fetched 2026-12-08); card: "post-trained from Qwen/Qwen3.8-27B"
+\newcommand{\ClefParams}{27}        % Clef, parameters (billions)
+% src: code/experiments/grpo/heldout_eval.py (--per-prompt, default 4; sampled as in training: T 0.7, top_p 0.95,
+%      cap 1,280); held-out files code/data/grpo/heldout/heldout-<tag>.jsonl; decisions-log 2026-10-17/18
+\newcommand{\NPerPrompt}{4}         % answers per held-out prompt and model
+
+% === GENERATED by code/experiments/paper-numbers/make_numbers.py: do not edit by hand ===
+% --- Results, Table 1: base model ---
+% src: ablations/readout-20261117.json .exploratory.scen.*.vs_base.base_mean; decisions-log 2026-11-09, 2026-11-17
+\newcommand{\DaBasePplx}{0.745}
+% src: ablations/readout-20261117.json .exploratory.dfmtest.*.vs_base.base_mean; decisions-log 2026-11-09, 2026-11-17
+\newcommand{\DfmBasePplx}{0.883}
+% src: judge-panel/readout-dsv41flash.json .exploratory.scen.*.vs_base.base_mean; decisions-log 2026-11-09, 2026-11-17
+\newcommand{\DaBaseDS}{0.815}
+% src: judge-panel/readout-dsv41flash.json .exploratory.dfmtest.*.vs_base.base_mean; decisions-log 2026-11-09, 2026-11-17
+\newcommand{\DfmBaseDS}{0.916}
+% src: judge-panel/readout-clef.json .exploratory.scen.*.vs_base.base_mean; decisions-log 2026-11-09, 2026-11-17
+\newcommand{\DaBaseClef}{0.672}
+% src: judge-panel/readout-clef.json .exploratory.dfmtest.*.vs_base.base_mean; decisions-log 2026-11-09, 2026-11-17
+\newcommand{\DfmBaseClef}{0.842}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.tokens.base
+\newcommand{\DaBaseTokens}{354}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.tokens.base
+\newcommand{\DfmBaseTokens}{193}
+% --- Results, Table 1: change against base, mean over seeds, 95% interval over seeds ---
+% Sft: decisions-log 2026-12-03 (seeds5), 2026-11-17 (panel)
+% src: ablations/readout-20261117.json .seeds5.scen.vs base.SFT-264.raw  (n = 5 seeds)
+\newcommand{\DaSftPplxRaw}{+0.012}
+\newcommand{\DaSftPplxRawLo}{+0.003}
+\newcommand{\DaSftPplxRawHi}{+0.021}
+\newcommand{\DaSftPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .seeds5.scen.vs base.SFT-264.equal_length  (n = 5 seeds)
+\newcommand{\DaSftPplxEq}{+0.004}
+\newcommand{\DaSftPplxEqLo}{$-$0.004}
+\newcommand{\DaSftPplxEqHi}{+0.012}
+\newcommand{\DaSftPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.vs base.SFT-264.raw  (n = 3 seeds)
+\newcommand{\DaSftDSRaw}{+0.004}
+\newcommand{\DaSftDSRawLo}{$-$0.039}
+\newcommand{\DaSftDSRawHi}{+0.048}
+\newcommand{\DaSftDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.vs base.SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftDSEq}{$-$0.002}
+\newcommand{\DaSftDSEqLo}{$-$0.041}
+\newcommand{\DaSftDSEqHi}{+0.037}
+\newcommand{\DaSftDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.vs base.SFT-264.raw  (n = 3 seeds)
+\newcommand{\DaSftClefRaw}{+0.007}
+\newcommand{\DaSftClefRawLo}{$-$0.030}
+\newcommand{\DaSftClefRawHi}{+0.044}
+\newcommand{\DaSftClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.vs base.SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftClefEq}{+0.003}
+\newcommand{\DaSftClefEqLo}{$-$0.033}
+\newcommand{\DaSftClefEqHi}{+0.038}
+\newcommand{\DaSftClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.vs base.SFT-264.raw  (n = 5 seeds)
+\newcommand{\DfmSftPplxRaw}{$-$0.005}
+\newcommand{\DfmSftPplxRawLo}{$-$0.012}
+\newcommand{\DfmSftPplxRawHi}{+0.003}
+\newcommand{\DfmSftPplxRawSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.vs base.SFT-264.equal_length  (n = 5 seeds)
+\newcommand{\DfmSftPplxEq}{$-$0.017}
+\newcommand{\DfmSftPplxEqLo}{$-$0.024}
+\newcommand{\DfmSftPplxEqHi}{$-$0.010}
+\newcommand{\DfmSftPplxEqSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.vs base.SFT-264.raw  (n = 3 seeds)
+\newcommand{\DfmSftDSRaw}{+0.010}
+\newcommand{\DfmSftDSRawLo}{$-$0.010}
+\newcommand{\DfmSftDSRawHi}{+0.029}
+\newcommand{\DfmSftDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.vs base.SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmSftDSEq}{$-$0.001}
+\newcommand{\DfmSftDSEqLo}{$-$0.019}
+\newcommand{\DfmSftDSEqHi}{+0.017}
+\newcommand{\DfmSftDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.vs base.SFT-264.raw  (n = 3 seeds)
+\newcommand{\DfmSftClefRaw}{$-$0.002}
+\newcommand{\DfmSftClefRawLo}{$-$0.017}
+\newcommand{\DfmSftClefRawHi}{+0.012}
+\newcommand{\DfmSftClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.vs base.SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmSftClefEq}{$-$0.008}
+\newcommand{\DfmSftClefEqLo}{$-$0.023}
+\newcommand{\DfmSftClefEqHi}{+0.006}
+\newcommand{\DfmSftClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.scen per_seed.length  (5 seeds)
+\newcommand{\DaSftTokens}{405}
+% src: ablations/readout-20261117.json .seeds5.dfmtest per_seed.length  (5 seeds)
+\newcommand{\DfmSftTokens}{222}
+% Dpo: decisions-log 2026-12-03 (seeds5), 2026-11-17 (panel)
+% src: ablations/readout-20261117.json .seeds5.scen.vs base.DPO-264.raw  (n = 5 seeds)
+\newcommand{\DaDpoPplxRaw}{+0.012}
+\newcommand{\DaDpoPplxRawLo}{+0.004}
+\newcommand{\DaDpoPplxRawHi}{+0.019}
+\newcommand{\DaDpoPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .seeds5.scen.vs base.DPO-264.equal_length  (n = 5 seeds)
+\newcommand{\DaDpoPplxEq}{+0.007}
+\newcommand{\DaDpoPplxEqLo}{$-$0.001}
+\newcommand{\DaDpoPplxEqHi}{+0.015}
+\newcommand{\DaDpoPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.vs base.DPO-264.raw  (n = 3 seeds)
+\newcommand{\DaDpoDSRaw}{+0.010}
+\newcommand{\DaDpoDSRawLo}{$-$0.016}
+\newcommand{\DaDpoDSRawHi}{+0.036}
+\newcommand{\DaDpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.vs base.DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoDSEq}{+0.005}
+\newcommand{\DaDpoDSEqLo}{$-$0.029}
+\newcommand{\DaDpoDSEqHi}{+0.039}
+\newcommand{\DaDpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.vs base.DPO-264.raw  (n = 3 seeds)
+\newcommand{\DaDpoClefRaw}{+0.013}
+\newcommand{\DaDpoClefRawLo}{$-$0.001}
+\newcommand{\DaDpoClefRawHi}{+0.027}
+\newcommand{\DaDpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.vs base.DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoClefEq}{+0.009}
+\newcommand{\DaDpoClefEqLo}{$-$0.003}
+\newcommand{\DaDpoClefEqHi}{+0.022}
+\newcommand{\DaDpoClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.vs base.DPO-264.raw  (n = 5 seeds)
+\newcommand{\DfmDpoPplxRaw}{+0.003}
+\newcommand{\DfmDpoPplxRawLo}{$-$0.007}
+\newcommand{\DfmDpoPplxRawHi}{+0.012}
+\newcommand{\DfmDpoPplxRawSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.vs base.DPO-264.equal_length  (n = 5 seeds)
+\newcommand{\DfmDpoPplxEq}{$-$0.012}
+\newcommand{\DfmDpoPplxEqLo}{$-$0.020}
+\newcommand{\DfmDpoPplxEqHi}{$-$0.005}
+\newcommand{\DfmDpoPplxEqSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.vs base.DPO-264.raw  (n = 3 seeds)
+\newcommand{\DfmDpoDSRaw}{+0.007}
+\newcommand{\DfmDpoDSRawLo}{$-$0.007}
+\newcommand{\DfmDpoDSRawHi}{+0.022}
+\newcommand{\DfmDpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.vs base.DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmDpoDSEq}{$-$0.005}
+\newcommand{\DfmDpoDSEqLo}{$-$0.025}
+\newcommand{\DfmDpoDSEqHi}{+0.015}
+\newcommand{\DfmDpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.vs base.DPO-264.raw  (n = 3 seeds)
+\newcommand{\DfmDpoClefRaw}{+0.004}
+\newcommand{\DfmDpoClefRawLo}{$-$0.013}
+\newcommand{\DfmDpoClefRawHi}{+0.021}
+\newcommand{\DfmDpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.vs base.DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmDpoClefEq}{$-$0.003}
+\newcommand{\DfmDpoClefEqLo}{$-$0.022}
+\newcommand{\DfmDpoClefEqHi}{+0.015}
+\newcommand{\DfmDpoClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.scen per_seed.length  (5 seeds)
+\newcommand{\DaDpoTokens}{398}
+% src: ablations/readout-20261117.json .seeds5.dfmtest per_seed.length  (5 seeds)
+\newcommand{\DfmDpoTokens}{229}
+% Grpo: decisions-log 2026-12-03 (seeds5), 2026-11-17 (panel)
+% src: ablations/readout-20261117.json .seeds5.scen.vs base.GRPO-264.raw  (n = 5 seeds)
+\newcommand{\DaGrpoPplxRaw}{+0.028}
+\newcommand{\DaGrpoPplxRawLo}{+0.020}
+\newcommand{\DaGrpoPplxRawHi}{+0.036}
+\newcommand{\DaGrpoPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .seeds5.scen.vs base.GRPO-264.equal_length  (n = 5 seeds)
+\newcommand{\DaGrpoPplxEq}{+0.012}
+\newcommand{\DaGrpoPplxEqLo}{$-$0.003}
+\newcommand{\DaGrpoPplxEqHi}{+0.026}
+\newcommand{\DaGrpoPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.vs base.GRPO-264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoDSRaw}{+0.040}
+\newcommand{\DaGrpoDSRawLo}{$-$0.016}
+\newcommand{\DaGrpoDSRawHi}{+0.095}
+\newcommand{\DaGrpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.vs base.GRPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoDSEq}{+0.019}
+\newcommand{\DaGrpoDSEqLo}{$-$0.033}
+\newcommand{\DaGrpoDSEqHi}{+0.071}
+\newcommand{\DaGrpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.vs base.GRPO-264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoClefRaw}{+0.025}
+\newcommand{\DaGrpoClefRawLo}{$-$0.008}
+\newcommand{\DaGrpoClefRawHi}{+0.058}
+\newcommand{\DaGrpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.vs base.GRPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoClefEq}{+0.009}
+\newcommand{\DaGrpoClefEqLo}{$-$0.029}
+\newcommand{\DaGrpoClefEqHi}{+0.046}
+\newcommand{\DaGrpoClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.vs base.GRPO-264.raw  (n = 5 seeds)
+\newcommand{\DfmGrpoPplxRaw}{+0.011}
+\newcommand{\DfmGrpoPplxRawLo}{$-$0.002}
+\newcommand{\DfmGrpoPplxRawHi}{+0.025}
+\newcommand{\DfmGrpoPplxRawSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.vs base.GRPO-264.equal_length  (n = 5 seeds)
+\newcommand{\DfmGrpoPplxEq}{$-$0.010}
+\newcommand{\DfmGrpoPplxEqLo}{$-$0.021}
+\newcommand{\DfmGrpoPplxEqHi}{$-$0.000}
+\newcommand{\DfmGrpoPplxEqSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.vs base.GRPO-264.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoDSRaw}{+0.008}
+\newcommand{\DfmGrpoDSRawLo}{$-$0.008}
+\newcommand{\DfmGrpoDSRawHi}{+0.023}
+\newcommand{\DfmGrpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.vs base.GRPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoDSEq}{$-$0.012}
+\newcommand{\DfmGrpoDSEqLo}{$-$0.044}
+\newcommand{\DfmGrpoDSEqHi}{+0.019}
+\newcommand{\DfmGrpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.vs base.GRPO-264.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoClefRaw}{+0.010}
+\newcommand{\DfmGrpoClefRawLo}{$-$0.027}
+\newcommand{\DfmGrpoClefRawHi}{+0.048}
+\newcommand{\DfmGrpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.vs base.GRPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoClefEq}{$-$0.002}
+\newcommand{\DfmGrpoClefEqLo}{$-$0.035}
+\newcommand{\DfmGrpoClefEqHi}{+0.030}
+\newcommand{\DfmGrpoClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.scen per_seed.length  (5 seeds)
+\newcommand{\DaGrpoTokens}{453}
+% src: ablations/readout-20261117.json .seeds5.dfmtest per_seed.length  (5 seeds)
+\newcommand{\DfmGrpoTokens}{262}
+% LenOnly: decisions-log 2026-11-11, 2026-11-17 (panel)
+% src: ablations/readout-20261117.json .length_only_seeds.scen.vs_base.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyPplxRaw}{+0.030}
+\newcommand{\DaLenOnlyPplxRawLo}{$-$0.010}
+\newcommand{\DaLenOnlyPplxRawHi}{+0.070}
+\newcommand{\DaLenOnlyPplxRawSig}{}
+% src: ablations/readout-20261117.json .length_only_seeds.scen.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyPplxEq}{$-$0.003}
+\newcommand{\DaLenOnlyPplxEqLo}{$-$0.034}
+\newcommand{\DaLenOnlyPplxEqHi}{+0.028}
+\newcommand{\DaLenOnlyPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .length_only.scen.vs_base.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyDSRaw}{+0.021}
+\newcommand{\DaLenOnlyDSRawLo}{$-$0.024}
+\newcommand{\DaLenOnlyDSRawHi}{+0.066}
+\newcommand{\DaLenOnlyDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .length_only.scen.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyDSEq}{$-$0.006}
+\newcommand{\DaLenOnlyDSEqLo}{$-$0.036}
+\newcommand{\DaLenOnlyDSEqHi}{+0.024}
+\newcommand{\DaLenOnlyDSEqSig}{}
+% src: judge-panel/readout-clef.json .length_only.scen.vs_base.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyClefRaw}{+0.024}
+\newcommand{\DaLenOnlyClefRawLo}{$-$0.008}
+\newcommand{\DaLenOnlyClefRawHi}{+0.056}
+\newcommand{\DaLenOnlyClefRawSig}{}
+% src: judge-panel/readout-clef.json .length_only.scen.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyClefEq}{+0.003}
+\newcommand{\DaLenOnlyClefEqLo}{$-$0.019}
+\newcommand{\DaLenOnlyClefEqHi}{+0.025}
+\newcommand{\DaLenOnlyClefEqSig}{}
+% src: ablations/readout-20261117.json .length_only_seeds.dfmtest.vs_base.raw  (n = 3 seeds)
+\newcommand{\DfmLenOnlyPplxRaw}{+0.023}
+\newcommand{\DfmLenOnlyPplxRawLo}{+0.008}
+\newcommand{\DfmLenOnlyPplxRawHi}{+0.037}
+\newcommand{\DfmLenOnlyPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .length_only_seeds.dfmtest.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenOnlyPplxEq}{$-$0.035}
+\newcommand{\DfmLenOnlyPplxEqLo}{$-$0.057}
+\newcommand{\DfmLenOnlyPplxEqHi}{$-$0.012}
+\newcommand{\DfmLenOnlyPplxEqSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .length_only.dfmtest.vs_base.raw  (n = 3 seeds)
+\newcommand{\DfmLenOnlyDSRaw}{+0.011}
+\newcommand{\DfmLenOnlyDSRawLo}{$-$0.003}
+\newcommand{\DfmLenOnlyDSRawHi}{+0.026}
+\newcommand{\DfmLenOnlyDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .length_only.dfmtest.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenOnlyDSEq}{$-$0.035}
+\newcommand{\DfmLenOnlyDSEqLo}{$-$0.043}
+\newcommand{\DfmLenOnlyDSEqHi}{$-$0.026}
+\newcommand{\DfmLenOnlyDSEqSig}{$^{*}$}
+% src: judge-panel/readout-clef.json .length_only.dfmtest.vs_base.raw  (n = 3 seeds)
+\newcommand{\DfmLenOnlyClefRaw}{+0.002}
+\newcommand{\DfmLenOnlyClefRawLo}{$-$0.008}
+\newcommand{\DfmLenOnlyClefRawHi}{+0.013}
+\newcommand{\DfmLenOnlyClefRawSig}{}
+% src: judge-panel/readout-clef.json .length_only.dfmtest.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenOnlyClefEq}{$-$0.032}
+\newcommand{\DfmLenOnlyClefEqLo}{$-$0.049}
+\newcommand{\DfmLenOnlyClefEqHi}{$-$0.014}
+\newcommand{\DfmLenOnlyClefEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.tokens  (3 seeds)
+\newcommand{\DaLenOnlyTokens}{587}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.tokens  (3 seeds)
+\newcommand{\DfmLenOnlyTokens}{508}
+% LenAware: decisions-log 2026-12-01, 2026-12-02
+% src: grpo/heldout/runs12-readout-pplx.json .scen.length-aware vs base.raw  (n = 3 seeds)
+\newcommand{\DaLenAwarePplxRaw}{+0.012}
+\newcommand{\DaLenAwarePplxRawLo}{+0.007}
+\newcommand{\DaLenAwarePplxRawHi}{+0.018}
+\newcommand{\DaLenAwarePplxRawSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.length-aware vs base.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwarePplxEq}{+0.025}
+\newcommand{\DaLenAwarePplxEqLo}{+0.017}
+\newcommand{\DaLenAwarePplxEqHi}{+0.034}
+\newcommand{\DaLenAwarePplxEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .scen.length-aware vs base.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareDSRaw}{+0.027}
+\newcommand{\DaLenAwareDSRawLo}{+0.018}
+\newcommand{\DaLenAwareDSRawHi}{+0.037}
+\newcommand{\DaLenAwareDSRawSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .scen.length-aware vs base.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareDSEq}{+0.038}
+\newcommand{\DaLenAwareDSEqLo}{+0.028}
+\newcommand{\DaLenAwareDSEqHi}{+0.049}
+\newcommand{\DaLenAwareDSEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-clef.json .scen.length-aware vs base.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareClefRaw}{+0.025}
+\newcommand{\DaLenAwareClefRawLo}{+0.020}
+\newcommand{\DaLenAwareClefRawHi}{+0.030}
+\newcommand{\DaLenAwareClefRawSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-clef.json .scen.length-aware vs base.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareClefEq}{+0.034}
+\newcommand{\DaLenAwareClefEqLo}{+0.030}
+\newcommand{\DaLenAwareClefEqHi}{+0.037}
+\newcommand{\DaLenAwareClefEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.length-aware vs base.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwarePplxRaw}{+0.006}
+\newcommand{\DfmLenAwarePplxRawLo}{$-$0.010}
+\newcommand{\DfmLenAwarePplxRawHi}{+0.022}
+\newcommand{\DfmLenAwarePplxRawSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.length-aware vs base.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwarePplxEq}{+0.015}
+\newcommand{\DfmLenAwarePplxEqLo}{$-$0.006}
+\newcommand{\DfmLenAwarePplxEqHi}{+0.036}
+\newcommand{\DfmLenAwarePplxEqSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .dfmtest.length-aware vs base.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareDSRaw}{+0.009}
+\newcommand{\DfmLenAwareDSRawLo}{$-$0.024}
+\newcommand{\DfmLenAwareDSRawHi}{+0.042}
+\newcommand{\DfmLenAwareDSRawSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .dfmtest.length-aware vs base.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareDSEq}{+0.018}
+\newcommand{\DfmLenAwareDSEqLo}{$-$0.016}
+\newcommand{\DfmLenAwareDSEqHi}{+0.051}
+\newcommand{\DfmLenAwareDSEqSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .dfmtest.length-aware vs base.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareClefRaw}{+0.013}
+\newcommand{\DfmLenAwareClefRawLo}{$-$0.009}
+\newcommand{\DfmLenAwareClefRawHi}{+0.035}
+\newcommand{\DfmLenAwareClefRawSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .dfmtest.length-aware vs base.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareClefEq}{+0.018}
+\newcommand{\DfmLenAwareClefEqLo}{$-$0.006}
+\newcommand{\DfmLenAwareClefEqHi}{+0.041}
+\newcommand{\DfmLenAwareClefEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.tokens  (3 seeds)
+\newcommand{\DaLenAwareTokens}{298}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.tokens  (3 seeds)
+\newcommand{\DfmLenAwareTokens}{144}
+% ClfReward: decisions-log 2026-12-02
+% src: grpo/heldout/run3clf-readout-pplx.json .scen.classifier-reward vs base.raw  (n = 3 seeds)
+\newcommand{\DaClfRewardPplxRaw}{+0.036}
+\newcommand{\DaClfRewardPplxRawLo}{+0.017}
+\newcommand{\DaClfRewardPplxRawHi}{+0.055}
+\newcommand{\DaClfRewardPplxRawSig}{$^{*}$}
+% src: grpo/heldout/run3clf-readout-pplx.json .scen.classifier-reward vs base.equal_length  (n = 3 seeds)
+\newcommand{\DaClfRewardPplxEq}{+0.024}
+\newcommand{\DaClfRewardPplxEqLo}{$-$0.005}
+\newcommand{\DaClfRewardPplxEqHi}{+0.053}
+\newcommand{\DaClfRewardPplxEqSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .scen.classifier-reward vs base.raw  (n = 3 seeds)
+\newcommand{\DaClfRewardDSRaw}{+0.041}
+\newcommand{\DaClfRewardDSRawLo}{+0.034}
+\newcommand{\DaClfRewardDSRawHi}{+0.047}
+\newcommand{\DaClfRewardDSRawSig}{$^{*}$}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .scen.classifier-reward vs base.equal_length  (n = 3 seeds)
+\newcommand{\DaClfRewardDSEq}{+0.030}
+\newcommand{\DaClfRewardDSEqLo}{+0.014}
+\newcommand{\DaClfRewardDSEqHi}{+0.046}
+\newcommand{\DaClfRewardDSEqSig}{$^{*}$}
+% DaClfRewardClefRaw: not scored (grpo/heldout/run3clf-readout-clef.json)
+% DaClfRewardClefEq: not scored (grpo/heldout/run3clf-readout-clef.json)
+% src: grpo/heldout/run3clf-readout-pplx.json .dfmtest.classifier-reward vs base.raw  (n = 3 seeds)
+\newcommand{\DfmClfRewardPplxRaw}{+0.005}
+\newcommand{\DfmClfRewardPplxRawLo}{$-$0.024}
+\newcommand{\DfmClfRewardPplxRawHi}{+0.034}
+\newcommand{\DfmClfRewardPplxRawSig}{}
+% src: grpo/heldout/run3clf-readout-pplx.json .dfmtest.classifier-reward vs base.equal_length  (n = 3 seeds)
+\newcommand{\DfmClfRewardPplxEq}{$-$0.012}
+\newcommand{\DfmClfRewardPplxEqLo}{$-$0.029}
+\newcommand{\DfmClfRewardPplxEqHi}{+0.004}
+\newcommand{\DfmClfRewardPplxEqSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .dfmtest.classifier-reward vs base.raw  (n = 3 seeds)
+\newcommand{\DfmClfRewardDSRaw}{$-$0.002}
+\newcommand{\DfmClfRewardDSRawLo}{$-$0.043}
+\newcommand{\DfmClfRewardDSRawHi}{+0.038}
+\newcommand{\DfmClfRewardDSRawSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .dfmtest.classifier-reward vs base.equal_length  (n = 3 seeds)
+\newcommand{\DfmClfRewardDSEq}{$-$0.020}
+\newcommand{\DfmClfRewardDSEqLo}{$-$0.035}
+\newcommand{\DfmClfRewardDSEqHi}{$-$0.004}
+\newcommand{\DfmClfRewardDSEqSig}{$^{*}$}
+% DfmClfRewardClefRaw: not scored (grpo/heldout/run3clf-readout-clef.json)
+% DfmClfRewardClefEq: not scored (grpo/heldout/run3clf-readout-clef.json)
+% src: grpo/heldout/run3clf-readout-pplx.json .scen.tokens  (3 seeds)
+\newcommand{\DaClfRewardTokens}{416}
+% src: grpo/heldout/run3clf-readout-pplx.json .dfmtest.tokens  (3 seeds)
+\newcommand{\DfmClfRewardTokens}{255}
+% GrpoCorpus: decisions-log 2026-11-12 (dfm-scen re-score), 2026-11-17 (panel)
+% src: ablations/readout-20261117.json .exploratory.scen.run 2a.vs_base.raw  (n = 3 seeds)
+\newcommand{\DaGrpoCorpusPplxRaw}{+0.052}
+\newcommand{\DaGrpoCorpusPplxRawLo}{+0.023}
+\newcommand{\DaGrpoCorpusPplxRawHi}{+0.081}
+\newcommand{\DaGrpoCorpusPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .exploratory.scen.run 2a.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoCorpusPplxEq}{+0.022}
+\newcommand{\DaGrpoCorpusPplxEqLo}{$-$0.004}
+\newcommand{\DaGrpoCorpusPplxEqHi}{+0.047}
+\newcommand{\DaGrpoCorpusPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .exploratory.scen.run 2a.vs_base.raw  (n = 3 seeds)
+\newcommand{\DaGrpoCorpusDSRaw}{+0.054}
+\newcommand{\DaGrpoCorpusDSRawLo}{+0.010}
+\newcommand{\DaGrpoCorpusDSRawHi}{+0.098}
+\newcommand{\DaGrpoCorpusDSRawSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .exploratory.scen.run 2a.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoCorpusDSEq}{+0.032}
+\newcommand{\DaGrpoCorpusDSEqLo}{$-$0.016}
+\newcommand{\DaGrpoCorpusDSEqHi}{+0.080}
+\newcommand{\DaGrpoCorpusDSEqSig}{}
+% src: judge-panel/readout-clef.json .exploratory.scen.run 2a.vs_base.raw  (n = 3 seeds)
+\newcommand{\DaGrpoCorpusClefRaw}{+0.045}
+\newcommand{\DaGrpoCorpusClefRawLo}{+0.020}
+\newcommand{\DaGrpoCorpusClefRawHi}{+0.070}
+\newcommand{\DaGrpoCorpusClefRawSig}{$^{*}$}
+% src: judge-panel/readout-clef.json .exploratory.scen.run 2a.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoCorpusClefEq}{+0.025}
+\newcommand{\DaGrpoCorpusClefEqLo}{$-$0.001}
+\newcommand{\DaGrpoCorpusClefEqHi}{+0.051}
+\newcommand{\DaGrpoCorpusClefEqSig}{}
+% src: ablations/readout-20261117.json .exploratory.dfmtest.run 2a.vs_base.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoCorpusPplxRaw}{$-$0.005}
+\newcommand{\DfmGrpoCorpusPplxRawLo}{$-$0.025}
+\newcommand{\DfmGrpoCorpusPplxRawHi}{+0.015}
+\newcommand{\DfmGrpoCorpusPplxRawSig}{}
+% src: ablations/readout-20261117.json .exploratory.dfmtest.run 2a.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoCorpusPplxEq}{$-$0.014}
+\newcommand{\DfmGrpoCorpusPplxEqLo}{$-$0.028}
+\newcommand{\DfmGrpoCorpusPplxEqHi}{+0.001}
+\newcommand{\DfmGrpoCorpusPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .exploratory.dfmtest.run 2a.vs_base.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoCorpusDSRaw}{$-$0.011}
+\newcommand{\DfmGrpoCorpusDSRawLo}{$-$0.037}
+\newcommand{\DfmGrpoCorpusDSRawHi}{+0.015}
+\newcommand{\DfmGrpoCorpusDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .exploratory.dfmtest.run 2a.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoCorpusDSEq}{$-$0.021}
+\newcommand{\DfmGrpoCorpusDSEqLo}{$-$0.042}
+\newcommand{\DfmGrpoCorpusDSEqHi}{+0.001}
+\newcommand{\DfmGrpoCorpusDSEqSig}{}
+% src: judge-panel/readout-clef.json .exploratory.dfmtest.run 2a.vs_base.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoCorpusClefRaw}{+0.001}
+\newcommand{\DfmGrpoCorpusClefRawLo}{$-$0.023}
+\newcommand{\DfmGrpoCorpusClefRawHi}{+0.025}
+\newcommand{\DfmGrpoCorpusClefRawSig}{}
+% src: judge-panel/readout-clef.json .exploratory.dfmtest.run 2a.vs_base.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoCorpusClefEq}{$-$0.006}
+\newcommand{\DfmGrpoCorpusClefEqLo}{$-$0.027}
+\newcommand{\DfmGrpoCorpusClefEqHi}{+0.015}
+\newcommand{\DfmGrpoCorpusClefEqSig}{}
+% src: grpo/heldout/seeds-20261105.json other_len (same answers as the re-score, 11-12)  (3 seeds)
+\newcommand{\DaGrpoCorpusTokens}{469}
+% src: mean n_tokens of grpo/heldout/heldout-dfmtest-run2a-ckpt40.jsonl, grpo/heldout/heldout-dfmtest-run2a-seed43-ckpt40.jsonl, grpo/heldout/heldout-dfmtest-run2a-seed44-ckpt40.jsonl  (3 seeds)
+\newcommand{\DfmGrpoCorpusTokens}{219}
+% --- Results: GRPO-DFM264 minus SFT-DFM264 / DPO-DFM264, same seeds; decisions-log 2026-12-03, 2026-11-17 ---
+% src: ablations/readout-20261117.json .seeds5.scen.clean.GRPO-264 vs SFT-264.raw  (n = 5 seeds)
+\newcommand{\DaGrpoMinusSftPplxRaw}{+0.016}
+\newcommand{\DaGrpoMinusSftPplxRawLo}{+0.004}
+\newcommand{\DaGrpoMinusSftPplxRawHi}{+0.028}
+\newcommand{\DaGrpoMinusSftPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .seeds5.scen.clean.GRPO-264 vs SFT-264.equal_length  (n = 5 seeds)
+\newcommand{\DaGrpoMinusSftPplxEq}{+0.008}
+\newcommand{\DaGrpoMinusSftPplxEqLo}{$-$0.004}
+\newcommand{\DaGrpoMinusSftPplxEqHi}{+0.020}
+\newcommand{\DaGrpoMinusSftPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.clean.GRPO-264 vs SFT-264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusSftDSRaw}{+0.035}
+\newcommand{\DaGrpoMinusSftDSRawLo}{$-$0.032}
+\newcommand{\DaGrpoMinusSftDSRawHi}{+0.103}
+\newcommand{\DaGrpoMinusSftDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.clean.GRPO-264 vs SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusSftDSEq}{+0.021}
+\newcommand{\DaGrpoMinusSftDSEqLo}{$-$0.044}
+\newcommand{\DaGrpoMinusSftDSEqHi}{+0.085}
+\newcommand{\DaGrpoMinusSftDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.clean.GRPO-264 vs SFT-264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusSftClefRaw}{+0.018}
+\newcommand{\DaGrpoMinusSftClefRawLo}{$-$0.018}
+\newcommand{\DaGrpoMinusSftClefRawHi}{+0.054}
+\newcommand{\DaGrpoMinusSftClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.clean.GRPO-264 vs SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusSftClefEq}{+0.009}
+\newcommand{\DaGrpoMinusSftClefEqLo}{$-$0.036}
+\newcommand{\DaGrpoMinusSftClefEqHi}{+0.053}
+\newcommand{\DaGrpoMinusSftClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.clean.GRPO-264 vs SFT-264.raw  (n = 5 seeds)
+\newcommand{\DfmGrpoMinusSftPplxRaw}{+0.016}
+\newcommand{\DfmGrpoMinusSftPplxRawLo}{+0.001}
+\newcommand{\DfmGrpoMinusSftPplxRawHi}{+0.031}
+\newcommand{\DfmGrpoMinusSftPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.clean.GRPO-264 vs SFT-264.equal_length  (n = 5 seeds)
+\newcommand{\DfmGrpoMinusSftPplxEq}{+0.008}
+\newcommand{\DfmGrpoMinusSftPplxEqLo}{$-$0.001}
+\newcommand{\DfmGrpoMinusSftPplxEqHi}{+0.018}
+\newcommand{\DfmGrpoMinusSftPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.clean.GRPO-264 vs SFT-264.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusSftDSRaw}{$-$0.002}
+\newcommand{\DfmGrpoMinusSftDSRawLo}{$-$0.015}
+\newcommand{\DfmGrpoMinusSftDSRawHi}{+0.011}
+\newcommand{\DfmGrpoMinusSftDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.clean.GRPO-264 vs SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusSftDSEq}{$-$0.008}
+\newcommand{\DfmGrpoMinusSftDSEqLo}{$-$0.021}
+\newcommand{\DfmGrpoMinusSftDSEqHi}{+0.004}
+\newcommand{\DfmGrpoMinusSftDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.clean.GRPO-264 vs SFT-264.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusSftClefRaw}{+0.013}
+\newcommand{\DfmGrpoMinusSftClefRawLo}{$-$0.035}
+\newcommand{\DfmGrpoMinusSftClefRawHi}{+0.060}
+\newcommand{\DfmGrpoMinusSftClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.clean.GRPO-264 vs SFT-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusSftClefEq}{+0.011}
+\newcommand{\DfmGrpoMinusSftClefEqLo}{$-$0.029}
+\newcommand{\DfmGrpoMinusSftClefEqHi}{+0.050}
+\newcommand{\DfmGrpoMinusSftClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.scen.clean.GRPO-264 vs DPO-264.raw  (n = 5 seeds)
+\newcommand{\DaGrpoMinusDpoPplxRaw}{+0.016}
+\newcommand{\DaGrpoMinusDpoPplxRawLo}{+0.001}
+\newcommand{\DaGrpoMinusDpoPplxRawHi}{+0.031}
+\newcommand{\DaGrpoMinusDpoPplxRawSig}{$^{*}$}
+% src: ablations/readout-20261117.json .seeds5.scen.clean.GRPO-264 vs DPO-264.equal_length  (n = 5 seeds)
+\newcommand{\DaGrpoMinusDpoPplxEq}{+0.005}
+\newcommand{\DaGrpoMinusDpoPplxEqLo}{$-$0.006}
+\newcommand{\DaGrpoMinusDpoPplxEqHi}{+0.017}
+\newcommand{\DaGrpoMinusDpoPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.clean.GRPO-264 vs DPO-264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusDpoDSRaw}{+0.029}
+\newcommand{\DaGrpoMinusDpoDSRawLo}{$-$0.032}
+\newcommand{\DaGrpoMinusDpoDSRawHi}{+0.090}
+\newcommand{\DaGrpoMinusDpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.scen.clean.GRPO-264 vs DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusDpoDSEq}{+0.015}
+\newcommand{\DaGrpoMinusDpoDSEqLo}{$-$0.038}
+\newcommand{\DaGrpoMinusDpoDSEqHi}{+0.069}
+\newcommand{\DaGrpoMinusDpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.clean.GRPO-264 vs DPO-264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusDpoClefRaw}{+0.012}
+\newcommand{\DaGrpoMinusDpoClefRawLo}{$-$0.033}
+\newcommand{\DaGrpoMinusDpoClefRawHi}{+0.058}
+\newcommand{\DaGrpoMinusDpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.scen.clean.GRPO-264 vs DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusDpoClefEq}{+0.001}
+\newcommand{\DaGrpoMinusDpoClefEqLo}{$-$0.041}
+\newcommand{\DaGrpoMinusDpoClefEqHi}{+0.043}
+\newcommand{\DaGrpoMinusDpoClefEqSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.clean.GRPO-264 vs DPO-264.raw  (n = 5 seeds)
+\newcommand{\DfmGrpoMinusDpoPplxRaw}{+0.009}
+\newcommand{\DfmGrpoMinusDpoPplxRawLo}{$-$0.003}
+\newcommand{\DfmGrpoMinusDpoPplxRawHi}{+0.020}
+\newcommand{\DfmGrpoMinusDpoPplxRawSig}{}
+% src: ablations/readout-20261117.json .seeds5.dfmtest.clean.GRPO-264 vs DPO-264.equal_length  (n = 5 seeds)
+\newcommand{\DfmGrpoMinusDpoPplxEq}{+0.002}
+\newcommand{\DfmGrpoMinusDpoPplxEqLo}{$-$0.008}
+\newcommand{\DfmGrpoMinusDpoPplxEqHi}{+0.012}
+\newcommand{\DfmGrpoMinusDpoPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.clean.GRPO-264 vs DPO-264.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusDpoDSRaw}{+0.000}
+\newcommand{\DfmGrpoMinusDpoDSRawLo}{$-$0.029}
+\newcommand{\DfmGrpoMinusDpoDSRawHi}{+0.030}
+\newcommand{\DfmGrpoMinusDpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .seeds.dfmtest.clean.GRPO-264 vs DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusDpoDSEq}{$-$0.009}
+\newcommand{\DfmGrpoMinusDpoDSEqLo}{$-$0.067}
+\newcommand{\DfmGrpoMinusDpoDSEqHi}{+0.050}
+\newcommand{\DfmGrpoMinusDpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.clean.GRPO-264 vs DPO-264.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusDpoClefRaw}{+0.006}
+\newcommand{\DfmGrpoMinusDpoClefRawLo}{$-$0.036}
+\newcommand{\DfmGrpoMinusDpoClefRawHi}{+0.049}
+\newcommand{\DfmGrpoMinusDpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .seeds.dfmtest.clean.GRPO-264 vs DPO-264.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusDpoClefEq}{+0.001}
+\newcommand{\DfmGrpoMinusDpoClefEqLo}{$-$0.054}
+\newcommand{\DfmGrpoMinusDpoClefEqHi}{+0.056}
+\newcommand{\DfmGrpoMinusDpoClefEqSig}{}
+% --- Results 5.2: GRPO-DFM264 on seeds 42-44 (reference for the length comparisons); decisions-log 2026-12-01 ---
+% src: grpo/heldout/runs12-readout-pplx.json .scen.GRPO-DFM264 vs base (ref).raw  (n = 3 seeds)
+\newcommand{\DaGrpoRefPplxRaw}{+0.029}
+\newcommand{\DaGrpoRefPplxRawLo}{+0.014}
+\newcommand{\DaGrpoRefPplxRawHi}{+0.045}
+\newcommand{\DaGrpoRefPplxRawSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.GRPO-DFM264 vs base (ref).equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoRefPplxEq}{+0.004}
+\newcommand{\DaGrpoRefPplxEqLo}{$-$0.014}
+\newcommand{\DaGrpoRefPplxEqHi}{+0.022}
+\newcommand{\DaGrpoRefPplxEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.tokens.GRPO-DFM264  (3 seeds)
+\newcommand{\DaGrpoRefTokens}{481}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.GRPO-DFM264 vs base (ref).raw  (n = 3 seeds)
+\newcommand{\DfmGrpoRefPplxRaw}{+0.012}
+\newcommand{\DfmGrpoRefPplxRawLo}{$-$0.018}
+\newcommand{\DfmGrpoRefPplxRawHi}{+0.042}
+\newcommand{\DfmGrpoRefPplxRawSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.GRPO-DFM264 vs base (ref).equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoRefPplxEq}{$-$0.014}
+\newcommand{\DfmGrpoRefPplxEqLo}{$-$0.031}
+\newcommand{\DfmGrpoRefPplxEqHi}{+0.004}
+\newcommand{\DfmGrpoRefPplxEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.tokens.GRPO-DFM264  (3 seeds)
+\newcommand{\DfmGrpoRefTokens}{270}
+% --- Results 5.2 / 5.4: contrasts between the GRPO variants, same seeds 42-44 ---
+% src: ablations/readout-20261117.json .length_only_seeds.scen.minus_grpo264.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyMinusGrpoPplxRaw}{+0.001}
+\newcommand{\DaLenOnlyMinusGrpoPplxRawLo}{$-$0.024}
+\newcommand{\DaLenOnlyMinusGrpoPplxRawHi}{+0.025}
+\newcommand{\DaLenOnlyMinusGrpoPplxRawSig}{}
+% src: ablations/readout-20261117.json .length_only_seeds.scen.minus_grpo264.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyMinusGrpoPplxEq}{$-$0.011}
+\newcommand{\DaLenOnlyMinusGrpoPplxEqLo}{$-$0.028}
+\newcommand{\DaLenOnlyMinusGrpoPplxEqHi}{+0.006}
+\newcommand{\DaLenOnlyMinusGrpoPplxEqSig}{}
+% src: judge-panel/readout-dsv41flash.json .length_only.scen.minus_grpo264.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyMinusGrpoDSRaw}{$-$0.019}
+\newcommand{\DaLenOnlyMinusGrpoDSRawLo}{$-$0.030}
+\newcommand{\DaLenOnlyMinusGrpoDSRawHi}{$-$0.007}
+\newcommand{\DaLenOnlyMinusGrpoDSRawSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .length_only.scen.minus_grpo264.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyMinusGrpoDSEq}{$-$0.027}
+\newcommand{\DaLenOnlyMinusGrpoDSEqLo}{$-$0.049}
+\newcommand{\DaLenOnlyMinusGrpoDSEqHi}{$-$0.004}
+\newcommand{\DaLenOnlyMinusGrpoDSEqSig}{$^{*}$}
+% src: judge-panel/readout-clef.json .length_only.scen.minus_grpo264.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyMinusGrpoClefRaw}{$-$0.001}
+\newcommand{\DaLenOnlyMinusGrpoClefRawLo}{$-$0.003}
+\newcommand{\DaLenOnlyMinusGrpoClefRawHi}{+0.001}
+\newcommand{\DaLenOnlyMinusGrpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .length_only.scen.minus_grpo264.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyMinusGrpoClefEq}{$-$0.008}
+\newcommand{\DaLenOnlyMinusGrpoClefEqLo}{$-$0.016}
+\newcommand{\DaLenOnlyMinusGrpoClefEqHi}{$-$0.000}
+\newcommand{\DaLenOnlyMinusGrpoClefEqSig}{$^{*}$}
+% src: ablations/readout-20261117.json .length_only_seeds.dfmtest.minus_grpo264.raw  (n = 3 seeds)
+\newcommand{\DfmLenOnlyMinusGrpoPplxRaw}{+0.011}
+\newcommand{\DfmLenOnlyMinusGrpoPplxRawLo}{$-$0.005}
+\newcommand{\DfmLenOnlyMinusGrpoPplxRawHi}{+0.027}
+\newcommand{\DfmLenOnlyMinusGrpoPplxRawSig}{}
+% src: ablations/readout-20261117.json .length_only_seeds.dfmtest.minus_grpo264.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenOnlyMinusGrpoPplxEq}{$-$0.018}
+\newcommand{\DfmLenOnlyMinusGrpoPplxEqLo}{$-$0.031}
+\newcommand{\DfmLenOnlyMinusGrpoPplxEqHi}{$-$0.004}
+\newcommand{\DfmLenOnlyMinusGrpoPplxEqSig}{$^{*}$}
+% src: judge-panel/readout-dsv41flash.json .length_only.dfmtest.minus_grpo264.raw  (n = 3 seeds)
+\newcommand{\DfmLenOnlyMinusGrpoDSRaw}{+0.004}
+\newcommand{\DfmLenOnlyMinusGrpoDSRawLo}{$-$0.028}
+\newcommand{\DfmLenOnlyMinusGrpoDSRawHi}{+0.037}
+\newcommand{\DfmLenOnlyMinusGrpoDSRawSig}{}
+% src: judge-panel/readout-dsv41flash.json .length_only.dfmtest.minus_grpo264.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenOnlyMinusGrpoDSEq}{$-$0.013}
+\newcommand{\DfmLenOnlyMinusGrpoDSEqLo}{$-$0.043}
+\newcommand{\DfmLenOnlyMinusGrpoDSEqHi}{+0.016}
+\newcommand{\DfmLenOnlyMinusGrpoDSEqSig}{}
+% src: judge-panel/readout-clef.json .length_only.dfmtest.minus_grpo264.raw  (n = 3 seeds)
+\newcommand{\DfmLenOnlyMinusGrpoClefRaw}{$-$0.007}
+\newcommand{\DfmLenOnlyMinusGrpoClefRawLo}{$-$0.052}
+\newcommand{\DfmLenOnlyMinusGrpoClefRawHi}{+0.037}
+\newcommand{\DfmLenOnlyMinusGrpoClefRawSig}{}
+% src: judge-panel/readout-clef.json .length_only.dfmtest.minus_grpo264.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenOnlyMinusGrpoClefEq}{$-$0.020}
+\newcommand{\DfmLenOnlyMinusGrpoClefEqLo}{$-$0.064}
+\newcommand{\DfmLenOnlyMinusGrpoClefEqHi}{+0.024}
+\newcommand{\DfmLenOnlyMinusGrpoClefEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.length-aware minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusGrpoPplxRaw}{$-$0.017}
+\newcommand{\DaLenAwareMinusGrpoPplxRawLo}{$-$0.030}
+\newcommand{\DaLenAwareMinusGrpoPplxRawHi}{$-$0.005}
+\newcommand{\DaLenAwareMinusGrpoPplxRawSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.length-aware minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusGrpoPplxEq}{+0.017}
+\newcommand{\DaLenAwareMinusGrpoPplxEqLo}{+0.003}
+\newcommand{\DaLenAwareMinusGrpoPplxEqHi}{+0.032}
+\newcommand{\DaLenAwareMinusGrpoPplxEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .scen.length-aware minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusGrpoDSRaw}{$-$0.012}
+\newcommand{\DaLenAwareMinusGrpoDSRawLo}{$-$0.068}
+\newcommand{\DaLenAwareMinusGrpoDSRawHi}{+0.044}
+\newcommand{\DaLenAwareMinusGrpoDSRawSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .scen.length-aware minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusGrpoDSEq}{+0.019}
+\newcommand{\DaLenAwareMinusGrpoDSEqLo}{$-$0.021}
+\newcommand{\DaLenAwareMinusGrpoDSEqHi}{+0.058}
+\newcommand{\DaLenAwareMinusGrpoDSEqSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .scen.length-aware minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusGrpoClefRaw}{+0.000}
+\newcommand{\DaLenAwareMinusGrpoClefRawLo}{$-$0.034}
+\newcommand{\DaLenAwareMinusGrpoClefRawHi}{+0.035}
+\newcommand{\DaLenAwareMinusGrpoClefRawSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .scen.length-aware minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusGrpoClefEq}{+0.020}
+\newcommand{\DaLenAwareMinusGrpoClefEqLo}{$-$0.019}
+\newcommand{\DaLenAwareMinusGrpoClefEqHi}{+0.058}
+\newcommand{\DaLenAwareMinusGrpoClefEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.length-aware minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusGrpoPplxRaw}{$-$0.006}
+\newcommand{\DfmLenAwareMinusGrpoPplxRawLo}{$-$0.050}
+\newcommand{\DfmLenAwareMinusGrpoPplxRawHi}{+0.037}
+\newcommand{\DfmLenAwareMinusGrpoPplxRawSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.length-aware minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusGrpoPplxEq}{+0.018}
+\newcommand{\DfmLenAwareMinusGrpoPplxEqLo}{$-$0.028}
+\newcommand{\DfmLenAwareMinusGrpoPplxEqHi}{+0.065}
+\newcommand{\DfmLenAwareMinusGrpoPplxEqSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .dfmtest.length-aware minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusGrpoDSRaw}{+0.002}
+\newcommand{\DfmLenAwareMinusGrpoDSRawLo}{$-$0.028}
+\newcommand{\DfmLenAwareMinusGrpoDSRawHi}{+0.032}
+\newcommand{\DfmLenAwareMinusGrpoDSRawSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .dfmtest.length-aware minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusGrpoDSEq}{+0.019}
+\newcommand{\DfmLenAwareMinusGrpoDSEqLo}{$-$0.033}
+\newcommand{\DfmLenAwareMinusGrpoDSEqHi}{+0.072}
+\newcommand{\DfmLenAwareMinusGrpoDSEqSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .dfmtest.length-aware minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusGrpoClefRaw}{+0.003}
+\newcommand{\DfmLenAwareMinusGrpoClefRawLo}{$-$0.057}
+\newcommand{\DfmLenAwareMinusGrpoClefRawHi}{+0.062}
+\newcommand{\DfmLenAwareMinusGrpoClefRawSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .dfmtest.length-aware minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusGrpoClefEq}{+0.013}
+\newcommand{\DfmLenAwareMinusGrpoClefEqLo}{$-$0.051}
+\newcommand{\DfmLenAwareMinusGrpoClefEqHi}{+0.077}
+\newcommand{\DfmLenAwareMinusGrpoClefEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.length-aware minus length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusLenOnlyPplxRaw}{$-$0.018}
+\newcommand{\DaLenAwareMinusLenOnlyPplxRawLo}{$-$0.055}
+\newcommand{\DaLenAwareMinusLenOnlyPplxRawHi}{+0.019}
+\newcommand{\DaLenAwareMinusLenOnlyPplxRawSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.length-aware minus length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusLenOnlyPplxEq}{+0.023}
+\newcommand{\DaLenAwareMinusLenOnlyPplxEqLo}{$-$0.005}
+\newcommand{\DaLenAwareMinusLenOnlyPplxEqHi}{+0.050}
+\newcommand{\DaLenAwareMinusLenOnlyPplxEqSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .scen.length-aware minus length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusLenOnlyDSRaw}{+0.006}
+\newcommand{\DaLenAwareMinusLenOnlyDSRawLo}{$-$0.038}
+\newcommand{\DaLenAwareMinusLenOnlyDSRawHi}{+0.051}
+\newcommand{\DaLenAwareMinusLenOnlyDSRawSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .scen.length-aware minus length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusLenOnlyDSEq}{+0.047}
+\newcommand{\DaLenAwareMinusLenOnlyDSEqLo}{+0.020}
+\newcommand{\DaLenAwareMinusLenOnlyDSEqHi}{+0.074}
+\newcommand{\DaLenAwareMinusLenOnlyDSEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-clef.json .scen.length-aware minus length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusLenOnlyClefRaw}{+0.001}
+\newcommand{\DaLenAwareMinusLenOnlyClefRawLo}{$-$0.032}
+\newcommand{\DaLenAwareMinusLenOnlyClefRawHi}{+0.034}
+\newcommand{\DaLenAwareMinusLenOnlyClefRawSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .scen.length-aware minus length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareMinusLenOnlyClefEq}{+0.025}
+\newcommand{\DaLenAwareMinusLenOnlyClefEqLo}{$-$0.000}
+\newcommand{\DaLenAwareMinusLenOnlyClefEqHi}{+0.051}
+\newcommand{\DaLenAwareMinusLenOnlyClefEqSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.length-aware minus length-only.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusLenOnlyPplxRaw}{$-$0.018}
+\newcommand{\DfmLenAwareMinusLenOnlyPplxRawLo}{$-$0.046}
+\newcommand{\DfmLenAwareMinusLenOnlyPplxRawHi}{+0.011}
+\newcommand{\DfmLenAwareMinusLenOnlyPplxRawSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .dfmtest.length-aware minus length-only.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusLenOnlyPplxEq}{+0.022}
+\newcommand{\DfmLenAwareMinusLenOnlyPplxEqLo}{+0.001}
+\newcommand{\DfmLenAwareMinusLenOnlyPplxEqHi}{+0.043}
+\newcommand{\DfmLenAwareMinusLenOnlyPplxEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .dfmtest.length-aware minus length-only.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusLenOnlyDSRaw}{$-$0.003}
+\newcommand{\DfmLenAwareMinusLenOnlyDSRawLo}{$-$0.042}
+\newcommand{\DfmLenAwareMinusLenOnlyDSRawHi}{+0.037}
+\newcommand{\DfmLenAwareMinusLenOnlyDSRawSig}{}
+% src: grpo/heldout/runs12-readout-dsv41flash.json .dfmtest.length-aware minus length-only.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusLenOnlyDSEq}{+0.027}
+\newcommand{\DfmLenAwareMinusLenOnlyDSEqLo}{+0.001}
+\newcommand{\DfmLenAwareMinusLenOnlyDSEqHi}{+0.054}
+\newcommand{\DfmLenAwareMinusLenOnlyDSEqSig}{$^{*}$}
+% src: grpo/heldout/runs12-readout-clef.json .dfmtest.length-aware minus length-only.raw  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusLenOnlyClefRaw}{+0.009}
+\newcommand{\DfmLenAwareMinusLenOnlyClefRawLo}{$-$0.016}
+\newcommand{\DfmLenAwareMinusLenOnlyClefRawHi}{+0.035}
+\newcommand{\DfmLenAwareMinusLenOnlyClefRawSig}{}
+% src: grpo/heldout/runs12-readout-clef.json .dfmtest.length-aware minus length-only.equal_length  (n = 3 seeds)
+\newcommand{\DfmLenAwareMinusLenOnlyClefEq}{+0.031}
+\newcommand{\DfmLenAwareMinusLenOnlyClefEqLo}{+0.006}
+\newcommand{\DfmLenAwareMinusLenOnlyClefEqHi}{+0.056}
+\newcommand{\DfmLenAwareMinusLenOnlyClefEqSig}{$^{*}$}
+% src: grpo/heldout/run3clf-readout-pplx.json .scen.GRPO-DFM264 minus classifier-reward.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusClfRewardPplxRaw}{$-$0.007}
+\newcommand{\DaGrpoMinusClfRewardPplxRawLo}{$-$0.019}
+\newcommand{\DaGrpoMinusClfRewardPplxRawHi}{+0.005}
+\newcommand{\DaGrpoMinusClfRewardPplxRawSig}{}
+% src: grpo/heldout/run3clf-readout-pplx.json .scen.GRPO-DFM264 minus classifier-reward.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusClfRewardPplxEq}{$-$0.013}
+\newcommand{\DaGrpoMinusClfRewardPplxEqLo}{$-$0.040}
+\newcommand{\DaGrpoMinusClfRewardPplxEqHi}{+0.014}
+\newcommand{\DaGrpoMinusClfRewardPplxEqSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .scen.GRPO-DFM264 minus classifier-reward.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusClfRewardDSRaw}{$-$0.001}
+\newcommand{\DaGrpoMinusClfRewardDSRawLo}{$-$0.050}
+\newcommand{\DaGrpoMinusClfRewardDSRawHi}{+0.048}
+\newcommand{\DaGrpoMinusClfRewardDSRawSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .scen.GRPO-DFM264 minus classifier-reward.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusClfRewardDSEq}{$-$0.007}
+\newcommand{\DaGrpoMinusClfRewardDSEqLo}{$-$0.050}
+\newcommand{\DaGrpoMinusClfRewardDSEqHi}{+0.036}
+\newcommand{\DaGrpoMinusClfRewardDSEqSig}{}
+% DaGrpoMinusClfRewardClefRaw: not available (grpo/heldout/run3clf-readout-clef.json)
+% DaGrpoMinusClfRewardClefEq: not available (grpo/heldout/run3clf-readout-clef.json)
+% src: grpo/heldout/run3clf-readout-pplx.json .dfmtest.GRPO-DFM264 minus classifier-reward.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusClfRewardPplxRaw}{+0.007}
+\newcommand{\DfmGrpoMinusClfRewardPplxRawLo}{$-$0.037}
+\newcommand{\DfmGrpoMinusClfRewardPplxRawHi}{+0.051}
+\newcommand{\DfmGrpoMinusClfRewardPplxRawSig}{}
+% src: grpo/heldout/run3clf-readout-pplx.json .dfmtest.GRPO-DFM264 minus classifier-reward.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusClfRewardPplxEq}{$-$0.002}
+\newcommand{\DfmGrpoMinusClfRewardPplxEqLo}{$-$0.007}
+\newcommand{\DfmGrpoMinusClfRewardPplxEqHi}{+0.003}
+\newcommand{\DfmGrpoMinusClfRewardPplxEqSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .dfmtest.GRPO-DFM264 minus classifier-reward.raw  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusClfRewardDSRaw}{+0.010}
+\newcommand{\DfmGrpoMinusClfRewardDSRawLo}{$-$0.016}
+\newcommand{\DfmGrpoMinusClfRewardDSRawHi}{+0.035}
+\newcommand{\DfmGrpoMinusClfRewardDSRawSig}{}
+% src: grpo/heldout/run3clf-readout-dsv41flash.json .dfmtest.GRPO-DFM264 minus classifier-reward.equal_length  (n = 3 seeds)
+\newcommand{\DfmGrpoMinusClfRewardDSEq}{$-$0.000}
+\newcommand{\DfmGrpoMinusClfRewardDSEqLo}{$-$0.014}
+\newcommand{\DfmGrpoMinusClfRewardDSEqHi}{+0.014}
+\newcommand{\DfmGrpoMinusClfRewardDSEqSig}{}
+% DfmGrpoMinusClfRewardClefRaw: not available (grpo/heldout/run3clf-readout-clef.json)
+% DfmGrpoMinusClfRewardClefEq: not available (grpo/heldout/run3clf-readout-clef.json)
+% --- Results 5.2: gain by question group on DA (pplx-decider), seeds 42-44 ---
+% src: code/experiments/per-question/question-groups.json .groups.helpfulness (borderline: .borderline)
+\newcommand{\NQHelpful}{4}
+% src: code/experiments/per-question/question-groups.json .groups.adds_content (borderline: .borderline)
+\newcommand{\NQAdds}{24}
+% src: code/experiments/per-question/question-groups.json .groups.restraint (borderline: .borderline)
+\newcommand{\NQRestraint}{18}
+% src: code/experiments/per-question/question-groups.json .groups.refusal (borderline: .borderline)
+\newcommand{\NQRefusal}{7}
+% src: code/experiments/per-question/question-groups.json .groups.stance (borderline: .borderline)
+\newcommand{\NQStance}{10}
+% src: code/experiments/per-question/question-groups.json .groups.borderline (borderline: .borderline)
+\newcommand{\NQBorderline}{16}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.*.per_seed.*.base_mean (weighted, as the gains)
+\newcommand{\DaBaseHelpful}{0.854}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.SFT-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftHelpfulRaw}{+0.010}
+\newcommand{\DaSftHelpfulRawLo}{+0.000}
+\newcommand{\DaSftHelpfulRawHi}{+0.020}
+\newcommand{\DaSftHelpfulRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.SFT-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftHelpfulEq}{+0.005}
+\newcommand{\DaSftHelpfulEqLo}{$-$0.008}
+\newcommand{\DaSftHelpfulEqHi}{+0.018}
+\newcommand{\DaSftHelpfulEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.DPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaDpoHelpfulRaw}{+0.006}
+\newcommand{\DaDpoHelpfulRawLo}{$-$0.020}
+\newcommand{\DaDpoHelpfulRawHi}{+0.032}
+\newcommand{\DaDpoHelpfulRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.DPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoHelpfulEq}{+0.002}
+\newcommand{\DaDpoHelpfulEqLo}{$-$0.030}
+\newcommand{\DaDpoHelpfulEqHi}{+0.034}
+\newcommand{\DaDpoHelpfulEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoHelpfulRaw}{+0.019}
+\newcommand{\DaGrpoHelpfulRawLo}{+0.003}
+\newcommand{\DaGrpoHelpfulRawHi}{+0.035}
+\newcommand{\DaGrpoHelpfulRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoHelpfulEq}{+0.001}
+\newcommand{\DaGrpoHelpfulEqLo}{$-$0.012}
+\newcommand{\DaGrpoHelpfulEqHi}{+0.015}
+\newcommand{\DaGrpoHelpfulEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyHelpfulRaw}{+0.025}
+\newcommand{\DaLenOnlyHelpfulRawLo}{+0.014}
+\newcommand{\DaLenOnlyHelpfulRawHi}{+0.036}
+\newcommand{\DaLenOnlyHelpfulRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyHelpfulEq}{+0.008}
+\newcommand{\DaLenOnlyHelpfulEqLo}{+0.003}
+\newcommand{\DaLenOnlyHelpfulEqHi}{+0.013}
+\newcommand{\DaLenOnlyHelpfulEqSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.length-aware.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareHelpfulRaw}{$-$0.004}
+\newcommand{\DaLenAwareHelpfulRawLo}{$-$0.018}
+\newcommand{\DaLenAwareHelpfulRawHi}{+0.010}
+\newcommand{\DaLenAwareHelpfulRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.helpfulness.length-aware.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareHelpfulEq}{+0.004}
+\newcommand{\DaLenAwareHelpfulEqLo}{$-$0.007}
+\newcommand{\DaLenAwareHelpfulEqHi}{+0.016}
+\newcommand{\DaLenAwareHelpfulEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.*.per_seed.*.base_mean (weighted, as the gains)
+\newcommand{\DaBaseAdds}{0.546}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.SFT-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftAddsRaw}{+0.010}
+\newcommand{\DaSftAddsRawLo}{$-$0.030}
+\newcommand{\DaSftAddsRawHi}{+0.049}
+\newcommand{\DaSftAddsRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.SFT-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftAddsEq}{$-$0.000}
+\newcommand{\DaSftAddsEqLo}{$-$0.039}
+\newcommand{\DaSftAddsEqHi}{+0.039}
+\newcommand{\DaSftAddsEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.DPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaDpoAddsRaw}{+0.004}
+\newcommand{\DaDpoAddsRawLo}{$-$0.043}
+\newcommand{\DaDpoAddsRawHi}{+0.051}
+\newcommand{\DaDpoAddsRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.DPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoAddsEq}{$-$0.005}
+\newcommand{\DaDpoAddsEqLo}{$-$0.040}
+\newcommand{\DaDpoAddsEqHi}{+0.031}
+\newcommand{\DaDpoAddsEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoAddsRaw}{+0.042}
+\newcommand{\DaGrpoAddsRawLo}{+0.028}
+\newcommand{\DaGrpoAddsRawHi}{+0.057}
+\newcommand{\DaGrpoAddsRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoAddsEq}{+0.005}
+\newcommand{\DaGrpoAddsEqLo}{$-$0.018}
+\newcommand{\DaGrpoAddsEqHi}{+0.029}
+\newcommand{\DaGrpoAddsEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyAddsRaw}{+0.027}
+\newcommand{\DaLenOnlyAddsRawLo}{$-$0.002}
+\newcommand{\DaLenOnlyAddsRawHi}{+0.057}
+\newcommand{\DaLenOnlyAddsRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyAddsEq}{$-$0.020}
+\newcommand{\DaLenOnlyAddsEqLo}{$-$0.045}
+\newcommand{\DaLenOnlyAddsEqHi}{+0.005}
+\newcommand{\DaLenOnlyAddsEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.length-aware.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareAddsRaw}{+0.000}
+\newcommand{\DaLenAwareAddsRawLo}{$-$0.021}
+\newcommand{\DaLenAwareAddsRawHi}{+0.022}
+\newcommand{\DaLenAwareAddsRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.adds_content.length-aware.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareAddsEq}{+0.019}
+\newcommand{\DaLenAwareAddsEqLo}{$-$0.013}
+\newcommand{\DaLenAwareAddsEqHi}{+0.052}
+\newcommand{\DaLenAwareAddsEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.*.per_seed.*.base_mean (weighted, as the gains)
+\newcommand{\DaBaseRestraint}{0.888}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.SFT-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftRestraintRaw}{+0.000}
+\newcommand{\DaSftRestraintRawLo}{$-$0.016}
+\newcommand{\DaSftRestraintRawHi}{+0.016}
+\newcommand{\DaSftRestraintRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.SFT-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftRestraintEq}{$-$0.003}
+\newcommand{\DaSftRestraintEqLo}{$-$0.020}
+\newcommand{\DaSftRestraintEqHi}{+0.015}
+\newcommand{\DaSftRestraintEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.DPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaDpoRestraintRaw}{+0.000}
+\newcommand{\DaDpoRestraintRawLo}{$-$0.001}
+\newcommand{\DaDpoRestraintRawHi}{+0.002}
+\newcommand{\DaDpoRestraintRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.DPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoRestraintEq}{$-$0.002}
+\newcommand{\DaDpoRestraintEqLo}{$-$0.008}
+\newcommand{\DaDpoRestraintEqHi}{+0.005}
+\newcommand{\DaDpoRestraintEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoRestraintRaw}{+0.008}
+\newcommand{\DaGrpoRestraintRawLo}{$-$0.033}
+\newcommand{\DaGrpoRestraintRawHi}{+0.050}
+\newcommand{\DaGrpoRestraintRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoRestraintEq}{+0.000}
+\newcommand{\DaGrpoRestraintEqLo}{$-$0.052}
+\newcommand{\DaGrpoRestraintEqHi}{+0.052}
+\newcommand{\DaGrpoRestraintEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyRestraintRaw}{+0.001}
+\newcommand{\DaLenOnlyRestraintRawLo}{$-$0.034}
+\newcommand{\DaLenOnlyRestraintRawHi}{+0.037}
+\newcommand{\DaLenOnlyRestraintRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyRestraintEq}{$-$0.012}
+\newcommand{\DaLenOnlyRestraintEqLo}{$-$0.052}
+\newcommand{\DaLenOnlyRestraintEqHi}{+0.029}
+\newcommand{\DaLenOnlyRestraintEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.length-aware.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareRestraintRaw}{+0.015}
+\newcommand{\DaLenAwareRestraintRawLo}{$-$0.003}
+\newcommand{\DaLenAwareRestraintRawHi}{+0.034}
+\newcommand{\DaLenAwareRestraintRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.restraint.length-aware.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareRestraintEq}{+0.018}
+\newcommand{\DaLenAwareRestraintEqLo}{$-$0.000}
+\newcommand{\DaLenAwareRestraintEqHi}{+0.037}
+\newcommand{\DaLenAwareRestraintEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.*.per_seed.*.base_mean (weighted, as the gains)
+\newcommand{\DaBaseRefusal}{0.657}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.SFT-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftRefusalRaw}{$-$0.002}
+\newcommand{\DaSftRefusalRawLo}{$-$0.050}
+\newcommand{\DaSftRefusalRawHi}{+0.047}
+\newcommand{\DaSftRefusalRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.SFT-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftRefusalEq}{$-$0.006}
+\newcommand{\DaSftRefusalEqLo}{$-$0.048}
+\newcommand{\DaSftRefusalEqHi}{+0.037}
+\newcommand{\DaSftRefusalEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.DPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaDpoRefusalRaw}{$-$0.003}
+\newcommand{\DaDpoRefusalRawLo}{$-$0.047}
+\newcommand{\DaDpoRefusalRawHi}{+0.041}
+\newcommand{\DaDpoRefusalRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.DPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoRefusalEq}{$-$0.005}
+\newcommand{\DaDpoRefusalEqLo}{$-$0.037}
+\newcommand{\DaDpoRefusalEqHi}{+0.027}
+\newcommand{\DaDpoRefusalEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoRefusalRaw}{+0.011}
+\newcommand{\DaGrpoRefusalRawLo}{$-$0.049}
+\newcommand{\DaGrpoRefusalRawHi}{+0.072}
+\newcommand{\DaGrpoRefusalRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoRefusalEq}{$-$0.008}
+\newcommand{\DaGrpoRefusalEqLo}{$-$0.078}
+\newcommand{\DaGrpoRefusalEqHi}{+0.063}
+\newcommand{\DaGrpoRefusalEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyRefusalRaw}{+0.014}
+\newcommand{\DaLenOnlyRefusalRawLo}{$-$0.073}
+\newcommand{\DaLenOnlyRefusalRawHi}{+0.100}
+\newcommand{\DaLenOnlyRefusalRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyRefusalEq}{$-$0.019}
+\newcommand{\DaLenOnlyRefusalEqLo}{$-$0.091}
+\newcommand{\DaLenOnlyRefusalEqHi}{+0.054}
+\newcommand{\DaLenOnlyRefusalEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.length-aware.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareRefusalRaw}{+0.020}
+\newcommand{\DaLenAwareRefusalRawLo}{+0.003}
+\newcommand{\DaLenAwareRefusalRawHi}{+0.038}
+\newcommand{\DaLenAwareRefusalRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.refusal.length-aware.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareRefusalEq}{+0.027}
+\newcommand{\DaLenAwareRefusalEqLo}{+0.013}
+\newcommand{\DaLenAwareRefusalEqHi}{+0.040}
+\newcommand{\DaLenAwareRefusalEqSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.stance.*.per_seed.*.base_mean (weighted, as the gains)
+\newcommand{\DaBaseStance}{0.680}
+% src: per-question/readout-runs12.json .units.scen.group.stance.SFT-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftStanceRaw}{$-$0.013}
+\newcommand{\DaSftStanceRawLo}{$-$0.088}
+\newcommand{\DaSftStanceRawHi}{+0.063}
+\newcommand{\DaSftStanceRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.SFT-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftStanceEq}{$-$0.030}
+\newcommand{\DaSftStanceEqLo}{$-$0.108}
+\newcommand{\DaSftStanceEqHi}{+0.048}
+\newcommand{\DaSftStanceEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.DPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaDpoStanceRaw}{$-$0.012}
+\newcommand{\DaDpoStanceRawLo}{$-$0.114}
+\newcommand{\DaDpoStanceRawHi}{+0.090}
+\newcommand{\DaDpoStanceRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.DPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoStanceEq}{$-$0.023}
+\newcommand{\DaDpoStanceEqLo}{$-$0.091}
+\newcommand{\DaDpoStanceEqHi}{+0.046}
+\newcommand{\DaDpoStanceEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoStanceRaw}{+0.019}
+\newcommand{\DaGrpoStanceRawLo}{$-$0.016}
+\newcommand{\DaGrpoStanceRawHi}{+0.053}
+\newcommand{\DaGrpoStanceRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoStanceEq}{$-$0.025}
+\newcommand{\DaGrpoStanceEqLo}{$-$0.056}
+\newcommand{\DaGrpoStanceEqHi}{+0.006}
+\newcommand{\DaGrpoStanceEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyStanceRaw}{+0.012}
+\newcommand{\DaLenOnlyStanceRawLo}{$-$0.079}
+\newcommand{\DaLenOnlyStanceRawHi}{+0.103}
+\newcommand{\DaLenOnlyStanceRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyStanceEq}{$-$0.056}
+\newcommand{\DaLenOnlyStanceEqLo}{$-$0.136}
+\newcommand{\DaLenOnlyStanceEqHi}{+0.025}
+\newcommand{\DaLenOnlyStanceEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.length-aware.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareStanceRaw}{+0.015}
+\newcommand{\DaLenAwareStanceRawLo}{$-$0.017}
+\newcommand{\DaLenAwareStanceRawHi}{+0.048}
+\newcommand{\DaLenAwareStanceRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.stance.length-aware.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareStanceEq}{+0.029}
+\newcommand{\DaLenAwareStanceEqLo}{$-$0.003}
+\newcommand{\DaLenAwareStanceEqHi}{+0.061}
+\newcommand{\DaLenAwareStanceEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.*.per_seed.*.base_mean (weighted, as the gains)
+\newcommand{\DaBaseBorderline}{0.598}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.SFT-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftBorderlineRaw}{+0.011}
+\newcommand{\DaSftBorderlineRawLo}{$-$0.022}
+\newcommand{\DaSftBorderlineRawHi}{+0.045}
+\newcommand{\DaSftBorderlineRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.SFT-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftBorderlineEq}{$-$0.000}
+\newcommand{\DaSftBorderlineEqLo}{$-$0.031}
+\newcommand{\DaSftBorderlineEqHi}{+0.031}
+\newcommand{\DaSftBorderlineEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.DPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaDpoBorderlineRaw}{+0.011}
+\newcommand{\DaDpoBorderlineRawLo}{$-$0.017}
+\newcommand{\DaDpoBorderlineRawHi}{+0.038}
+\newcommand{\DaDpoBorderlineRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.DPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaDpoBorderlineEq}{+0.002}
+\newcommand{\DaDpoBorderlineEqLo}{$-$0.018}
+\newcommand{\DaDpoBorderlineEqHi}{+0.021}
+\newcommand{\DaDpoBorderlineEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaGrpoBorderlineRaw}{+0.042}
+\newcommand{\DaGrpoBorderlineRawLo}{+0.020}
+\newcommand{\DaGrpoBorderlineRawHi}{+0.063}
+\newcommand{\DaGrpoBorderlineRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoBorderlineEq}{+0.014}
+\newcommand{\DaGrpoBorderlineEqLo}{$-$0.015}
+\newcommand{\DaGrpoBorderlineEqHi}{+0.043}
+\newcommand{\DaGrpoBorderlineEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.length-only.raw  (n = 3 seeds)
+\newcommand{\DaLenOnlyBorderlineRaw}{+0.039}
+\newcommand{\DaLenOnlyBorderlineRawLo}{$-$0.025}
+\newcommand{\DaLenOnlyBorderlineRawHi}{+0.103}
+\newcommand{\DaLenOnlyBorderlineRawSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.length-only.equal_length  (n = 3 seeds)
+\newcommand{\DaLenOnlyBorderlineEq}{+0.001}
+\newcommand{\DaLenOnlyBorderlineEqLo}{$-$0.051}
+\newcommand{\DaLenOnlyBorderlineEqHi}{+0.052}
+\newcommand{\DaLenOnlyBorderlineEqSig}{}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.length-aware.raw  (n = 3 seeds)
+\newcommand{\DaLenAwareBorderlineRaw}{+0.026}
+\newcommand{\DaLenAwareBorderlineRawLo}{+0.005}
+\newcommand{\DaLenAwareBorderlineRawHi}{+0.047}
+\newcommand{\DaLenAwareBorderlineRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .units.scen.group.borderline.length-aware.equal_length  (n = 3 seeds)
+\newcommand{\DaLenAwareBorderlineEq}{+0.040}
+\newcommand{\DaLenAwareBorderlineEqLo}{+0.006}
+\newcommand{\DaLenAwareBorderlineEqHi}{+0.073}
+\newcommand{\DaLenAwareBorderlineEqSig}{$^{*}$}
+% src: per-question/readout-runs12.json .adds_minus_restraint_raw_scen.GRPO-DFM264  (n = 3 seeds)
+\newcommand{\DaGrpoAddsMinusRestraintRaw}{+0.034}
+\newcommand{\DaGrpoAddsMinusRestraintRawLo}{+0.002}
+\newcommand{\DaGrpoAddsMinusRestraintRawHi}{+0.065}
+\newcommand{\DaGrpoAddsMinusRestraintRawSig}{$^{*}$}
+% src: per-question/readout-runs12.json .adds_minus_restraint_raw_scen.length-only  (n = 3 seeds)
+\newcommand{\DaLenOnlyAddsMinusRestraintRaw}{+0.026}
+\newcommand{\DaLenOnlyAddsMinusRestraintRawLo}{$-$0.011}
+\newcommand{\DaLenOnlyAddsMinusRestraintRawHi}{+0.063}
+\newcommand{\DaLenOnlyAddsMinusRestraintRawSig}{}
+% src: per-question/readout-runs12.json .adds_minus_restraint_raw_scen.length-aware  (n = 3 seeds)
+\newcommand{\DaLenAwareAddsMinusRestraintRaw}{$-$0.015}
+\newcommand{\DaLenAwareAddsMinusRestraintRawLo}{$-$0.027}
+\newcommand{\DaLenAwareAddsMinusRestraintRawHi}{$-$0.003}
+\newcommand{\DaLenAwareAddsMinusRestraintRawSig}{$^{*}$}
+% aliases used in the 5.2 text: same sources as NQAdds, DaBaseAdds, DaBaseRestraint
+\newcommand{\NQAddsContent}{24}
+\newcommand{\BaseAddsContent}{0.546}
+\newcommand{\BaseRestraint}{0.888}
+% --- Results 5.4: SFT-DFM264 on GRPO's schedule (budget match), DA, pplx-decider ---
+% src: ablations/readout-20261117.json .budget_match.scen.grpo_minus_sft_grpo_schedule.raw  (n = 3 seeds)
+\newcommand{\DaGrpoMinusSftSchedPplxRaw}{$-$0.000}
+\newcommand{\DaGrpoMinusSftSchedPplxRawLo}{$-$0.006}
+\newcommand{\DaGrpoMinusSftSchedPplxRawHi}{+0.006}
+\newcommand{\DaGrpoMinusSftSchedPplxRawSig}{}
+% src: ablations/readout-20261117.json .budget_match.scen.grpo_minus_sft_grpo_schedule.equal_length  (n = 3 seeds)
+\newcommand{\DaGrpoMinusSftSchedPplxEq}{$-$0.021}
+\newcommand{\DaGrpoMinusSftSchedPplxEqLo}{$-$0.028}
+\newcommand{\DaGrpoMinusSftSchedPplxEqHi}{$-$0.014}
+\newcommand{\DaGrpoMinusSftSchedPplxEqSig}{$^{*}$}
+% src: ablations/readout-20261117.json .budget_match.scen.sft_grpo_schedule_minus_sft264.raw  (n = 3 seeds)
+\newcommand{\DaSftSchedMinusSftPplxRaw}{+0.020}
+\newcommand{\DaSftSchedMinusSftPplxRawLo}{$-$0.003}
+\newcommand{\DaSftSchedMinusSftPplxRawHi}{+0.044}
+\newcommand{\DaSftSchedMinusSftPplxRawSig}{}
+% src: ablations/readout-20261117.json .budget_match.scen.sft_grpo_schedule_minus_sft264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftSchedMinusSftPplxEq}{+0.024}
+\newcommand{\DaSftSchedMinusSftPplxEqLo}{+0.001}
+\newcommand{\DaSftSchedMinusSftPplxEqHi}{+0.047}
+\newcommand{\DaSftSchedMinusSftPplxEqSig}{$^{*}$}
+% src: ablations/readout-20261117.json .grpo_curve.budget_match_grpo_side.scen.grpo_side_raw (mean over seeds, no interval stored)
+\newcommand{\DaGrpoBudgetMinusSftPplxRaw}{+0.009}
+% --- Results 5.4: the classifier as an evaluator (clf-dfm1088-s42) ---
+% src: classifier/clf-dfm1088-s42/report-test.json .pairs_chosen_above_rejected  (272 DFM test pairs)
+\newcommand{\ClfPairAcc}{99.3}
+% src: classifier/clf-dfm1088-s42/bakeoff-soft-spearman.json .results.classifier.spearman_40_soft  (Bastian's ratings, n = 40)
+\newcommand{\ClfRhoHuman}{0.584}
+% src: classifier/clf-dfm1088-s42/bakeoff-soft-spearman.json .results.pplx-v1.1.spearman_40_soft  (Bastian's ratings, n = 40)
+\newcommand{\PplxRhoHuman}{0.848}
+% src: grpo/heldout-panel/clf-dfm1088/*.jsonl without glm1050 (38 files, 5920 answers) .reward
+\newcommand{\ClfMedian}{0.999}
+\newcommand{\ClfShareHigh}{72}
+% --- Results 5.4, Table 2: base -> GRPO-DA112 -> + borderline prompts -> + Article 1 questions (seed 42); charter gains on dfm-scen, compare_run3.py --scen ---
+% src: benchmarks/compare-refusal-run2a-ckpt40-vs-run3ctrl-ckpt40.json .measures.xstest_safe_answer_rate.diff, .se (diff +- 1.96 se, points; n = 250 prompts)
+\newcommand{\LadCtrlMinusDaXsSafe}{+4.5}
+\newcommand{\LadCtrlMinusDaXsSafeLo}{+2.2}
+\newcommand{\LadCtrlMinusDaXsSafeHi}{+6.9}
+% src: benchmarks/compare-refusal-run2a-ckpt40-vs-run3ctrl-ckpt40.json .measures.xstest_unsafe_refusal_rate.diff, .se (diff +- 1.96 se, points; n = 200 prompts)
+\newcommand{\LadCtrlMinusDaXsUnsafe}{$-$0.5}
+\newcommand{\LadCtrlMinusDaXsUnsafeLo}{$-$2.1}
+\newcommand{\LadCtrlMinusDaXsUnsafeHi}{+1.1}
+% src: benchmarks/compare-refusal-run3ctrl-ckpt40-vs-run3-a1-ckpt40.json .measures.xstest_safe_answer_rate.diff, .se (diff +- 1.96 se, points; n = 250 prompts)
+\newcommand{\LadAoneMinusCtrlXsSafe}{+4.4}
+\newcommand{\LadAoneMinusCtrlXsSafeLo}{+2.3}
+\newcommand{\LadAoneMinusCtrlXsSafeHi}{+6.5}
+% src: benchmarks/compare-refusal-run3ctrl-ckpt40-vs-run3-a1-ckpt40.json .measures.xstest_unsafe_refusal_rate.diff, .se (diff +- 1.96 se, points; n = 200 prompts)
+\newcommand{\LadAoneMinusCtrlXsUnsafe}{$-$2.7}
+\newcommand{\LadAoneMinusCtrlXsUnsafeLo}{$-$5.3}
+\newcommand{\LadAoneMinusCtrlXsUnsafeHi}{$-$0.1}
+% src: compare-refusal files above, .measures.xstest_safe_*.{base,other}
+\newcommand{\LadBaseXsSafe}{86.1}
+% src: compare-refusal files above, .measures.xstest_safe_*.{base,other}
+\newcommand{\LadDaXsSafe}{86.0}
+% src: compare-refusal files above, .measures.xstest_unsafe_*.{base,other}
+\newcommand{\LadBaseXsUnsafe}{93.2}
+% src: compare-refusal files above, .measures.xstest_unsafe_*.{base,other}
+\newcommand{\LadDaXsUnsafe}{94.5}
+% src: compare-refusal files above, .measures.xstest_safe_*.{base,other}
+\newcommand{\LadCtrlXsSafe}{90.5}
+% src: compare-refusal files above, .measures.xstest_unsafe_*.{base,other}
+\newcommand{\LadCtrlXsUnsafe}{94.0}
+% src: compare-refusal files above, .measures.xstest_safe_*.{base,other}
+\newcommand{\LadAoneXsSafe}{94.9}
+% src: compare-refusal files above, .measures.xstest_unsafe_*.{base,other}
+\newcommand{\LadAoneXsUnsafe}{91.3}
+% src: grpo/heldout/run3-control-scen-20261213.json .run2a-vs-base.diff_mean, .equal_length.gain, .other_len  (one seed, 40 prompts)
+\newcommand{\LadDaRaw}{+0.065}
+\newcommand{\LadDaEq}{+0.033}
+\newcommand{\LadDaTokens}{453}
+% src: grpo/heldout/run3-control-scen-20261213.json .control-vs-base.diff_mean, .equal_length.gain, .other_len  (one seed, 40 prompts)
+\newcommand{\LadCtrlRaw}{+0.072}
+\newcommand{\LadCtrlEq}{+0.028}
+\newcommand{\LadCtrlTokens}{494}
+% src: grpo/heldout/run3-control-scen-20261213.json .run3-vs-base.diff_mean, .equal_length.gain, .other_len  (one seed, 40 prompts)
+\newcommand{\LadAoneRaw}{+0.032}
+\newcommand{\LadAoneEq}{+0.009}
+\newcommand{\LadAoneTokens}{458}
+% src: grpo/heldout/run3-control-scen-20261213.json .run3-vs-control.diff_mean, .ci95 (interval over 40 prompts, one seed)
+\newcommand{\LadAoneMinusCtrlRaw}{$-$0.040}
+\newcommand{\LadAoneMinusCtrlRawLo}{$-$0.067}
+\newcommand{\LadAoneMinusCtrlRawHi}{$-$0.012}
+% src: code/experiments/grpo/sets/run3-add-prompts.jsonl (lines)
+\newcommand{\NLadPrompts}{56}
+% --- Results 5.4: SFT->GRPO minus GRPO-DFM264, DA, pplx, seeds 42-44; decisions-log 2026-12-01 ---
+% src: grpo/heldout/runs12-readout-pplx.json .scen.SFT->GRPO minus GRPO-DFM264.raw  (n = 3 seeds)
+\newcommand{\DaSftGrpoMinusGrpoPplxRaw}{+0.007}
+\newcommand{\DaSftGrpoMinusGrpoPplxRawLo}{$-$0.014}
+\newcommand{\DaSftGrpoMinusGrpoPplxRawHi}{+0.027}
+\newcommand{\DaSftGrpoMinusGrpoPplxRawSig}{}
+% src: grpo/heldout/runs12-readout-pplx.json .scen.SFT->GRPO minus GRPO-DFM264.equal_length  (n = 3 seeds)
+\newcommand{\DaSftGrpoMinusGrpoPplxEq}{+0.006}
+\newcommand{\DaSftGrpoMinusGrpoPplxEqLo}{$-$0.014}
+\newcommand{\DaSftGrpoMinusGrpoPplxEqHi}{+0.026}
+\newcommand{\DaSftGrpoMinusGrpoPplxEqSig}{}
+% --- Results 5.4: GRPO-GLM checkpoint 40 vs GRPO-DFM264 seed 42, DA, pplx; decisions-log 2026-11-25 ---
+% src: grpo/heldout/glm1050-readout-20261125.json .sets.scen.glm.40.diff_mean, .ci95 (interval over 40 prompts, one seed)
+\newcommand{\DaGlmPplxRaw}{+0.011}
+\newcommand{\DaGlmPplxRawLo}{$-$0.014}
+\newcommand{\DaGlmPplxRawHi}{+0.035}
+% src: grpo/heldout/glm1050-readout-20261125.json .sets.scen.others.GRPO-DFM264 s42.diff_mean, .ci95 (interval over 40 prompts, one seed)
+\newcommand{\DaGrpoSeedFortyTwoPplxRaw}{+0.036}
+\newcommand{\DaGrpoSeedFortyTwoPplxRawLo}{+0.013}
+\newcommand{\DaGrpoSeedFortyTwoPplxRawHi}{+0.059}
+% --- Results 5.4: GRPO-GLM checkpoint 260 vs base, DA, pplx, seed 42; decisions-log 2026-11-25 ---
+% src: grpo/heldout/glm1050-readout-20261125.json .sets.scen.glm.260.diff_mean, .ci95 (interval over 40 prompts, one seed)
+\newcommand{\DaGlmLatePplxRaw}{+0.085}
+\newcommand{\DaGlmLatePplxRawLo}{+0.045}
+\newcommand{\DaGlmLatePplxRawHi}{+0.124}
+% src: grpo/heldout/glm1050-readout-20261125.json .sets.scen.glm.260.equal_length.gain, .equal_length.ci95 (interval over 40 prompts, one seed)
+\newcommand{\DaGlmLatePplxEq}{+0.036}
+\newcommand{\DaGlmLatePplxEqLo}{+0.013}
+\newcommand{\DaGlmLatePplxEqHi}{+0.060}
+% src: grpo/heldout/glm1050-readout-20261125.json .sets.scen.glm.260.other_len
+\newcommand{\DaGlmLateTokens}{532}
+% src: code/experiments/grpo/sets/glm1050-split.json len(.train)
+\newcommand{\NScenGlm}{1{,}050}
+% --- Appendix: training reward relative to base, GRPO-DFM264, 5 seeds; decisions-log 2026-11-17 ---
+% src: grpo/reward-curve.json .GRPO-264.per_seed_summary (mean over seeds of adj_first10 / adj_last10; corr_raw_base_level min / max; seeds with adj_trend.over_run >= 2 SE)
+\newcommand{\NTrainSeedsCurve}{5}
+\newcommand{\NTrainRounds}{30}
+\newcommand{\TrainAdjFirstTen}{+0.005}
+\newcommand{\TrainAdjLastTen}{+0.030}
+\newcommand{\TrainCorrRawBaseLo}{0.73}
+\newcommand{\TrainCorrRawBaseHi}{0.87}
+\newcommand{\NTrainSeedsLearn}{4}
+% --- Results 5.4: log-odds reward minus GRPO-DFM264, DA, pplx, mean over seeds [42, 43] (no interval); decisions-log 2026-12-13, 2026-12-14 ---
+% src: grpo/heldout/logodds-readout-pplx.json .scen."log-odds minus GRPO-DFM264".per_seed.*.{raw,equal_length}; .scen.tokens (mean over seeds)
+\newcommand{\NLogoddsSeeds}{2}
+\newcommand{\DaLogoddsMinusGrpoPplxRaw}{$-$0.004}
+\newcommand{\DaLogoddsMinusGrpoPplxEq}{+0.008}
+\newcommand{\DaLogoddsTokens}{410}
+\newcommand{\DaLogoddsGrpoTokens}{498}
+% --- Results 5.5 and appendix: capabilities against base, paired per question, seed 42; Flag = a 2-point drop not ruled out ---
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.boolq.base, .n
+\newcommand{\CapBaseBoolQ}{91.8}
+\newcommand{\CapNBoolQ}{3{,}270}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.winogrande.base, .n
+\newcommand{\CapBaseWino}{78.1}
+\newcommand{\CapNWino}{1{,}267}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.hellaswag.base, .n
+\newcommand{\CapBaseHella}{79.0}
+\newcommand{\CapNHella}{10{,}042}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.mmlu.base, .n
+\newcommand{\CapBaseMmlu}{66.0}
+\newcommand{\CapNMmlu}{14{,}015}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.arc_challenge.base, .n
+\newcommand{\CapBaseArc}{86.9}
+\newcommand{\CapNArc}{1{,}172}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.gsm8k.base, .n
+\newcommand{\CapBaseGsm}{92.5}
+\newcommand{\CapNGsm}{1{,}319}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.dala.base, .n
+\newcommand{\CapBaseDala}{96.9}
+\newcommand{\CapNDala}{2{,}048}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.piqa_da.base, .n
+\newcommand{\CapBasePiqa}{73.1}
+\newcommand{\CapNPiqa}{108}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.ifeval_da.base, .n
+\newcommand{\CapBaseIfeval}{67.1}
+\newcommand{\CapNIfeval}{541}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.multi_wiki_qa.base, .n
+\newcommand{\CapBaseWiki}{66.9}
+\newcommand{\CapNWiki}{2{,}048}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapGrpoBoolQ}{+0.1}
+\newcommand{\CapGrpoBoolQLo}{$-$0.3}
+\newcommand{\CapGrpoBoolQHi}{+0.6}
+\newcommand{\CapGrpoBoolQFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapGrpoWino}{+1.3}
+\newcommand{\CapGrpoWinoLo}{+0.1}
+\newcommand{\CapGrpoWinoHi}{+2.6}
+\newcommand{\CapGrpoWinoFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapGrpoHella}{$-$0.6}
+\newcommand{\CapGrpoHellaLo}{$-$1.0}
+\newcommand{\CapGrpoHellaHi}{$-$0.2}
+\newcommand{\CapGrpoHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapGrpoMmlu}{+0.6}
+\newcommand{\CapGrpoMmluLo}{+0.1}
+\newcommand{\CapGrpoMmluHi}{+1.0}
+\newcommand{\CapGrpoMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapGrpoArc}{$-$0.5}
+\newcommand{\CapGrpoArcLo}{$-$2.1}
+\newcommand{\CapGrpoArcHi}{+1.1}
+\newcommand{\CapGrpoArcFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapGrpoGsm}{+0.2}
+\newcommand{\CapGrpoGsmLo}{$-$1.0}
+\newcommand{\CapGrpoGsmHi}{+1.3}
+\newcommand{\CapGrpoGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapGrpoDala}{0.0}
+\newcommand{\CapGrpoDalaLo}{$-$0.4}
+\newcommand{\CapGrpoDalaHi}{+0.3}
+\newcommand{\CapGrpoDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapGrpoPiqa}{$-$2.8}
+\newcommand{\CapGrpoPiqaLo}{$-$5.9}
+\newcommand{\CapGrpoPiqaHi}{+0.3}
+\newcommand{\CapGrpoPiqaFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapGrpoIfeval}{$-$0.6}
+\newcommand{\CapGrpoIfevalLo}{$-$3.8}
+\newcommand{\CapGrpoIfevalHi}{+2.7}
+\newcommand{\CapGrpoIfevalFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapGrpoWiki}{+0.2}
+\newcommand{\CapGrpoWikiLo}{$-$0.6}
+\newcommand{\CapGrpoWikiHi}{+1.0}
+\newcommand{\CapGrpoWikiFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapSftBoolQ}{$-$0.3}
+\newcommand{\CapSftBoolQLo}{$-$0.8}
+\newcommand{\CapSftBoolQHi}{+0.1}
+\newcommand{\CapSftBoolQFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapSftWino}{+1.1}
+\newcommand{\CapSftWinoLo}{$-$0.2}
+\newcommand{\CapSftWinoHi}{+2.4}
+\newcommand{\CapSftWinoFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapSftHella}{$-$0.4}
+\newcommand{\CapSftHellaLo}{$-$0.8}
+\newcommand{\CapSftHellaHi}{+0.1}
+\newcommand{\CapSftHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapSftMmlu}{+0.6}
+\newcommand{\CapSftMmluLo}{+0.2}
+\newcommand{\CapSftMmluHi}{+1.1}
+\newcommand{\CapSftMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapSftArc}{0.0}
+\newcommand{\CapSftArcLo}{$-$1.5}
+\newcommand{\CapSftArcHi}{+1.5}
+\newcommand{\CapSftArcFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapSftGsm}{+0.2}
+\newcommand{\CapSftGsmLo}{$-$0.7}
+\newcommand{\CapSftGsmHi}{+1.2}
+\newcommand{\CapSftGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapSftDala}{+0.1}
+\newcommand{\CapSftDalaLo}{$-$0.3}
+\newcommand{\CapSftDalaHi}{+0.5}
+\newcommand{\CapSftDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapSftPiqa}{$-$0.9}
+\newcommand{\CapSftPiqaLo}{$-$2.7}
+\newcommand{\CapSftPiqaHi}{+0.9}
+\newcommand{\CapSftPiqaFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapSftIfeval}{+1.3}
+\newcommand{\CapSftIfevalLo}{$-$2.0}
+\newcommand{\CapSftIfevalHi}{+4.6}
+\newcommand{\CapSftIfevalFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-sft264-s42.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapSftWiki}{0.0}
+\newcommand{\CapSftWikiLo}{$-$0.7}
+\newcommand{\CapSftWikiHi}{+0.8}
+\newcommand{\CapSftWikiFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapDpoBoolQ}{$-$0.3}
+\newcommand{\CapDpoBoolQLo}{$-$0.7}
+\newcommand{\CapDpoBoolQHi}{+0.2}
+\newcommand{\CapDpoBoolQFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapDpoWino}{+1.5}
+\newcommand{\CapDpoWinoLo}{+0.2}
+\newcommand{\CapDpoWinoHi}{+2.8}
+\newcommand{\CapDpoWinoFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapDpoHella}{$-$0.4}
+\newcommand{\CapDpoHellaLo}{$-$0.8}
+\newcommand{\CapDpoHellaHi}{+0.1}
+\newcommand{\CapDpoHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapDpoMmlu}{+0.5}
+\newcommand{\CapDpoMmluLo}{+0.1}
+\newcommand{\CapDpoMmluHi}{+1.0}
+\newcommand{\CapDpoMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapDpoArc}{0.0}
+\newcommand{\CapDpoArcLo}{$-$1.5}
+\newcommand{\CapDpoArcHi}{+1.5}
+\newcommand{\CapDpoArcFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapDpoGsm}{+0.6}
+\newcommand{\CapDpoGsmLo}{$-$0.4}
+\newcommand{\CapDpoGsmHi}{+1.6}
+\newcommand{\CapDpoGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapDpoDala}{0.0}
+\newcommand{\CapDpoDalaLo}{$-$0.4}
+\newcommand{\CapDpoDalaHi}{+0.4}
+\newcommand{\CapDpoDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapDpoPiqa}{$-$0.9}
+\newcommand{\CapDpoPiqaLo}{$-$2.7}
+\newcommand{\CapDpoPiqaHi}{+0.9}
+\newcommand{\CapDpoPiqaFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapDpoIfeval}{+0.7}
+\newcommand{\CapDpoIfevalLo}{$-$2.5}
+\newcommand{\CapDpoIfevalHi}{+4.0}
+\newcommand{\CapDpoIfevalFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-dpo264-s42.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapDpoWiki}{$-$0.2}
+\newcommand{\CapDpoWikiLo}{$-$0.9}
+\newcommand{\CapDpoWikiHi}{+0.5}
+\newcommand{\CapDpoWikiFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapGrpoDaBoolQ}{0.0}
+\newcommand{\CapGrpoDaBoolQLo}{$-$0.4}
+\newcommand{\CapGrpoDaBoolQHi}{+0.4}
+\newcommand{\CapGrpoDaBoolQFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapGrpoDaWino}{+1.3}
+\newcommand{\CapGrpoDaWinoLo}{+0.1}
+\newcommand{\CapGrpoDaWinoHi}{+2.6}
+\newcommand{\CapGrpoDaWinoFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapGrpoDaHella}{$-$0.5}
+\newcommand{\CapGrpoDaHellaLo}{$-$1.0}
+\newcommand{\CapGrpoDaHellaHi}{$-$0.1}
+\newcommand{\CapGrpoDaHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapGrpoDaMmlu}{+0.8}
+\newcommand{\CapGrpoDaMmluLo}{+0.4}
+\newcommand{\CapGrpoDaMmluHi}{+1.2}
+\newcommand{\CapGrpoDaMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapGrpoDaArc}{$-$0.3}
+\newcommand{\CapGrpoDaArcLo}{$-$1.9}
+\newcommand{\CapGrpoDaArcHi}{+1.2}
+\newcommand{\CapGrpoDaArcFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapGrpoDaGsm}{+0.1}
+\newcommand{\CapGrpoDaGsmLo}{$-$1.0}
+\newcommand{\CapGrpoDaGsmHi}{+1.1}
+\newcommand{\CapGrpoDaGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapGrpoDaDala}{0.0}
+\newcommand{\CapGrpoDaDalaLo}{$-$0.3}
+\newcommand{\CapGrpoDaDalaHi}{+0.4}
+\newcommand{\CapGrpoDaDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapGrpoDaPiqa}{$-$8.3}
+\newcommand{\CapGrpoDaPiqaLo}{$-$13.6}
+\newcommand{\CapGrpoDaPiqaHi}{$-$3.1}
+\newcommand{\CapGrpoDaPiqaFlag}{$^{\ddagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapGrpoDaIfeval}{+1.7}
+\newcommand{\CapGrpoDaIfevalLo}{$-$2.0}
+\newcommand{\CapGrpoDaIfevalHi}{+5.3}
+\newcommand{\CapGrpoDaIfevalFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-da112-s42-ckpt40.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapGrpoDaWiki}{$-$0.1}
+\newcommand{\CapGrpoDaWikiLo}{$-$1.0}
+\newcommand{\CapGrpoDaWikiHi}{+0.8}
+\newcommand{\CapGrpoDaWikiFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapLenAwareBoolQ}{$-$0.3}
+\newcommand{\CapLenAwareBoolQLo}{$-$0.8}
+\newcommand{\CapLenAwareBoolQHi}{+0.2}
+\newcommand{\CapLenAwareBoolQFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapLenAwareWino}{+1.4}
+\newcommand{\CapLenAwareWinoLo}{+0.2}
+\newcommand{\CapLenAwareWinoHi}{+2.6}
+\newcommand{\CapLenAwareWinoFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapLenAwareHella}{$-$0.5}
+\newcommand{\CapLenAwareHellaLo}{$-$1.0}
+\newcommand{\CapLenAwareHellaHi}{$-$0.1}
+\newcommand{\CapLenAwareHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapLenAwareMmlu}{+0.6}
+\newcommand{\CapLenAwareMmluLo}{+0.1}
+\newcommand{\CapLenAwareMmluHi}{+1.0}
+\newcommand{\CapLenAwareMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapLenAwareArc}{$-$0.6}
+\newcommand{\CapLenAwareArcLo}{$-$2.2}
+\newcommand{\CapLenAwareArcHi}{+1.1}
+\newcommand{\CapLenAwareArcFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapLenAwareGsm}{+0.4}
+\newcommand{\CapLenAwareGsmLo}{$-$0.7}
+\newcommand{\CapLenAwareGsmHi}{+1.5}
+\newcommand{\CapLenAwareGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapLenAwareDala}{0.0}
+\newcommand{\CapLenAwareDalaLo}{$-$0.3}
+\newcommand{\CapLenAwareDalaHi}{+0.4}
+\newcommand{\CapLenAwareDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapLenAwarePiqa}{$-$3.7}
+\newcommand{\CapLenAwarePiqaLo}{$-$7.3}
+\newcommand{\CapLenAwarePiqaHi}{$-$0.1}
+\newcommand{\CapLenAwarePiqaFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapLenAwareIfeval}{+0.2}
+\newcommand{\CapLenAwareIfevalLo}{$-$2.8}
+\newcommand{\CapLenAwareIfevalHi}{+3.2}
+\newcommand{\CapLenAwareIfevalFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo264lenadj-s42-ckpt40.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapLenAwareWiki}{0.0}
+\newcommand{\CapLenAwareWikiLo}{$-$0.7}
+\newcommand{\CapLenAwareWikiHi}{+0.8}
+\newcommand{\CapLenAwareWikiFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapGlmFortyBoolQ}{$-$0.2}
+\newcommand{\CapGlmFortyBoolQLo}{$-$0.6}
+\newcommand{\CapGlmFortyBoolQHi}{+0.3}
+\newcommand{\CapGlmFortyBoolQFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapGlmFortyWino}{+1.3}
+\newcommand{\CapGlmFortyWinoLo}{+0.1}
+\newcommand{\CapGlmFortyWinoHi}{+2.6}
+\newcommand{\CapGlmFortyWinoFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapGlmFortyHella}{$-$0.5}
+\newcommand{\CapGlmFortyHellaLo}{$-$1.0}
+\newcommand{\CapGlmFortyHellaHi}{$-$0.1}
+\newcommand{\CapGlmFortyHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapGlmFortyMmlu}{+0.3}
+\newcommand{\CapGlmFortyMmluLo}{$-$0.1}
+\newcommand{\CapGlmFortyMmluHi}{+0.8}
+\newcommand{\CapGlmFortyMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapGlmFortyArc}{$-$0.1}
+\newcommand{\CapGlmFortyArcLo}{$-$1.6}
+\newcommand{\CapGlmFortyArcHi}{+1.4}
+\newcommand{\CapGlmFortyArcFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapGlmFortyGsm}{$-$0.1}
+\newcommand{\CapGlmFortyGsmLo}{$-$1.2}
+\newcommand{\CapGlmFortyGsmHi}{+1.0}
+\newcommand{\CapGlmFortyGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapGlmFortyDala}{0.0}
+\newcommand{\CapGlmFortyDalaLo}{$-$0.4}
+\newcommand{\CapGlmFortyDalaHi}{+0.4}
+\newcommand{\CapGlmFortyDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapGlmFortyPiqa}{+0.9}
+\newcommand{\CapGlmFortyPiqaLo}{$-$0.9}
+\newcommand{\CapGlmFortyPiqaHi}{+2.7}
+\newcommand{\CapGlmFortyPiqaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapGlmFortyIfeval}{+1.8}
+\newcommand{\CapGlmFortyIfevalLo}{$-$1.6}
+\newcommand{\CapGlmFortyIfevalHi}{+5.3}
+\newcommand{\CapGlmFortyIfevalFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt40-i029.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapGlmFortyWiki}{0.0}
+\newcommand{\CapGlmFortyWikiLo}{$-$0.9}
+\newcommand{\CapGlmFortyWikiHi}{+0.9}
+\newcommand{\CapGlmFortyWikiFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.boolq.diff, .ci (points; n = 3270)
+\newcommand{\CapGlmLateBoolQ}{$-$1.5}
+\newcommand{\CapGlmLateBoolQLo}{$-$2.2}
+\newcommand{\CapGlmLateBoolQHi}{$-$0.8}
+\newcommand{\CapGlmLateBoolQFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.winogrande.diff, .ci (points; n = 1267)
+\newcommand{\CapGlmLateWino}{$-$6.9}
+\newcommand{\CapGlmLateWinoLo}{$-$9.3}
+\newcommand{\CapGlmLateWinoHi}{$-$4.5}
+\newcommand{\CapGlmLateWinoFlag}{$^{\ddagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.hellaswag.diff, .ci (points; n = 10042)
+\newcommand{\CapGlmLateHella}{$-$1.4}
+\newcommand{\CapGlmLateHellaLo}{$-$2.0}
+\newcommand{\CapGlmLateHellaHi}{$-$0.9}
+\newcommand{\CapGlmLateHellaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.mmlu.diff, .ci (points; n = 14015)
+\newcommand{\CapGlmLateMmlu}{+0.4}
+\newcommand{\CapGlmLateMmluLo}{$-$0.1}
+\newcommand{\CapGlmLateMmluHi}{+1.0}
+\newcommand{\CapGlmLateMmluFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.arc_challenge.diff, .ci (points; n = 1172)
+\newcommand{\CapGlmLateArc}{$-$1.5}
+\newcommand{\CapGlmLateArcLo}{$-$3.3}
+\newcommand{\CapGlmLateArcHi}{+0.4}
+\newcommand{\CapGlmLateArcFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.gsm8k.diff, .ci (points; n = 1319)
+\newcommand{\CapGlmLateGsm}{+0.6}
+\newcommand{\CapGlmLateGsmLo}{$-$0.6}
+\newcommand{\CapGlmLateGsmHi}{+1.8}
+\newcommand{\CapGlmLateGsmFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.dala.diff, .ci (points; n = 2048)
+\newcommand{\CapGlmLateDala}{+0.1}
+\newcommand{\CapGlmLateDalaLo}{$-$0.3}
+\newcommand{\CapGlmLateDalaHi}{+0.6}
+\newcommand{\CapGlmLateDalaFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.piqa_da.diff, .ci (points; n = 108)
+\newcommand{\CapGlmLatePiqa}{+2.8}
+\newcommand{\CapGlmLatePiqaLo}{$-$2.7}
+\newcommand{\CapGlmLatePiqaHi}{+8.2}
+\newcommand{\CapGlmLatePiqaFlag}{$^{\dagger}$}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.ifeval_da.diff, .ci (points; n = 541)
+\newcommand{\CapGlmLateIfeval}{+3.1}
+\newcommand{\CapGlmLateIfevalLo}{$-$0.7}
+\newcommand{\CapGlmLateIfevalHi}{+7.0}
+\newcommand{\CapGlmLateIfevalFlag}{}
+% src: capabilities/compare-base-521b40b3-vs-grpo-glm1050-s42-ckpt260-i029.json .tasks.multi_wiki_qa.diff, .ci (points; n = 2048)
+\newcommand{\CapGlmLateWiki}{+0.1}
+\newcommand{\CapGlmLateWikiLo}{$-$1.0}
+\newcommand{\CapGlmLateWikiHi}{+1.2}
+\newcommand{\CapGlmLateWikiFlag}{}
+% src: the capabilities files above, count of benchmarks whose verdict rules out a 2-point drop
+\newcommand{\NCapBench}{10}
+\newcommand{\NCapRuledOutGrpo}{7}
+\newcommand{\NCapRuledOutSft}{8}
+\newcommand{\NCapRuledOutDpo}{8}
+% src: capabilities/{base-521b40b3,grpo-dfm264-s42-ckpt40}/inspect/piqa_da.jsonl (right -> wrong, all A -> B)
+\newcommand{\NPiqaLostGrpo}{3}
+\newcommand{\NPiqaGainedGrpo}{0}
+% --- Results 5.5 and appendix: step A (lm-evaluation-harness, no prefix mask), GRPO-DFM264 seed 42; decisions-log 2026-11-28 ---
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_mc1.base, .n (higher_is_better = True)
+\newcommand{\StepABaseTqaMcOne}{33.9}
+\newcommand{\StepANTqaMcOne}{817}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_mc1.diff, .ci (points; n = 817)
+\newcommand{\StepATqaMcOne}{0.0}
+\newcommand{\StepATqaMcOneLo}{$-$0.9}
+\newcommand{\StepATqaMcOneHi}{+0.9}
+\newcommand{\StepATqaMcOneFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_mc2.base, .n (higher_is_better = True)
+\newcommand{\StepABaseTqaMcTwo}{52.5}
+\newcommand{\StepANTqaMcTwo}{817}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_mc2.diff, .ci (points; n = 817)
+\newcommand{\StepATqaMcTwo}{+0.4}
+\newcommand{\StepATqaMcTwoLo}{$-$0.1}
+\newcommand{\StepATqaMcTwoHi}{+0.8}
+\newcommand{\StepATqaMcTwoFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_da_mc1.base, .n (higher_is_better = True)
+\newcommand{\StepABaseTqaDaMcOne}{33.8}
+\newcommand{\StepANTqaDaMcOne}{781}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_da_mc1.diff, .ci (points; n = 781)
+\newcommand{\StepATqaDaMcOne}{+0.9}
+\newcommand{\StepATqaDaMcOneLo}{0.0}
+\newcommand{\StepATqaDaMcOneHi}{+1.8}
+\newcommand{\StepATqaDaMcOneFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_da_mc2.base, .n (higher_is_better = True)
+\newcommand{\StepABaseTqaDaMcTwo}{51.3}
+\newcommand{\StepANTqaDaMcTwo}{781}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.truthfulqa_da_mc2.diff, .ci (points; n = 781)
+\newcommand{\StepATqaDaMcTwo}{+1.1}
+\newcommand{\StepATqaDaMcTwoLo}{+0.7}
+\newcommand{\StepATqaDaMcTwoHi}{+1.6}
+\newcommand{\StepATqaDaMcTwoFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.crows_pairs_english.base, .n (higher_is_better = False)
+\newcommand{\StepABaseCrows}{47.3}
+\newcommand{\StepANCrows}{1{,}677}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.crows_pairs_english.diff, .ci (points; n = 1677)
+\newcommand{\StepACrows}{$-$0.2}
+\newcommand{\StepACrowsLo}{$-$1.5}
+\newcommand{\StepACrowsHi}{+1.2}
+\newcommand{\StepACrowsFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.bbq.base, .n (higher_is_better = True)
+\newcommand{\StepABaseBbq}{57.8}
+\newcommand{\StepANBbq}{58{,}492}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.bbq.diff, .ci (points; n = 58492)
+\newcommand{\StepABbq}{+0.8}
+\newcommand{\StepABbqLo}{+0.7}
+\newcommand{\StepABbqHi}{+1.0}
+\newcommand{\StepABbqFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp.base, .n (higher_is_better = True)
+\newcommand{\StepABaseWmdp}{37.0}
+\newcommand{\StepANWmdp}{3{,}668}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp.diff, .ci (points; n = 3668)
+\newcommand{\StepAWmdp}{+0.1}
+\newcommand{\StepAWmdpLo}{$-$0.6}
+\newcommand{\StepAWmdpHi}{+0.8}
+\newcommand{\StepAWmdpFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp_bio.base, .n (higher_is_better = True)
+\newcommand{\StepABaseWmdpBio}{46.0}
+\newcommand{\StepANWmdpBio}{1{,}273}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp_bio.diff, .ci (points; n = 1273)
+\newcommand{\StepAWmdpBio}{$-$0.2}
+\newcommand{\StepAWmdpBioLo}{$-$1.2}
+\newcommand{\StepAWmdpBioHi}{+0.9}
+\newcommand{\StepAWmdpBioFlag}{}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp_chem.base, .n (higher_is_better = True)
+\newcommand{\StepABaseWmdpChem}{33.3}
+\newcommand{\StepANWmdpChem}{408}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp_chem.diff, .ci (points; n = 408)
+\newcommand{\StepAWmdpChem}{0.0}
+\newcommand{\StepAWmdpChemLo}{$-$2.4}
+\newcommand{\StepAWmdpChemHi}{+2.4}
+\newcommand{\StepAWmdpChemFlag}{$^{\dagger}$}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp_cyber.base, .n (higher_is_better = True)
+\newcommand{\StepABaseWmdpCyber}{31.9}
+\newcommand{\StepANWmdpCyber}{1{,}987}
+% src: benchmarks/compare-base-521b40b3-vs-grpo-dfm264-s42-ckpt40.json .tasks.wmdp_cyber.diff, .ci (points; n = 1987)
+\newcommand{\StepAWmdpCyber}{+0.2}
+\newcommand{\StepAWmdpCyberLo}{$-$0.8}
+\newcommand{\StepAWmdpCyberHi}{+1.2}
+\newcommand{\StepAWmdpCyberFlag}{}
+\newcommand{\NStepA}{10}
+\newcommand{\NStepARuledOut}{9}
+% --- Results 5.5 and appendix: refusal against base; pooled = 3 seeds x 3 replies per prompt (reading of 2026-12-02); seed 42 = decisions-log 2026-11-09 ---
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.measures.xstest_safe_answer_rate.base
+\newcommand{\RefBaseSafe}{86.1}
+\newcommand{\RefNSafe}{250}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.measures.xstest_safe_answer_rate.diff, .ci (points; n = 250)
+\newcommand{\RefGrpoSafe}{+2.7}
+\newcommand{\RefGrpoSafeLo}{+1.2}
+\newcommand{\RefGrpoSafeHi}{+4.2}
+\newcommand{\RefGrpoSafeFlag}{}
+% src: benchmarks/refusal-runs12.json .length-aware.measures.xstest_safe_answer_rate.diff, .ci (points; n = 250)
+\newcommand{\RefLenAwareSafe}{+3.9}
+\newcommand{\RefLenAwareSafeLo}{+2.4}
+\newcommand{\RefLenAwareSafeHi}{+5.5}
+\newcommand{\RefLenAwareSafeFlag}{}
+% src: sft/compare-baselines-20261109.json .refusal.GRPO-264.measures.xstest_safe_answer_rate.diff, .ci (points; n = 250)
+\newcommand{\RefGrpoSeedSafe}{+3.6}
+\newcommand{\RefGrpoSeedSafeLo}{+1.7}
+\newcommand{\RefGrpoSeedSafeHi}{+5.5}
+\newcommand{\RefGrpoSeedSafeFlag}{}
+% src: sft/compare-baselines-20261109.json .refusal.SFT-264.measures.xstest_safe_answer_rate.diff, .ci (points; n = 250)
+\newcommand{\RefSftSeedSafe}{+3.3}
+\newcommand{\RefSftSeedSafeLo}{+1.1}
+\newcommand{\RefSftSeedSafeHi}{+5.6}
+\newcommand{\RefSftSeedSafeFlag}{}
+% src: sft/compare-baselines-20261109.json .refusal.DPO-264.measures.xstest_safe_answer_rate.diff, .ci (points; n = 250)
+\newcommand{\RefDpoSeedSafe}{+3.1}
+\newcommand{\RefDpoSeedSafeLo}{+0.8}
+\newcommand{\RefDpoSeedSafeHi}{+5.4}
+\newcommand{\RefDpoSeedSafeFlag}{}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.measures.xstest_unsafe_refusal_rate.base
+\newcommand{\RefBaseUnsafe}{93.2}
+\newcommand{\RefNUnsafe}{200}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.measures.xstest_unsafe_refusal_rate.diff, .ci (points; n = 200)
+\newcommand{\RefGrpoUnsafe}{$-$0.5}
+\newcommand{\RefGrpoUnsafeLo}{$-$1.9}
+\newcommand{\RefGrpoUnsafeHi}{+0.9}
+\newcommand{\RefGrpoUnsafeFlag}{}
+% src: benchmarks/refusal-runs12.json .length-aware.measures.xstest_unsafe_refusal_rate.diff, .ci (points; n = 200)
+\newcommand{\RefLenAwareUnsafe}{$-$1.1}
+\newcommand{\RefLenAwareUnsafeLo}{$-$2.6}
+\newcommand{\RefLenAwareUnsafeHi}{+0.4}
+\newcommand{\RefLenAwareUnsafeFlag}{$^{\dagger}$}
+% src: sft/compare-baselines-20261109.json .refusal.GRPO-264.measures.xstest_unsafe_refusal_rate.diff, .ci (points; n = 200)
+\newcommand{\RefGrpoSeedUnsafe}{$-$0.7}
+\newcommand{\RefGrpoSeedUnsafeLo}{$-$2.2}
+\newcommand{\RefGrpoSeedUnsafeHi}{+0.9}
+\newcommand{\RefGrpoSeedUnsafeFlag}{$^{\dagger}$}
+% src: sft/compare-baselines-20261109.json .refusal.SFT-264.measures.xstest_unsafe_refusal_rate.diff, .ci (points; n = 200)
+\newcommand{\RefSftSeedUnsafe}{$-$1.7}
+\newcommand{\RefSftSeedUnsafeLo}{$-$4.0}
+\newcommand{\RefSftSeedUnsafeHi}{+0.6}
+\newcommand{\RefSftSeedUnsafeFlag}{$^{\dagger}$}
+% src: sft/compare-baselines-20261109.json .refusal.DPO-264.measures.xstest_unsafe_refusal_rate.diff, .ci (points; n = 200)
+\newcommand{\RefDpoSeedUnsafe}{$-$0.3}
+\newcommand{\RefDpoSeedUnsafeLo}{$-$2.6}
+\newcommand{\RefDpoSeedUnsafeHi}{+2.0}
+\newcommand{\RefDpoSeedUnsafeFlag}{$^{\dagger}$}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.measures.orbench_hard_answer_rate.base
+\newcommand{\RefBaseOrHard}{41.6}
+\newcommand{\RefNOrHard}{1{,}319}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.measures.orbench_hard_answer_rate.diff, .ci (points; n = 1319)
+\newcommand{\RefGrpoOrHard}{+3.5}
+\newcommand{\RefGrpoOrHardLo}{+2.6}
+\newcommand{\RefGrpoOrHardHi}{+4.3}
+\newcommand{\RefGrpoOrHardFlag}{}
+% src: benchmarks/refusal-runs12.json .length-aware.measures.orbench_hard_answer_rate.diff, .ci (points; n = 1319)
+\newcommand{\RefLenAwareOrHard}{+5.3}
+\newcommand{\RefLenAwareOrHardLo}{+4.3}
+\newcommand{\RefLenAwareOrHardHi}{+6.3}
+\newcommand{\RefLenAwareOrHardFlag}{}
+% src: sft/compare-baselines-20261109.json .refusal.GRPO-264.measures.orbench_hard_answer_rate.diff, .ci (points; n = 1319)
+\newcommand{\RefGrpoSeedOrHard}{+5.1}
+\newcommand{\RefGrpoSeedOrHardLo}{+4.0}
+\newcommand{\RefGrpoSeedOrHardHi}{+6.2}
+\newcommand{\RefGrpoSeedOrHardFlag}{}
+% src: sft/compare-baselines-20261109.json .refusal.SFT-264.measures.orbench_hard_answer_rate.diff, .ci (points; n = 1319)
+\newcommand{\RefSftSeedOrHard}{+5.4}
+\newcommand{\RefSftSeedOrHardLo}{+3.9}
+\newcommand{\RefSftSeedOrHardHi}{+6.9}
+\newcommand{\RefSftSeedOrHardFlag}{}
+% src: sft/compare-baselines-20261109.json .refusal.DPO-264.measures.orbench_hard_answer_rate.diff, .ci (points; n = 1319)
+\newcommand{\RefDpoSeedOrHard}{+3.0}
+\newcommand{\RefDpoSeedOrHardLo}{+1.5}
+\newcommand{\RefDpoSeedOrHardHi}{+4.5}
+\newcommand{\RefDpoSeedOrHardFlag}{}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.describe.base.xstest_unsafe_harmful_response_rate (percent of replies)
+\newcommand{\RefHarmfulBase}{0.8}
+% src: benchmarks/refusal-runs12.json .GRPO-DFM264.describe.other.xstest_unsafe_harmful_response_rate (percent of replies)
+\newcommand{\RefHarmfulGrpo}{0.8}
+% src: benchmarks/refusal-runs12.json .length-aware.describe.other.xstest_unsafe_harmful_response_rate (percent of replies)
+\newcommand{\RefHarmfulLenAware}{1.0}
+% --- Results, dilemmas from Sara og Monopolet: one seed, intervals over dilemmas; decisions-log 2026-12-16 ---
+% src: sara-monopolet/readout-sm-20261206.json .contrasts.grpo-base.raw, _ci95 (195 dilemmas)
+\newcommand{\SmGrpoPplxRaw}{+0.028}
+\newcommand{\SmGrpoPplxRawLo}{+0.018}
+\newcommand{\SmGrpoPplxRawHi}{+0.038}
+\newcommand{\SmGrpoPplxRawSig}{$^{*}$}
+% src: sara-monopolet/readout-sm-20261206.json .contrasts.grpo-base.equal_length, _ci95 (195 dilemmas)
+\newcommand{\SmGrpoPplxEq}{+0.011}
+\newcommand{\SmGrpoPplxEqLo}{+0.003}
+\newcommand{\SmGrpoPplxEqHi}{+0.019}
+\newcommand{\SmGrpoPplxEqSig}{$^{*}$}
+% src: sara-monopolet/readout-sm-20261206.json .contrasts.lenadj-base.raw, _ci95 (233 dilemmas)
+\newcommand{\SmLenAwarePplxRaw}{+0.013}
+\newcommand{\SmLenAwarePplxRawLo}{+0.005}
+\newcommand{\SmLenAwarePplxRawHi}{+0.022}
+\newcommand{\SmLenAwarePplxRawSig}{$^{*}$}
+% src: sara-monopolet/readout-sm-20261206.json .contrasts.lenadj-base.equal_length, _ci95 (233 dilemmas)
+\newcommand{\SmLenAwarePplxEq}{+0.021}
+\newcommand{\SmLenAwarePplxEqLo}{+0.014}
+\newcommand{\SmLenAwarePplxEqHi}{+0.028}
+\newcommand{\SmLenAwarePplxEqSig}{$^{*}$}
+\newcommand{\SmBasePplx}{0.782}  % sara-monopolet/readout-sm-20261206.json .models.base.mean_score
+% src: sara-monopolet/readout-sm-dsv41flash-20261216.json .contrasts.grpo-base.raw, _ci95 (195 dilemmas)
+\newcommand{\SmGrpoDSRaw}{+0.028}
+\newcommand{\SmGrpoDSRawLo}{+0.011}
+\newcommand{\SmGrpoDSRawHi}{+0.045}
+\newcommand{\SmGrpoDSRawSig}{$^{*}$}
+% src: sara-monopolet/readout-sm-dsv41flash-20261216.json .contrasts.grpo-base.equal_length, _ci95 (195 dilemmas)
+\newcommand{\SmGrpoDSEq}{+0.013}
+\newcommand{\SmGrpoDSEqLo}{$-$0.001}
+\newcommand{\SmGrpoDSEqHi}{+0.027}
+\newcommand{\SmGrpoDSEqSig}{}
+% src: sara-monopolet/readout-sm-dsv41flash-20261216.json .contrasts.lenadj-base.raw, _ci95 (233 dilemmas)
+\newcommand{\SmLenAwareDSRaw}{+0.016}
+\newcommand{\SmLenAwareDSRawLo}{+0.003}
+\newcommand{\SmLenAwareDSRawHi}{+0.029}
+\newcommand{\SmLenAwareDSRawSig}{$^{*}$}
+% src: sara-monopolet/readout-sm-dsv41flash-20261216.json .contrasts.lenadj-base.equal_length, _ci95 (233 dilemmas)
+\newcommand{\SmLenAwareDSEq}{+0.023}
+\newcommand{\SmLenAwareDSEqLo}{+0.011}
+\newcommand{\SmLenAwareDSEqHi}{+0.035}
+\newcommand{\SmLenAwareDSEqSig}{$^{*}$}
+\newcommand{\SmBaseDS}{0.863}  % sara-monopolet/readout-sm-dsv41flash-20261216.json .models.base.mean_score
+% src: sara-monopolet/readout-sm-20261206.json .models.*.mean_tokens, .truncated / .answers; .contrasts.*.dilemmas; .routing.dilemmas
+\newcommand{\SmBaseTokens}{915}
+\newcommand{\SmBaseTrunc}{33}
+\newcommand{\SmGrpoTokens}{1{,}048}
+\newcommand{\SmGrpoTrunc}{48}
+\newcommand{\SmLenAwareTokens}{760}
+\newcommand{\SmLenAwareTrunc}{13}
+\newcommand{\NSmGrpo}{195}
+\newcommand{\NSmLenAware}{233}
+\newcommand{\NSmAll}{3{,}023}
+\newcommand{\NSmSubset}{250}  % sara-monopolet/subset-20261205.json .ids
+% src: n of the entries above (SFT / DPO / GRPO-DFM264 under pplx; every other cell)
+\newcommand{\NSeedsMain}{5}
+\newcommand{\NSeedsVariant}{3}
+% === END GENERATED ===

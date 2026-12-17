@@ -1,0 +1,4 @@
+# style files live in ../acl, shared by draft/ and bastian/
+ensure_path('TEXINPUTS', '../acl//');
+ensure_path('BSTINPUTS', '../acl//');
+$pdf_mode = 1;

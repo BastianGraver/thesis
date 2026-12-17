@@ -1,0 +1,38 @@
+\section{Related work}\label{sec:related-work}
+% outline: 0.8 p
+\paragraph{Constitutions and AI feedback.}
+Reward models trained on human rankings \citep{ouyang2022training} can be replaced by
+AI feedback with little loss, and the reward model can be skipped by reading an expected score
+from the judge's token probabilities during training \citep{lee2024rlaif}. Constitutional AI makes a list of written
+principles the only human input on harmlessness. An AI feedback model compares answers against the principles, and its
+preferences become the reward \citep{bai2022constitutional}.
+Constitutions are also used for guard models rather than for training a policy directly.
+Constitutional classifiers are trained using synthetic data generated from a list of permitted and restricted content, and they block inputs and outputs
+while the guarded model stays unchanged \citep{sharma2025constitutional,waibl2026eurosafeguard}. In contrast, we train the model on the DFM charter,
+a document that describes how a model should behave, directly altering the model's responses.
+\paragraph{Question and rubric rewards.}
+The methods that build rewards from small checks rather than an overall judge judgement are the closest to our work.
+QA-LIGN has a strong model expand three principles into 167 fixed questions, with a relevance check so that a
+response is not judged on questions that do not apply, and pools the judge's answers into the GRPO reward \citep{dineen2025qalign}.
+Rubrics as Rewards generates a rubric for each prompt from a reference answer and finds that rubric-guided rewards outperform a direct rating from the judge without a rubric \citep{gunjal2025rubrics}.
+RLCF extracts a checklist from each instruction and averages 25 sampled judge scores per item to build preference pairs for DPO
+\citep{viswanathan2025checklists}. BinEval generates yes/no questions from a task prompt with one generic meta-prompt and uses them for evaluation \citep{cho2026ask}.
+Our question generation uses the same kind of meta-prompt. In all of these, the criteria are generated for the study, from a few general principles or for each
+prompt. \citet{bai2022constitutional} likewise chose their principles ``in a fairly ad hoc and iterative way for research purposes''
+and suggest that future principles be refined by a larger set of stakeholders and adapted to where the model is deployed.
+We start from such a document, which in this case is the DFM charter. Our questions are traced to the articles of the DFM charter,
+each prompt is routed to the questions of its article, the reward comes from a decision model's probabilities
+rather than from generated or sampled scores, and we measure how much of the gains can also be attributed to the response length of the trained model.
+\paragraph{GRPO and answer length.} GRPO samples a group of answers per prompt and scores
+each against the group mean, so it needs no value model \citep{shao2024deepseekmath}.
+Answers can grow longer under it for two separate reasons. The first lies in the optimiser.
+Dividing each answer's loss by its own length makes long wrong answers cost less, so length
+grows even under a rule-based reward \citep{liu2025understanding}. The second lies in the reward. LLM judges and reward models
+favour longer answers \citep{zheng2023judging,dubois2024length}, and with a learned reward model most of the gain from RLHF
+can come from length alone \citep{singhal2024long}. We average the loss over all tokens in the batch,
+which removes the first, so the length growth we see points to the judge. Like \citet{dubois2024length}, we therefore also report the policy's improvement at equal length.
+\paragraph{Danish base model.} European data protection and copyright law make training data costly, so many European projects train small models from scratch \citep{schneiderkamp2026mimir}.
+Mimir is trained from scratch on permissible data only and, at
+\MimirParams{}B parameters, has the highest average among the sub-2B models compared on
+English and Danish benchmarks, matching models of up to 9B \citep{schneiderkamp2026mimir}.
+This model is our base model for the project (Section~\ref{sec:setup}).

@@ -1,0 +1,2 @@
+acl.sty and acl_natbib.bst from https://github.com/acl-org/acl-style-files
+commit d5adc823ff0f80f98c80405ca0ab66c68e684409 (2026-06-29), copied 2026-12-07, unchanged.

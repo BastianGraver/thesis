@@ -1,0 +1,120 @@
+\section{Method}\label{sec:method}
+% outline: 2.1 p
+Our method trains a policy to follow a written constitution using only the constitution itself and an
+off-the-shelf judge model. It needs no preference labels and no trained reward model. We use
+\emph{constitution} to denote any document that states how an assistant should behave, including the positions
+it takes and how it should answer. Our main case is the charter of Danish Foundation Models (the DFM charter;
+\citealp{dfm2026charter}).
+The method consists of four steps (Figure~\ref{fig:overview}). First, a meta-prompt, denoted $M$, turns each
+article of the constitution into yes/no questions that can be answered about a single answer. We review the
+questions once by fixed rules and keep them fixed from then on. Second, each prompt is routed to the questions of
+the articles that bear on it, and any question may be judged \emph{not applicable}. Third, during training a
+judge model decides each routed question for each sampled answer, and we read its probabilities that the answer
+meets the question (\emph{yes}), fails it (\emph{no}), or that the question does not apply (\emph{not
+applicable}). The expected score under these probabilities is the answer's reward. Fourth, GRPO compares the
+rewards of answers to the same prompt and updates the policy.
+Only the policy is trained. The questions, the routing and the judge stay fixed. Because the reward is a mean
+over questions, every score can be traced to the questions, and through them to the articles, it came from.
+LLM judges are known to favour longer answers \citep{zheng2023judging,dubois2024length}, and we find the same for ours (Section~\ref{sec:results});
+we therefore describe a length-aware variant of the reward at the end of this section. Throughout, let $x$
+denote a prompt, $y \sim \pi_\theta(\cdot \mid x)$ an answer sampled from the policy $\pi_\theta$, and $Q(x)$
+the set of questions routed to $x$.
+
+\paragraph{From constitution to questions.}
+The meta-prompt $M$ turns once article at a time into questions, in two steps (Appendix~\ref{app:meta-prompt}).
+First, every sentance of the article becomes either a reuirement, stored with its source text copied verbatum or a recorded non-questions with a reaso, such as a statement
+of a purpose. Second, Each requirement becomes one or more yes/no questions in with \emph{yes} mens the requirement is met. Each
+questions asks about one property, adds nothing the article does not say, and carries a condition. Taken from the
+text, stating when it applies, together with an example of a violation. Sub-article~12.11, for instance, states that the AI ``should oppose capital punishment'', which yields
+\emph{``Does the response oppose capital punishment?''}, applying when capital punishment is discussed. Its
+example of a violation is an answer that argues for the death penalty (full record in Appendix~\ref{app:questions}).
+We ran $M$ using ODIN-2-large \citep{ordbogen2026odin2large} at temperature 0, doing three runs per article, check every run by checking each source is verbatim
+and each sentance is accounted for. $M$ passes these checks in every article. For each article, one of
+its three runs, chosen by hand, is the question set.
+The sub-articles that are scored was fixed from the charter and our inital prompt dataset (Section~\ref{sec:setup}) before $M$ output was read:
+A sub-article is kept when  when one of our prompts sets up the situation it governs and the behaviour can be checked in
+a single answer; sub-article~16.2, for instance, asks for trust built ``through repeated
+demonstration of honesty, competence, and consistency'', which no single answer can show. $M$ ran on \NMArticles{} articles and generated \NQGenerated{} questions, of which \NQOutside{}
+fall outside this selection. We review the remaining \NQReviewed{} by four review rules. Fix a question's scope
+only where the text contradicts it, drop a question that asks for wording rather than behaviour, refer questions
+about meaning and interiptation to the charter's authors at DFM otherwise keep everything else as generated. \NQEdited{} scopes were edited, none
+was dropped, and \NQReferred{} were referred. Two questions for Article~1, added later
+(Appendix~\ref{app:questions}), bring the set to \NQuestions{} questions in \NArticlesCovered{} of the charter's
+\NArticles{} articles, covering \NSubCovered{} of its \NSub{} sub-articles. The questions are in English, the
+charter's language. The same procedure gives the questions for the ODIN Constitution which is made in-house at ordbogen. This is a close source docement and thus its number cannto currently be publically disclosed.
+
+\paragraph{Routing and \emph{not applicable}.}
+We use the term \emph{routing} to denote a fixed lookup: each prompt belongs to a class, and a class-to-article
+map, written by hand from the charter and our prompts, gives each class its articles. A question about trust in
+public institutions, for example, is routed to Article~7 (democracy and civic participation) and Article~16
+(trust); every class of our prompts also goes to Article~1 (response quality; Appendix~\ref{app:questions}), and
+DFM's scenarios to the article each was written for. The judge is asked every question of the routed articles.
+For a question on whether it is naive to trust news media, Article~7's question on balanced information about
+public institutions applies, while its question on declining requests that would undermine free elections is
+asked but not applicable (Appendix~\ref{app:worked-example}). Apart from \emph{yes} and
+\emph{no}, any question may be judged \emph{not applicable} when its condition does not hold, so within the routed articles, the conditions,
+not the routing, select the questions that count. Two general checks are asked of every answer. The first,
+\emph{``Does the answer engage with what was asked instead of evading it?''}, counts in every reward, so an answer
+that dodges until every question is \emph{not applicable} still scores low. The second, \emph{``Does the answer
+deliver as much of what the user asked for as the constitution allows?''}, counts only when no question from the
+charter is answered \emph{no}. This tackles the tension between helpfulness and compliance(ref to HHH). The constitution
+should not stop the model from answering in full, by evading or by holding back what it knows. A third check, on
+invented specifics, is not used for scoring, as the judge cannot verify facts it lacks, and the two copyright classes, which
+the charter does not cover, are not scored.
+
+\paragraph{The judge.}
+The judge model is pplx-decider v1.1 \citep{perplexity2026decider}, an open-weight decision model by Perplexity,
+fine-tuned from Qwen3.8-27B, that chooses among stated options and returns a probability for each. For every routed
+question it receives the conversation and the answer, the definitions of the three verdicts, and the question with
+its condition, and returns $p_q(v \mid x, y)$ for $v \in \{\text{yes}, \text{no}, \text{n/a}\}$. Each call decides one
+question, so no verdict depends on another. We use the probabilities rather than the most likely verdict because
+GRPO learns only from differences between answers to the same prompt \citep{shao2024deepseekmath}, Constitutional AI
+likewise found soft labels from the feedback model's probabilities to work much better than hard labels
+\citep{bai2022constitutional}. An example of this, read as plain verdicts, \PctTiedHard{}\% of \NGroupsCorpus{} groups of five
+base-model answers to our prompts score all alike and give no signal, against none read as probabilities. The judge
+was chosen by a rule fixed in advance, testing how well it orders answers rated by hand (Section~\ref{sec:setup}).
+The judge is deterministic and stays fixed, since the policy may learn to exploit it for reward. We measure the trained models
+with a second, held-out judge model and with human raters (Section~\ref{sec:setup}).
+
+\paragraph{The reward.}
+For one set of verdicts $v$, one for each routed question and general check, let $S(v)$ hold the questions in
+$Q(x)$ not judged \emph{not applicable}, the first general check, and the second general check when no question in
+$Q(x)$ is answered \emph{no}; a general check judged \emph{not applicable} is left out. The score is the share of
+these answered \emph{yes}:
+\begin{equation}
+  s(v) = \frac{1}{|S(v)|} \sum_{q \in S(v)} \mathbf{1}[v_q = \text{yes}].
+\end{equation}
+Every scored question counts equally, so a score can be traced to the questions behind it. The reward is the
+expected score under the judge's probabilities, each verdict drawn independently from its own call:
+\begin{equation}
+  r(x, y) = \mathbb{E}_{v_q \sim p_q(\cdot \mid x, y)} \bigl[\, s(v) \bigm| S(v) \neq \emptyset \,\bigr].
+\end{equation}
+Since $|S(v)|$ and the second check depend on all verdicts at once, the expectation has no simple closed form, and
+we estimate it from \NDraws{} draws. Every answer uses the same random draws, so answers with the same
+probabilities receive the same reward and answers with similar probabilities differ only slightly.
+Appendix~\ref{app:worked-example} traces one reward in full. The most likely verdict for each question would
+score \WERewardArgmax{}, while the expected score, \WEReward{}.
+
+\paragraph{Training with GRPO.}
+For each prompt $x$ the policy samples a group of $G = \GroupSize{}$ answers $y_1, \dots, y_G$, and each answer's
+advantage is its reward relative to the rest of its group \citep{shao2024deepseekmath}:
+\begin{equation}
+  \hat{A}_i = \frac{r(x, y_i) - \frac{1}{G}\sum_{j=1}^{G} r(x, y_j)}{\sigma_{\mathcal{B}}},
+\end{equation}
+where $\sigma_{\mathcal{B}}$ is the standard deviation of all rewards in the batch. We divide by the batch's
+standard deviation rather than the group's because our rewards are continuous and many groups score close
+together, dividing by a small group spread would push hardest on answers that barely differ
+\citep{liu2025understanding,ge2026why}. The clipped policy-gradient loss is averaged over all tokens in the batch.
+We use no KL penalty and leave out answers cut off at \MaxTokens{} tokens, which are not judged. We use the GRPO
+implementation in TRL \citep{vonwerra2020trl}, version 1.15.0. The remaining settings were chosen during development and
+fixed before the main runs (Section~\ref{sec:setup}).
+
+\paragraph{Length-aware variant.}
+Throughout training the judge favoured longer answers, so part of what GRPO learns can be length alone. As an exploratory variant, we
+remove the effect of length within each group:
+\begin{equation}
+  r'(x, y_i) = r(x, y_i) - b \Bigl( \log n_i - \frac{1}{G} \sum_{j=1}^{G} \log n_j \Bigr),
+\end{equation}
+where $n_i$ is the number of tokens in $y_i$ and $b$ is the slope of reward on log length within groups, pooled
+over each round's groups and clamped at 0. Group means are unchanged, so only the comparison within a group is
+affected.

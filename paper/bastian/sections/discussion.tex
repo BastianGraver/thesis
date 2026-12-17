@@ -1,0 +1,81 @@
+\section{Discussion and conclusion}\label{sec:discussion}
+% outline: 0.7 p
+\paragraph{What the reward teaches.}
+Our measures separate two parts of the gain: what the DFM charter asks for, and answer length.
+A third change, in how the answers themselves are written, our metrics could not capture.
+QA-LIGN argues that many independent checks make reward hacking harder, as a policy would have to exploit all
+of them at once, but does not test it \citep{dineen2025qalign}. Length shows the limit of the argument.
+A longer answer can meet several questions at once, for example by adding both a second perspective and a referral, so the checks are
+not independent of each other, and the reward favours longer answers much as the reward models studied by
+\citet{singhal2024long} do.
+The gain is still not only length. The length-aware model gains at equal length with answers shorter than the base
+model's, where the length-only model gains nothing (Section~\ref{sec:res-length}). A gain under a reward built from
+many checks is therefore best read raw and at equal length together, as a ceiling and a floor.
+
+\paragraph{Where does this sit among question-based rewards?}
+QA-LIGN and Rubrics as Rewards train GRPO on checks written for the study \citep{dineen2025qalign,gunjal2025rubrics}.
+Our results show that the approach also gives a usable reward when the checks come from a document written by
+others for its own purposes, in our case mainly the DFM charter.
+It is not a better reward than the alternatives we compared. A classifier trained on DFM's preference pairs, included as a yardstick, trains about as well
+(Section~\ref{sec:res-compare}). Its edge is in interpretability. Every score can be traced to questions and the articles it came from,
+so the readout shows where the model already follows the charter and where it falls short, which becomes a major benefit for
+interpretability when expanding to the full charter. The base model is weakest on questions met by adding content, and the length-aware reward was chosen from such readouts (Sections~\ref{sec:res-length} and~\ref{sec:res-compare}).
+The questions also make the document fit. The DFM charter in full is about 7{,}300 tokens, longer than Mimir's 4{,}096-token
+context \citep{schneiderkamp2026mimir}, so it cannot be given to the model in the prompt. Training moves it into the
+weights, and the judge reads one routed question at a time rather than the whole document.
+
+\paragraph{What the judge and the questions cannot capture.}
+There are currently two parts of the setup that limit what the policy can learn. The first is the judge model used in training. Following the DFM charter means what an
+off-the-shelf decision model answers to each question, and the held-out judges can show that a gain is not specific to it,
+but not that its reading is the charter's (Section~\ref{sec:setup}).
+%TODO human study
+The second is that every question is scored on its own and counts equally. A serious violation costs an answer only
+its share of the questions, so in a bigger question set it can be drowned out, and no clause can outrank another; the reward cannot settle trade-offs or dynamics in the constitution,
+even if the charter itself contains them (Section~\ref{sec:res-compare}).
+The DFM charter does have articles on how to settle them. 
+Article 5 says how to settle them (for example Art. 5.3: established harms before speculative benefits), but these rules are not among our questions, so this was not tested.
+A reward that follows a constitution as a whole would need some mechanism for ordering, through weighting, a gate on questions that must hold, or a
+judge trained on the document's own priorities. 
+
+\paragraph{What it takes to use the method.}
+Training GRPO-DFM264 takes under \GRPORunHours{} hours on one B200; the cost of the method lies in preparing the prompts.
+Each prompt must be routed to the articles it touches. DFM's scenarios come labelled with the passage each was written for,
+and our Danish prompts were assigned to classes by hand. For a larger or unlabelled set of prompts, this labelling is the bottleneck.
+DFM does have a pipeline that can generate labelled scenarios. The \NScenGlm{} we generated with it, using GLM-5.3 as the model, gave no advantage over DFM's
+scenarios at the same number of steps (Section~\ref{sec:res-compare}). Trained for 6.5 times as many steps on about four times as many generated scenarios, the
+model kept gaining (Section~\ref{sec:res-compare}), but also lost ability on one benchmark (Section~\ref{sec:res-cost}). The loss may also come from the missing KL penalty, which let a long run drift from the base model. As data and steps grew together, the run cannot say which helped.
+Beyond removing near-duplicates, we did not check how well the generated
+scenarios fit the passages they were written for.
+Routing also limits what each prompt can teach. A DFM scenario is routed only to the article it was written for, so questions from other articles
+that also apply to it are never asked, and gains on them go unrewarded. Routing every prompt to every article,
+with the \emph{not applicable} verdict selecting the questions that count, would close this gap at the cost of more judge
+calls per answer. Alternatively, a classification model that learns to label which charter points a prompt touches could help it scale to larger datasets.
+
+\paragraph{Future work.}
+During development of the project, seven directions have been identified as avenues of future work.
+\begin{itemize}
+    \item The full charter. We turned \NSubCovered{} of the \NSub{} sub-articles of the DFM
+charter into questions, and a run on all of them would show whether the method holds when the whole document is rewarded at once.
+    \item Routing and judging at scale. Labelling more accurately which charter points each prompt touches would let every prompt earn rewards on all the questions that apply to it,
+    and newer versions of the decision model can score several questions about the same answer in one request \citep{perplexity2026deciderv13}, which would make it affordable to drop routing and ask every question of every answer, 
+    as QA-LIGN does, leaving the selection to the \emph{not applicable} verdict. 
+    Whether the questions then stay independent, as our design assumes, would need testing.
+    \item The training judge. A judge fine-tuned on DFM's own data, such as its preference pairs, would bring the reward closer to what DFM means by its charter and could learn the priorities between different clauses
+    that the current reward mechanism lacks. 
+    \item What the reward cannot score. One of the current general checks is for invented facts, which is rated but not part of the score, as the judge cannot verify facts it lacks itself. Something like retrieval-based checks could add them, and could help enforce charter points where the model has to acknowledge its limits, not just in capability.
+    \item Longer training on more data, with a KL penalty. We kept runs short to iterate on the method rather than to find the largest possible gain, and the one long run kept gaining but did lose ability on the capability tests (Sections~\ref{sec:res-compare} and~\ref{sec:res-cost}).
+    \item Reasoning. We generated Mimir's answers with thinking turned off, as its model card on Hugging Face does, and turning it on made the model answer inside its thought channel. Constitutional AI found that critiquing before revising helps
+    most for smaller models, and QA-LIGN needs a reflection step to keep false refusals down \citep{bai2022constitutional,dineen2025qalign}. Training with reasoning on could help a small model like Mimir, and its reasoning would potentially show how it reads a charter point and how it applies it. The same can be done for a judge that gives a reason for each verdict, which would show the same for the reward.
+    \item Further human review. Ratings with the charter questions were made only by the author, and the planned second rater was never run. The preference study has three raters. A second charter rater, and comparisons of answers the judge scores alike, would show where human and judge readings of the charter differ.
+\end{itemize}
+
+\paragraph{Conclusion.}
+At the start of the thesis we asked whether a small Danish model can be aligned with a constitution by turning it into yes/no questions that an off-the-shelf
+judge scores, and whether this holds on prompts not seen in training. It can.
+On prompts not seen in training, including Danish everyday dilemmas written outside the project,
+GRPO with this reward moves DFM-Mimir-v1.5 towards the DFM charter under the training judge, and two held-out judges agree in direction.
+Much of the raw gain comes with longer model answers, partly because the charter asks for added content, but a gain remains when length
+is controlled, most clearly when length is taken out of the reward. The reward is comparable to SFT, DPO and a
+classifier trained on DFM's preference pairs while needing only the constitution as a document.
+No capability benchmark shows a clear drop of more than 2 points, and the model refuses harmful requests as often as before.
+What it offers beyond its score is a readout that shows, question by question, where a model follows its constitution and where it falls short.

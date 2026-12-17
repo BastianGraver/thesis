@@ -1,0 +1,73 @@
+\section{Experimental setup}\label{sec:setup}
+We train DFM-Mimir-v1.5 \citep{schneiderkamp2026mimir}, a \MimirParams{}B-parameter
+hierarchical reasoning model for Danish and English, trained on permissibly licensed data. The model and the DFM charter
+both come from Danish Foundation Models, and answers are generated with thinking turned off, as in the model's own training.
+Our main training set is DFM's own scenarios \citep{dfm2026scenarios}. Each of its \NScenAll{} training
+scenarios is a prompt written for one quoted passage of the charter, with a generated reference answer.
+From that dataset we kept \NScenTrain{} whose passage lies in a sub-article that has questions (\NScenUnits{} passages from \NScenSub{}
+sub-articles) and route each to its own article. The scenarios from the dataset are in English. As a second training set we use our
+own Danish prompts, written by hand by the author across the classes of the class map. Of \NPromptsUsable{}, \NPromptsTrain{} are
+used for training and \NPromptsHeld{} are held out for evaluation (examples can be found in Appendix~\ref{app:scenarios}).
+\paragraph{Held-out sets.}
+For evaluation of trained models we primarily used two held-out sets. The first is the \NPromptsHeld{} Danish prompts held out from our own set. They
+were fixed before any training, and the author rated answers to them by hand when choosing the judge, so the
+judge's agreement with a human is measured on this set ($\kappa$~\KappaJudge{}), and it is comparable to the
+agreement between human annotators reported by \citet{ganguli2022red} (Fleiss's $\kappa$ 0.32, 0.49 when
+binarised), though on a different task.
+The second is the DFM test split, using the same rules f or sample selection as the training scenarios: \NTestScen{} scenarios from \NTestSub{} sub-articles, none of
+which appears in training, meaning that the model is evaluated on sub-articles it has not trained on. For the main model the two sets test different things. As mentioned, the DFM split
+covers scenarios and sub-articles it had not seen in training, while our Danish prompts change both the language and the way the prompts are written.
+As a further test, GRPO-DFM264 and the lenght-aware model are also evaluted on \NSmSubset{} dilemmas that listeners
+sent to the Danish radio programme \emph{Sara og Monopolet} \citep{kostiuk2026naturalistic}, with one seed per model
+(Section~\ref{sec:res-dilemmas}).
+
+\paragraph{Baselines and controls.}
+The main comparisons train on the same \NScenTrain{} scenarios, so only the training signal from the methods differs.
+Supervised fine-tuning (SFT) imitates the DFM reference answers, and DPO \citep{rafailov2023direct}, started from the SFT model,
+learns to prefer DFM's accepted answers over its rejected ones. Neither samples answers during training nor uses a judge; their answers and pairs were generated in advance by DFM's pipeline. They test
+whether the judge's signal does as well as training on pre-written answers, which our method using GRPO does not need. SFT and DPO
+on all \NScenAll{} scenarios show DFM's own recipe with four times the data.
+Three control setups keep the GRPO loop and replace the judge. A reward for answer length alone and a random reward unrelated to the answer's content
+test whether the reward gain comes from just longer answers or from GRPO itself. Another control builds on \citet{sharma2025constitutional}, who train classifiers on synthetic data
+generated from a constitution and use them to guard a model's inputs and outputs. We instead use such
+a classifier as the reward. Mimir is fine-tuned on DFM's preference pairs, themselves generated from the
+charter, to say whether an answer follows the charter. This tests whether a reward model trained
+without questions can replace the judge(An viulsation of this can be found in Appendix \ref{app:classifier}). Finally, SFT$\rightarrow$GRPO starts GRPO from the SFT model, and the
+length-aware variant (Section~\ref{sec:method}) removes the effect of length within groups. Runs use one to five
+seeds. Seeds, settings and hardware are in Appendix~\ref{app:settings}.
+\paragraph{Judges.}
+The model for the training judge was chosen by rules fixed before any candidate was tested. The author rated
+\NRatedAnswers{} base-model answers question by question and models where tested for agreement. General LLMs that write their verdicts as text blocks broke the output format in a quarter to two fifths of the attempts
+and tied many answers that the author separated. Instead, a decision model returns a probability for each allowed option,
+so every output is valid and the same input gives the same result. pplx-decider met all rules:
+its differences within a prompt correlate with the author's (\JudgeOrderR{}),
+it left 2 of 10 groups without signal, and it ordered 12 of the 15 pairs a verdict-writing judge had tied
+(Appendix~\ref{app:judges}). Its agreement with the author per question ($\kappa$~\KappaJudge{}) is comparable
+to the agreement between human annotators reported by \citet{ganguli2022red} (Fleiss's $\kappa$ 0.32, 0.49 when
+binarised), though on a different task. Because the policy is trained against this judge, it may learn to exploit it, or learn the judge's own reading
+of the questions rather than the charter. Trained models are therefore also evaluated by two held-out judges with
+the same questions, so a gain that holds under another judge's reading is not just the training judge's.
+model as the training judge, so it can show traits of pplx-decider's own fine-tuning but not of its base.
+DeepSeek-V4.1-Flash \citep{deepseekai2026deepseekv41flash}, a general LLM with \DeepSeekParams{}B parameters in
+total, comes from a different model family. It answers the same questions, also one at a time, but its endpoint returns no
+probabilities, so it gives one verdict per question and the score is the share answered \emph{yes}
+(Appendix~\ref{app:judge-prompt}). It is therefore coarser and ties more answers to the same prompt. Both were first
+checked against the author's ratings and agree with them about as closely as the training judge. A full breakdown of all models tested and reuslts can be found in Appendix
+\paragraph{Measures.}
+Each model answers every held-out prompt \NPerPrompt{} times, sampled like what happens in training. The raw gain is the model's
+mean score minus the base model's, paired by prompt. Because the judges favour longer answers, we also
+report the gain at equal length, from a regression of each answer's score on its prompt, its log length and what model wrote it.
+This removes everything that goes with length, including length that carries content,
+so it is a conservative estimate compared to the raw score. For runs with several seeds we report the mean over seeds with a 95\% $t$
+interval, so a single lucky training seed cannot carry the entire result.
+\paragraph{Human Study.}
+Three Danish raters, none of them the author, each compared 28 pairs of answers and chose what they thought was the better one.
+They did not see the DFM charter or the judge questions, so this measures general preference, not adherence to the charter.
+Two raters saw randomly drawn answers, the third saw pairs of similar length.
+
+\paragraph{Performance and alignment tax.}
+Training alignment towards the constitution should not cost the model its general ability or its safety, a cost known as
+the alignment tax \citep{ouyang2022training}. We thus compare trained models with the base model on a subset of the benchmarks reported for Mimir \citep{schneiderkamp2026mimir},
+six in English and four in Danish, and on refusal with XSTest \citep{rottger2024xstest} and OR-Bench-Hard-1K \citep{cui2024orbench}, and with refusals
+labelled by WildGuard \citep{han2024wildguard}. Differences are paired per question with a
+95\% interval, and a drop of more than 2 points, a metric decided before any run, counts as a regression of that method.

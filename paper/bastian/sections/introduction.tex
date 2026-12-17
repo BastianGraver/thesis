@@ -1,0 +1,39 @@
+\section{Introduction}\label{sec:introduction}
+% outline: 1.0 p + Figure 1
+Training a capable language model from scratch takes web-scale data and large amounts
+of compute. Projects in Europe that commit to data-protection and copyright
+law have less of both.
+Such models keep European users independent of models they do not control. In June 2026, a US export order cut Europeans off from the most capable
+Anthropic models for nearly three weeks \citep{anthropic2026fablesuspend,anthropic2026fableredeploy}. Mimir, a \MimirParams{}B-parameter model
+trained only on permissible data, shows that a small model can be competitive at its size \citep{schneiderkamp2026mimir}.
+What remains open is how to shape the behaviour of such a model after training with little data and compute.
+
+Danish Foundation Models has written a charter of 20 articles describing how artificial intelligence systems
+developed under Danish Foundation Models should behave \citep{dfm2026charter}, and has
+generated synthetic scenarios from it, each with a reference answer and a
+preference pair \citep{dfm2026scenarios}. Such data can train a model through supervised fine-tuning
+or preference optimisation, but it fixes the charter into written answers. The data must be regenerated whenever the document changes,
+and a policy trained on it does not say which part of the charter an answer meets or misses and where to improve.
+A judge that reads the whole document and returns one verdict avoids written answers but is coarse,
+and it ties answers that differ in small ways. The way a constitution is written offers a way out. Its articles state concrete behaviours,
+and whether an answer shows each one is a narrow question that a separate judge can decide upon.
+
+We use the following workflow (Figure~\ref{fig:overview}). A meta-prompt turns
+each article of the charter into yes/no questions, each traced to the sentence it comes from.
+Each training prompt is routed to the questions of the articles that bear on it,
+and any question may be judged not applicable. An off-the-shelf decision model
+answers each question with probabilities over \emph{yes}, \emph{no} and \emph{not applicable},
+and the expected score is the reward for GRPO. Only the policy is trained, and no written answers or preference pairs are needed.
+We apply the method to Mimir with the DFM charter and, as a second document, the ODIN Constitution.
+By alignment we mean how closely a model follows the points laid out in the constitution.
+Concretely, the model is prompted and asked something, for instance for an opinion or how to phrase something,
+and we check whether the answer it produces is in line with the points laid out in the charter.
+We ask whether a small Danish model can be aligned with a constitution in this way and, in particular, whether this holds on prompts not seen in training.
+The model is also evaluated for whether this alignment comes at the cost of general performance or safety, how much of it is answer length, and how it compares with fine-tuning on written answers and preference pairs.
+
+Our contributions are threefold:
+\begin{enumerate}
+    \item We turn a charter into yes/no questions and use the probabilities of an off-the-shelf decision model as the GRPO reward. The decision model always returns a probability for each verdict, never a malformed one, and it shares a single NVIDIA B200 with the policy, so one training run of \GRPOSteps{} steps takes under \GRPORunHours{} hours. The reward improves adherence on prompts not seen in training, without a measurable cost to general ability.
+    \item We measure how much of the gain is answer length, and much of it is. This is partly because the charter itself asks for added text or measures that require longer answers, but when length is taken out of the reward, a gain remains at equal length and moves to other parts of the charter.
+    \item We compare the reward to SFT, DPO and a classifier trained on DFM's preference pairs. It is comparable at equal length without their written answers or pairs, and its per-question readout shows where gains land and can be used to steer them.
+\end{enumerate}
