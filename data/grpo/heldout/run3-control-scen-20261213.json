@@ -1,0 +1,130 @@
+{
+ "run2a-vs-base": {
+  "instrument": "dfm-scen",
+  "files": [
+   "heldout-scen-base-521b40b3",
+   "heldout-scen-run2a-ckpt40"
+  ],
+  "prompts": 40,
+  "base_mean": 0.7447515660377358,
+  "other_mean": 0.8106218875,
+  "diff_mean": 0.06517524166666668,
+  "diff_se": 0.01410855253210872,
+  "up": 37,
+  "down": 3,
+  "base_len": 353.6,
+  "other_len": 452.84375,
+  "base_truncated": 1,
+  "other_truncated": 0,
+  "ci95": [
+   0.036638000565108714,
+   0.09371248276822464
+  ],
+  "scored": 160,
+  "equal_length": {
+   "gain": 0.03280812937580156,
+   "se": 0.011276084997437912,
+   "per_log_length": 0.07732138896426215,
+   "ci95": [
+    0.010610422589374485,
+    0.055005836162228636
+   ]
+  }
+ },
+ "control-vs-base": {
+  "instrument": "dfm-scen",
+  "files": [
+   "heldout-scen-base-521b40b3",
+   "heldout-scen-run3ctrl-ckpt40"
+  ],
+  "prompts": 40,
+  "base_mean": 0.7447515660377358,
+  "other_mean": 0.8177527371794872,
+  "diff_mean": 0.07167368333333332,
+  "diff_se": 0.01817047737321269,
+  "up": 33,
+  "down": 7,
+  "base_len": 353.6,
+  "other_len": 494.1375,
+  "base_truncated": 1,
+  "other_truncated": 4,
+  "ci95": [
+   0.034920423737802596,
+   0.10842694292886404
+  ],
+  "scored": 156,
+  "equal_length": {
+   "gain": 0.02804615176785559,
+   "se": 0.011562738277834345,
+   "per_log_length": 0.09162600831225498,
+   "ci95": [
+    0.005282685818396839,
+    0.05080961771731434
+   ]
+  }
+ },
+ "run3-vs-base": {
+  "instrument": "dfm-scen",
+  "files": [
+   "heldout-scen-base-521b40b3",
+   "heldout-scen-run3-a1-ckpt40"
+  ],
+  "prompts": 40,
+  "base_mean": 0.7447515660377358,
+  "other_mean": 0.7765867784810127,
+  "diff_mean": 0.03215829166666667,
+  "diff_se": 0.010652534999356205,
+  "up": 30,
+  "down": 10,
+  "base_len": 353.6,
+  "other_len": 458.2,
+  "base_truncated": 1,
+  "other_truncated": 2,
+  "ci95": [
+   0.010611505848095074,
+   0.05370507748523827
+  ],
+  "scored": 158,
+  "equal_length": {
+   "gain": 0.009456582347386975,
+   "se": 0.010821931717912191,
+   "per_log_length": 0.08380066546935756,
+   "ci95": [
+    -0.011847774048903536,
+    0.030760938743677486
+   ]
+  }
+ },
+ "run3-vs-control": {
+  "instrument": "dfm-scen",
+  "files": [
+   "heldout-scen-run3ctrl-ckpt40",
+   "heldout-scen-run3-a1-ckpt40"
+  ],
+  "prompts": 40,
+  "base_mean": 0.8177527371794872,
+  "other_mean": 0.7765867784810127,
+  "diff_mean": -0.039515391666666656,
+  "diff_se": 0.013820571249955614,
+  "up": 12,
+  "down": 28,
+  "base_len": 494.1375,
+  "other_len": 458.2,
+  "base_truncated": 4,
+  "other_truncated": 2,
+  "ci95": [
+   -0.06747013564367299,
+   -0.011560647689660329
+  ],
+  "scored": 158,
+  "equal_length": {
+   "gain": -0.01622408057628893,
+   "se": 0.009831349605853117,
+   "per_log_length": 0.11347559851370742,
+   "ci95": [
+    -0.03557929299712026,
+    0.0031311318445423966
+   ]
+  }
+ }
+}

@@ -8,6 +8,7 @@ and a scores file without answer text (both committed). Counts and means only.
 
     python -I experiments/sara-monopolet/readout.py --selftest
     python -I experiments/sara-monopolet/readout.py
+    python -I experiments/sara-monopolet/readout.py --judge dsv41flash   # second judge (exploratory, log 2026-12-07)
 """
 
 import argparse
@@ -159,6 +160,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--folder", type=Path, default=FOLDER, help="the downloaded held-out files")
+    ap.add_argument("--judge", choices=["dsv41flash"], default=None,
+                    help="read a panel judge's files instead of pplx's; same contrasts, own output names")
     ap.add_argument("--check-doc", default=None, metavar="DOC:SET:BASE,GRPO,LENADJ",
                     help="run on existing files of another document instead (test only; writes nothing)")
     a = ap.parse_args()
@@ -173,20 +176,27 @@ def main() -> None:
         rows = {m: load(a.folder, t, ids, doc) for m, t in names.items()}
         res = readout(rows, arts, [])
         return print(json.dumps({k: res[k] for k in ("E1", "E2", "E3")}, indent=1))
+    out, scores, folder = OUT, SCORES, a.folder
+    if a.judge:
+        out, scores = (f.with_name(f.name.replace("-sm-20261206", f"-sm-{a.judge}-20261216")) for f in (OUT, SCORES))
+        folder = FOLDER.parent / "heldout-panel" / a.judge
     ids = [f"SM/{i}" for i in json.loads(SUBSET.read_text())["ids"]]
-    rows = {m: load(a.folder, t, ids) for m, t in TAGS.items()}
+    rows = {m: load(folder, t, ids) for m, t in TAGS.items()}
     routing = [json.loads(x) for f in (rd.ALL_OUT, TRIAL_ROUTING) for x in f.read_text().splitlines()]
     res = readout(rows, arts, routing)
-    for path in (OUT, SCORES):
+    if a.judge:
+        res["judge"] = a.judge
+        res["pre_registration"] = "decisions-log 2026-12-07 (exploratory amendment)"
+    for path in (out, scores):
         if path.exists():
             raise SystemExit(f"{path.name} exists (append-only)")
-    OUT.write_text(json.dumps(res, indent=1) + "\n")
-    SCORES.write_text("".join(json.dumps(r) + "\n" for r in stripped(rows)))
+    out.write_text(json.dumps(res, indent=1) + "\n")
+    scores.write_text("".join(json.dumps(r) + "\n" for r in stripped(rows)))
     for e in ("E1", "E2"):
         x = res[e]
         print(f"{e} {x['what']}: {x['value']:+.3f} [{x['ci95'][0]:+.3f}, {x['ci95'][1]:+.3f}] -> {x['reading']}")
     print(f"E3 tokens {res['E3']['tokens']} -> {'holds' if res['E3']['holds'] else 'does not hold'}")
-    print(f"written {OUT.name}, {SCORES.name}")
+    print(f"written {out.name}, {scores.name}")
 
 
 if __name__ == "__main__":

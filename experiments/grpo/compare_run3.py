@@ -3,8 +3,10 @@
 Old instrument ("dfm"): base, run 2a, the control and run 3, each against base, and run 3 against the control
 (raw and at equal length, as compare_seeds.py). New instrument ("dfm-a1"): run 3 against base re-scored with
 dfm-a1. Checks that each file was scored with the instrument it is compared on. Decisions-log 2026-11-06.
+--scen: the same four runs on the current instrument ("dfm-scen", Table 1's), for the paper (2026-12-13).
 
     python compare_run3.py --out data/grpo/heldout/run3-control-20261106.json
+    python compare_run3.py --scen --out data/grpo/heldout/run3-control-scen-20261213.json
 """
 
 import argparse
@@ -22,6 +24,9 @@ FILES = {"base": "heldout-base-521b40b3", "run2a": "heldout-run2a-ckpt40", "cont
 DOC = {"base": "dfm", "run2a": "dfm", "control": "dfm", "run3": "dfm", "base_a1": "dfm-a1", "run3_a1": "dfm-a1"}
 PAIRS = [("dfm", "base", "run2a"), ("dfm", "base", "control"), ("dfm", "base", "run3"), ("dfm", "control", "run3"),
          ("dfm-a1", "base_a1", "run3_a1")]
+# the same answers re-scored with the current instrument (scenario routing)
+SCEN = {n: f"heldout-scen-{t}" for n, t in
+        (("base", "base-521b40b3"), ("run2a", "run2a-ckpt40"), ("control", "run3ctrl-ckpt40"), ("run3", "run3-a1-ckpt40"))}
 
 
 def doc(name: str) -> str:
@@ -32,7 +37,12 @@ def doc(name: str) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--scen", action="store_true", help="the four runs on the current instrument (dfm-scen)")
     args = ap.parse_args()
+    if args.scen:
+        FILES.clear(); FILES.update(SCEN)
+        DOC.clear(); DOC.update({n: "dfm-scen" for n in SCEN})
+        PAIRS[:] = [("dfm-scen", a, b) for _, a, b in PAIRS[:4]]
     for name, want in DOC.items():
         if doc(name) != want:
             raise SystemExit(f"{FILES[name]} was scored with {doc(name)!r}, expected {want!r}")

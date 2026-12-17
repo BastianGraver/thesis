@@ -1,10 +1,12 @@
 """Readouts of the post-freeze runs against their pre-registrations: 1 (SFT->GRPO-DFM264), 2 (length-aware reward),
-3 (classifier reward, grpoclf264) and the weight blends (freeze exception 5).
+3 (classifier reward, grpoclf264), the weight blends (freeze exception 5) and the log-odds reward (exception 8).
 
 runs / classifier: runs 1-2 / run 3 against base and their comparison models, paired by prompt, raw and at equal
                length, mean over seeds 42-44 (compare_ablations.pair / over_seeds); --judge reads a panel judge's files.
 per-question:  the 2026-11-17 breakdown (per_question.readout) with runs 1 and 2 added.
 refusal:       run 2 on XSTest / OR-Bench-Hard, seeds pooled per prompt and paired with base (reading fixed 2026-12-02).
+logodds:       GRPO-DFM264 with a log-odds reward against base and GRPO-DFM264 of the same seed; reads whichever
+               seeds are present, the 3-seed rule only when all are (decisions-log 2026-12-13).
 blend:         the weight blends and half-update controls: line test, control reading, per-question groups, lengths
                (decisions-log 2026-12-03). Counts and means only, never answer text.
 
@@ -13,6 +15,7 @@ blend:         the weight blends and half-update controls: line test, control re
     PYTHONPATH=. python experiments/grpo/compare_runs12.py classifier --judge dsv41flash --out data/grpo/heldout/run3clf-readout-dsv41flash.json
     PYTHONPATH=. python experiments/grpo/compare_runs12.py per-question --out data/per-question/readout-runs12.json
     PYTHONPATH=. python experiments/grpo/compare_runs12.py refusal --out data/benchmarks/refusal-runs12.json
+    PYTHONPATH=. python experiments/grpo/compare_runs12.py logodds --out data/grpo/heldout/logodds-readout-pplx.json
     PYTHONPATH=. python experiments/grpo/compare_runs12.py blend --out data/grpo/heldout/blend-readout-pplx.json
 """
 
@@ -25,6 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 for d in ("ablations", "sft", "benchmarks", "per-question"):
     sys.path.insert(0, str(HERE.parent / d))
+from lib import paths  # noqa: E402
 import compare_ablations as ca  # noqa: E402
 import compare_baselines as cb  # noqa: E402
 import compare_refusal as cr  # noqa: E402
@@ -34,6 +38,8 @@ SEEDS = (42, 43, 44)
 SFTGRPO = {k: f"sftgrpo264-s{k}-ckpt40" for k in SEEDS}
 LENADJ = {k: f"grpo264lenadj-s{k}-ckpt40" for k in SEEDS}
 CLF = {k: f"grpoclf264-s{k}-ckpt40" for k in SEEDS}
+LOGODDS = {k: f"grpo264logodds-s{k}-ckpt40" for k in SEEDS}
+LOGODDS_RUN = {k: f"grpo264logodds-s{k}" for k in SEEDS}      # training folder under data/grpo/
 SFT = {k: f"sft264-s{k}" for k in SEEDS}
 GRPO = {k: ca.GRPO[k] for k in SEEDS}
 LENGTH_ONLY = ca.LENGTH_ONLY
@@ -161,6 +167,89 @@ def classifier(judge: str) -> dict:
     print(f"\nrun 3 expectations (pre-registered with DeepSeek as primary judge; this judge {judge}):")
     for k, v in e.items():
         print(f"  {k}: " + (v if isinstance(v, str) else "met" if v else "not met"))
+    return res
+
+
+def reading_rule_logodds(m: dict) -> str:
+    """Exception 8's main rule on log-odds minus GRPO-DFM264 at equal length, our 40 (pre-registered 2026-12-13)."""
+    if m["mean"] >= 0.01 and m["ci95"][0] > 0:
+        return "reviving the dead groups helps"
+    if abs(m["mean"]) <= 0.01:
+        return "no detectable effect of the spacing"
+    if m["mean"] < -0.01:
+        return "it hurts (more weight on near-ceiling prompts)"
+    return "between thresholds: at least +0.01 but interval includes 0"
+
+
+def train_means(run: str) -> dict | None:
+    """Mean over logged steps of the dead-group shares (score and log-odds scale) and the log-odds span."""
+    f = paths.DATA / "grpo" / run / "train-log.jsonl"
+    if not f.exists():
+        return None
+    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+    out = {}
+    for name in ("d3/dead_share", "d3/logodds_dead_share", "d3/logodds_span_median", "d3/span_median"):
+        vals = [v for r in rows for k, v in r.items() if k.endswith(name) and v is not None]
+        out[name.split("/")[1]] = st.mean(vals) if vals else None
+    out["logged_steps"] = sum(any(k.endswith("d3/dead_share") for k in r) for r in rows)
+    return out
+
+
+def logodds() -> dict:
+    """Whatever seeds are present: per seed paired by prompt (interval over prompts); over seeds only with all three."""
+    present = [k for k in SEEDS if cb.held("scen", LOGODDS[k]) is not None]
+    if not present:
+        raise SystemExit("no log-odds held-out file yet")
+    res = {"seeds_present": present}
+    comps = [("log-odds vs base", base, LOGODDS), ("log-odds minus GRPO-DFM264", GRPO.get, LOGODDS),
+             ("GRPO-DFM264 vs base (ref)", base, GRPO)]
+    for s, name in cb.SETS.items():
+        print(f"== log-odds reward, {name} (pplx), seeds {present}")
+        out = res[s] = {}
+        for label, ref, tags in comps:
+            rows = {k: r for k in present if (r := ca.pair(s, ref(k), tags[k]))}
+            if not rows:
+                out[label] = "not scored yet"
+                print(f"  {label:30s} not scored yet")
+                continue
+            out[label] = {"per_seed": {k: {"raw": v["diff_mean"], "raw_ci95": v["ci95"],
+                                           "equal_length": v["equal_length"]["gain"],
+                                           "equal_length_ci95": v["equal_length"]["ci95"]} for k, v in rows.items()}}
+            for k, v in rows.items():
+                e = v["equal_length"]
+                print(f"  {label:30s} s{k}  raw {v['diff_mean']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]   "
+                      f"equal length {e['gain']:+.3f} [{e['ci95'][0]:+.3f}, {e['ci95'][1]:+.3f}]  (interval over prompts)")
+            if len(rows) == len(SEEDS):
+                o = ca.over_seeds(rows)
+                out[label] |= {"raw": o["raw"], "equal_length": o["equal_length"]}
+                print(f"  {label:30s} 3 seeds  raw {fmt(o['raw'])}   equal length {fmt(o['equal_length'])}")
+        tok = lambda t: st.mean(r["n_tokens"] for r in cb.held(s, t))
+        out["tokens"] = {"base": tok(cb.BASE), "log-odds": {k: tok(LOGODDS[k]) for k in present
+                                                            if cb.held(s, LOGODDS[k]) is not None},
+                         "GRPO-DFM264": {k: tok(GRPO[k]) for k in present}}
+        t = out["tokens"]
+        print(f"  mean tokens: base {t['base']:.0f}  log-odds " + "/".join(f"{x:.0f}" for x in t["log-odds"].values())
+              + "  GRPO-DFM264 " + "/".join(f"{x:.0f}" for x in t["GRPO-DFM264"].values()))
+    res["training"] = {k: train_means(LOGODDS_RUN[k]) for k in present}
+    print("\ntraining (mean over logged steps; expectation 1: log-odds dead share near 0, score dead share near "
+          "GRPO-DFM264's 0.32 / 0.37):")
+    for k, v in res["training"].items():
+        print(f"  s{k}: " + ("train log not downloaded" if v is None else
+                             "  ".join(f"{n} {x:.3f}" if isinstance(x, float) else f"{n} {x}" for n, x in v.items())))
+    sc = res["scen"]
+    e = res["expectations (our 40)"] = {
+        "2 mean tokens at least GRPO-DFM264's, same seed": {k: sc["tokens"]["log-odds"][k] >= sc["tokens"]["GRPO-DFM264"][k]
+                                                           for k in sc["tokens"]["log-odds"]}}
+    m = sc["log-odds minus GRPO-DFM264"]
+    if isinstance(m, dict) and "equal_length" in m:
+        e["3 minus GRPO-DFM264 at equal length within ±0.02, n.s."] = ca.within(m["equal_length"], 0.02)
+        e["reading rule"] = reading_rule_logodds(m["equal_length"])
+    else:
+        e["3 and reading rule"] = f"wait for all three seeds (have {present})"
+    print("\nexpectations (pre-registered 2026-12-13):")
+    for k, v in e.items():
+        print(f"  {k}: " + (v if isinstance(v, str) else ("met" if v else "not met") if isinstance(v, bool)
+                            else ", ".join(f"s{s} {'met' if b else 'not met'}" for s, b in v.items())))
     return res
 
 
@@ -357,13 +446,18 @@ def selftest() -> None:
     assert blend_rule({**up, 0.75: {"above_both": False, "below_both_parents": False}}, "partial").startswith("partial")
     assert blend_rule({**up, 0.75: {"above_both": False, "below_both_parents": True}}, "partial").startswith("averaging does not")
     assert BLEND[0.25][42] == "blend264-l025-s42-ckpt40" and BLEND[0.5][43] == "blend264-l050-s43-ckpt40"
+    assert reading_rule_logodds({"mean": 0.012, "ci95": (0.001, 0.02)}).startswith("reviving")
+    assert reading_rule_logodds({"mean": 0.012, "ci95": (-0.001, 0.02)}).startswith("between")
+    assert reading_rule_logodds({"mean": 0.005, "ci95": (-0.01, 0.02)}).startswith("no detectable")
+    assert reading_rule_logodds({"mean": -0.02, "ci95": (-0.04, 0.0)}).startswith("it hurts")
+    assert LOGODDS[44] == "grpo264logodds-s44-ckpt40" and LOGODDS_RUN[42] == "grpo264logodds-s42"
     print("selftest ok: run 2's and run 3's reading rules at each threshold; refusal replies pooled over seeds per prompt; "
           "all models have seeds 42-44; blend line test, control reading and main rule at each branch; blend tags")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", nargs="?", choices=("runs", "classifier", "per-question", "refusal", "blend"))
+    ap.add_argument("mode", nargs="?", choices=("runs", "classifier", "logodds", "per-question", "refusal", "blend"))
     ap.add_argument("--judge", default="pplx", help="pplx, or a panel judge's folder under heldout-panel/")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--selftest", action="store_true")
@@ -372,7 +466,7 @@ def main() -> None:
         return selftest()
     if not a.mode:
         ap.error("a mode is required")
-    res = {"runs": lambda: runs(a.judge), "classifier": lambda: classifier(a.judge), "per-question": per_question,
+    res = {"runs": lambda: runs(a.judge), "classifier": lambda: classifier(a.judge), "logodds": logodds, "per-question": per_question,
            "refusal": refusal, "blend": blend_all}[a.mode]()
     if a.out:
         a.out.write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
