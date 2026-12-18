@@ -561,6 +561,47 @@ def build():
     out(f"\\newcommand{{\\NSmSubset}}{{{len(get('sara-monopolet/subset-20261205.json', 'ids'))}}}"
         "  % sara-monopolet/subset-20261205.json .ids")
 
+    # --- Human evaluation: the author's blind ratings and the preference study (decisions-log 2026-12-18) ---
+    from scipy import stats as sps
+    out("% --- Results, human evaluation: intervals over DA prompts, one answer per model and prompt ---")
+    final, october = "grpo/rating/compare-final3-20261218-bastian-pplx.json", "grpo/rating/compare-ckpt40-20261019-bastian-pplx.json"
+
+    def rated(rel, m, a, name, judge):
+        """Raw and equal-length gain with 95 % t intervals, recomputed from the stored standard errors."""
+        for measure, mean, se, df in (("Raw", m["diff_mean"], m["diff_se"], m["prompts"] - 1),
+                                      ("Eq", m["equal_length_gain"], m["equal_length_se"], m["prompts"] - 2)):
+            t = sps.t.ppf(0.975, df)
+            lo, hi, macro = mean - t * se, mean + t * se, f"Hand{name}{judge}{measure}"
+            out(f"\\newcommand{{\\{macro}}}{{{signed(mean)}}}")
+            out(f"\\newcommand{{\\{macro}Lo}}{{{signed(lo)}}}")
+            out(f"\\newcommand{{\\{macro}Hi}}{{{signed(hi)}}}")
+            out(f"\\newcommand{{\\{macro}Sig}}{{{'$^{*}$' if lo > 0 or hi < 0 else ''}}}")
+            checks.append((macro, mean, lo, hi, m["prompts"]))
+        if a is None:
+            return
+        for key in ("up", "down", "tied"):
+            out(f"\\newcommand{{\\Hand{name}{key.capitalize()}}}{{{m[key]}}}")
+        out(f"\\newcommand{{\\Hand{name}Same}}{{{a['same']}}}")
+        out(f"\\newcommand{{\\Hand{name}Both}}{{{a['same'] + a['opposite']}}}")
+
+    for name, path in (("Grpo", (final, "contrasts", "GRPO-DFM264 - base")), ("LenAware", (final, "contrasts", "length-aware - base")),
+                       ("Da", (october,))):
+        c = get(*path)
+        out(f"% src: {'.'.join(path)} .measures, .agreement_with_bastian.pplx")
+        rated(path[0], c["measures"]["bastian"], c["agreement_with_bastian"]["pplx"], name, "Author")
+        rated(path[0], c["measures"]["pplx"], None, name, "Pplx")
+    out(f"\\newcommand{{\\NHandAnswers}}{{{get(final, 'rated_by_bastian')}}}  % {final} .rated_by_bastian")
+    pref = "human-study/readout-20261218.json"
+    for name, design in (("Rand", "random"), ("Match", "length_matched")):
+        for code, opp in (("Base", "base"), ("Sft", "sft"), ("Dpo", "dpo"), ("LenAware", "lenadj")):
+            w = get(pref, "designs", design, "win_rate", opp)
+            out(f"% src: {pref} .designs.{design}.win_rate.{opp}  ({w['n']} ratings)")
+            out(f"\\newcommand{{\\Pref{name}{code}}}{{{w['mean']:.2f}}}")
+            out(f"\\newcommand{{\\Pref{name}{code}Lo}}{{{w['ci95'][0]:.2f}}}")
+            out(f"\\newcommand{{\\Pref{name}{code}Hi}}{{{w['ci95'][1]:.2f}}}")
+            out(f"\\newcommand{{\\Pref{name}{code}N}}{{{w['n']}}}")
+            checks.append((f"Pref{name}{code}", w["mean"], *w["ci95"], w["n"]))
+
     # seed counts used in the captions and text
     main = {n for (m, j), ns in seed_counts.items() if m in ("Sft", "Dpo", "Grpo") and j == "Pplx" for n in ns}
     rest = {n for (m, j), ns in seed_counts.items() if not (m in ("Sft", "Dpo", "Grpo") and j == "Pplx") for n in ns}
