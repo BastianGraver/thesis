@@ -29,7 +29,7 @@ off-the-shelf judge scores, and does this hold on prompts not seen in training?
 | GRPO-DA112 | GRPO on 112 of the author's Danish prompts (exploratory) |
 | GRPO-GLM | GRPO on 1,050 scenarios we generated with DFM's pipeline (exploratory) |
 | DA | 40 held-out Danish prompts by the author; the main test set |
-| DFM test split | 40 English scenarios from sub-articles not used in training |
+| DFM test split | 40 English scenarios from 5 sub-articles without training scenarios. The questions of their articles were asked in training |
 | Dilemmas | 250 listener dilemmas from the radio programme *Sara og Monopolet* |
 | Training judge | pplx-decider v1.1; also scores the evaluation |
 | Held-out judges | DeepSeek-V4.1-Flash and Clef; never used in training |
@@ -60,7 +60,7 @@ controlled by a regression. Always report both.
 | | Any clear gain for GRPO-DFM264 on the DFM test split |
 | | That people prefer the trained model |
 
-Further limits: the questions and the training judge are our own yardstick; the dilemmas and steering runs use one seed; the
+Intervals for the main comparisons are over training seeds, not over prompts. Further limits: the questions and the training judge are our own yardstick; the dilemmas and steering runs use one seed; the
 DeepSeek scores on the dilemmas were added after the first results, so they are exploratory.
 
 ## Rules
@@ -91,5 +91,5 @@ Capability macros start with `Cap`, refusal with `Ref`, steering with `Lad`.
 
 ## Check your work
 
-Run `latexmk` in `bastian/`. There should be no errors. Six references are undefined in this draft: `fig:overview`,
-`app:meta-prompt`, `app:settings`, `app:side-effects`, `tab:main-full` and `tab:cap-full`. Any other undefined reference is new.
+Run `latexmk` in `bastian/`. There should be no errors. These references are undefined in this draft: `fig:overview`,
+`app:meta-prompt`, `app:settings`, `app:side-effects`, `tab:main-full`, `tab:cap-full`, `tab:human` and `tab:preference`. Any other undefined reference is new.

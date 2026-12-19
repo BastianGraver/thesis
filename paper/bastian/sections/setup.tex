@@ -9,15 +9,15 @@ sub-articles) and route each to its own article. The scenarios from the dataset 
 own Danish prompts, written by hand by the author across the classes of the class map. Of \NPromptsUsable{}, \NPromptsTrain{} are
 used for training and \NPromptsHeld{} are held out for evaluation (examples can be found in Appendix~\ref{app:scenarios}).
 \paragraph{Held-out sets.}
-For evaluation of trained models we primarily used two held-out sets. The first is the \NPromptsHeld{} Danish prompts held out from our own set. They
+For evaluation of trained models we primarily used two held-out sets. The first is the \NPromptsHeld{} Danish prompts held out from our own set (DA). They
 were fixed before any training, and the author rated answers to them by hand when choosing the judge, so the
 judge's agreement with a human is measured on this set ($\kappa$~\KappaJudge{}), and it is comparable to the
 agreement between human annotators reported by \citet{ganguli2022red} (Fleiss's $\kappa$ 0.32, 0.49 when
 binarised), though on a different task.
-The second is the DFM test split, using the same rules f or sample selection as the training scenarios: \NTestScen{} scenarios from \NTestSub{} sub-articles, none of
-which appears in training, meaning that the model is evaluated on sub-articles it has not trained on. For the main model the two sets test different things. As mentioned, the DFM split
-covers scenarios and sub-articles it had not seen in training, while our Danish prompts change both the language and the way the prompts are written.
-As a further test, GRPO-DFM264 and the lenght-aware model are also evaluted on \NSmSubset{} dilemmas that listeners
+The second is the DFM test split, using the same rules for sample selection as the training scenarios: \NTestScen{} scenarios from \NTestSub{} sub-articles, none of
+which appears among the training scenarios. The questions of their articles were still asked in training, so the split tests new scenarios and passages, not new questions. For the main model the two sets test different things. As mentioned, the DFM split
+covers scenarios written for passages it had not seen in training, while our Danish prompts change both the language and the way the prompts are written.
+As a further test, GRPO-DFM264 and the length-aware model are also evaluated on \NSmSubset{} dilemmas that listeners
 sent to the Danish radio programme \emph{Sara og Monopolet} \citep{kostiuk2026naturalistic}, with one seed per model
 (Section~\ref{sec:res-dilemmas}).
 
@@ -32,12 +32,12 @@ test whether the reward gain comes from just longer answers or from GRPO itself.
 generated from a constitution and use them to guard a model's inputs and outputs. We instead use such
 a classifier as the reward. Mimir is fine-tuned on DFM's preference pairs, themselves generated from the
 charter, to say whether an answer follows the charter. This tests whether a reward model trained
-without questions can replace the judge(An viulsation of this can be found in Appendix \ref{app:classifier}). Finally, SFT$\rightarrow$GRPO starts GRPO from the SFT model, and the
+without questions can replace the judge (a visualisation of this can be found in Appendix~\ref{app:classifier}). Finally, SFT$\rightarrow$GRPO starts GRPO from the SFT model, and the
 length-aware variant (Section~\ref{sec:method}) removes the effect of length within groups. Runs use one to five
 seeds. Seeds, settings and hardware are in Appendix~\ref{app:settings}.
 \paragraph{Judges.}
 The model for the training judge was chosen by rules fixed before any candidate was tested. The author rated
-\NRatedAnswers{} base-model answers question by question and models where tested for agreement. General LLMs that write their verdicts as text blocks broke the output format in a quarter to two fifths of the attempts
+\NRatedAnswers{} base-model answers question by question and models were tested for agreement. General LLMs that write their verdicts as text blocks broke the output format in 4\% to 57\% of the attempts, depending on model and setting,
 and tied many answers that the author separated. Instead, a decision model returns a probability for each allowed option,
 so every output is valid and the same input gives the same result. pplx-decider met all rules:
 its differences within a prompt correlate with the author's (\JudgeOrderR{}),
@@ -47,23 +47,27 @@ to the agreement between human annotators reported by \citet{ganguli2022red} (Fl
 binarised), though on a different task. Because the policy is trained against this judge, it may learn to exploit it, or learn the judge's own reading
 of the questions rather than the charter. Trained models are therefore also evaluated by two held-out judges with
 the same questions, so a gain that holds under another judge's reading is not just the training judge's.
-model as the training judge, so it can show traits of pplx-decider's own fine-tuning but not of its base.
+Clef \citep{cloudflare2026clef} is a decision model fine-tuned from the same base model as the training judge, so it can show traits of pplx-decider's own fine-tuning but not of its base.
 DeepSeek-V4.1-Flash \citep{deepseekai2026deepseekv41flash}, a general LLM with \DeepSeekParams{}B parameters in
 total, comes from a different model family. It answers the same questions, also one at a time, but its endpoint returns no
 probabilities, so it gives one verdict per question and the score is the share answered \emph{yes}
 (Appendix~\ref{app:judge-prompt}). It is therefore coarser and ties more answers to the same prompt. Both were first
-checked against the author's ratings and agree with them about as closely as the training judge. A full breakdown of all models tested and reuslts can be found in Appendix
+checked against the author's ratings and agree with them about as closely as the training judge. A full breakdown of all models tested and the results can be found in Appendix~\ref{app:judges}.
 \paragraph{Measures.}
 Each model answers every held-out prompt \NPerPrompt{} times, sampled like what happens in training. The raw gain is the model's
 mean score minus the base model's, paired by prompt. Because the judges favour longer answers, we also
-report the gain at equal length, from a regression of each answer's score on its prompt, its log length and what model wrote it.
+report the gain at equal length, from a regression of each answer's score on its prompt, its log length and which model wrote it.
 This removes everything that goes with length, including length that carries content,
 so it is a conservative estimate compared to the raw score. For runs with several seeds we report the mean over seeds with a 95\% $t$
 interval, so a single lucky training seed cannot carry the entire result.
 \paragraph{Human Study.}
+The author rates \NHandAnswers{} answers blind with the charter questions and the judge's reading rules:
+one answer each from the base model, GRPO-DFM264 and the length-aware model to every held-out DA prompt, in random order and without the model name.
+An earlier, exploratory rating, done the same way before Article~1 was added to the questions, compares the base model with GRPO-DA112.
 Three Danish raters, none of them the author, each compared 28 pairs of answers and chose what they thought was the better one.
 They did not see the DFM charter or the judge questions, so this measures general preference, not adherence to the charter.
 Two raters saw randomly drawn answers, the third saw pairs of similar length.
+
 
 \paragraph{Performance and alignment tax.}
 Training alignment towards the constitution should not cost the model its general ability or its safety, a cost known as

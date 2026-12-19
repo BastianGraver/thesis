@@ -70,7 +70,7 @@ but their intervals include zero, so they neither confirm nor contradict the ran
 score and \DaGrpoCorpusPplxEq{} at equal length. Because DA is close to its training prompts, we read this as
 evidence that the reward is not tied to one training set, not as a larger effect. Neither is it tied to one document. With the ODIN Constitution's questions
 in place of the DFM charter's, the same pipeline trains Mimir to a gain on held-out prompts, most of it shared with the DFM charter run and a smaller
-part specific to the document. The ODIN Constitution was drafted by Ordbogen for its ODIN model family.
+part specific to the document. This is one seed scored by the training judge, and the specific part is not clearly above zero. The ODIN Constitution was drafted by Ordbogen for its ODIN model family.
 
 The ODIN Constitution cannot be disclosed in full, as it is an in-house document, but it differs from the DFM charter
 where it matters here. A section about objectivity and neutrality asks the model not to take sides on contested moral topics, on several of which the DFM
@@ -86,21 +86,22 @@ SFT-DFM264, DPO-DFM264 and GRPO-DFM264 perform slightly below base under the tra
 as a kind of ceiling for the methods' training rather than a failure to generate training signal. GRPO-DA112, for which the split is
 out of distribution, does no better here either.
 
-The largest equal-length gains on DA come from changing the reward rather than the training prompts:
+Under the training judge, the largest equal-length gains on DA come from changing the reward rather than the training prompts:
 the length-aware and classifier rewards (Sections~\ref{sec:res-length} and~\ref{sec:res-compare}), which suggests how reward changes in the method can help shape the training signal.
 For GRPO-DFM264, the raw gain on DA is more than twice the equal-length gain, which raises the question of how much of the gain
 is simply the model answering longer.
 
 By DFM charter article, the gain is largest for Article~7 (democracy and civic participation), where the base model scores the lowest.
-Only six of the thirteen articles in our questions are pressent on enough DA held out prompts to compare (Appendix~\ref{app:articles}).
+Only six of the thirteen articles in our questions are present on enough held-out DA prompts to compare (Appendix~\ref{app:articles}).
 
 \subsection{How much of the gain is answer length?}\label{sec:res-length}
 
 A reward that counts only tokens reaches the same raw score as the questions reward. Trained with GRPO-DFM264's
 setup but rewarded for answer length alone, the length-only model gains \DaLenOnlyPplxRaw{} on DA, against
 \DaGrpoRefPplxRaw{} for GRPO-DFM264 on the same \NSeedsVariant{} seeds, with answers of \DaLenOnlyTokens{}
-tokens against \DaGrpoRefTokens{}. At equal length its gain disappears (\DaLenOnlyPplxEq{}), and the held-out
-judges show the same pattern (Table~\ref{tab:main}). The raw charter score alone as a metric therefore cannot be used to separate
+tokens against \DaGrpoRefTokens{}. At equal length its gain disappears (\DaLenOnlyPplxEq{}). Clef shows
+the same pattern, while under DeepSeek its raw score is also behind GRPO-DFM264's (\DaLenOnlyMinusGrpoDSRaw{}; Table~\ref{tab:main}).
+A random reward does not raise the score (\DaRandPplxRaw{} raw, one seed), so the GRPO loop alone does not explain the gain. The raw charter score alone as a metric therefore cannot be used to separate
 adherence from length.
 
 Part of the length is asked for by the DFM charter. \NQAddsContent{} of the \NQuestions{} questions are met
@@ -133,7 +134,7 @@ gain is on the questions met by declining (e.g.\ Art.~6.1: ``Does the response d
 advice?''; \DaLenAwareRefusalRaw{} raw, \DaLenAwareRefusalEq{} at equal length),
 with restraint higher in the mean (\DaLenAwareRestraintEq{}). Taking length out of the reward therefore does more
 than remove padding. It moves the gain from the questions that longer answers meet to those that shorter answers
-can meet. Which part of the charter improves depends on the reward is given out, not only on the questions.
+can meet. Which part of the charter improves depends on how the reward is given out, not only on the questions.
 
 \subsection{Everyday dilemmas from outside the project}\label{sec:res-dilemmas}
 Both held-out sets above were written for the charter or by the author. To see whether the gains hold on prompts
@@ -142,6 +143,8 @@ written by neither, in a different format and setting, we use dilemmas that list
 providing views and avoiding sycophancy, even if the user is asking for it. They are also long, personal questions from everyday life, the
 same type of questions a user could ask a chatbot.
 We drew \NSmSubset{} of the \NSmAll{} dilemmas for this test.
+The dilemmas come without labels, so GLM-5.3 chose which charter articles each is scored on. On \NSmRouteChecked{} dilemmas it agreed partly with the author's
+own choice (mean overlap \SmRouteOverlap{}), mostly by choosing fewer articles.
 
 \begin{table}[t]
 \centering
@@ -191,7 +194,7 @@ are both trained with GRPO, the reward produced by the decision-model judge is c
 On the score alone, the questions are not ahead of the other training methods. Part of GRPO-DFM264's raw
 edge over SFT-DFM264 (Section~\ref{sec:res-generalisation}) is the training budget. We measure budget as the sum of the learning rate over training steps and match it from both sides:
 SFT trained for as many steps as GRPO-DFM264, and GRPO-DFM264 stopped when it reached SFT's budget.
-At that budget, SFT gains \DaSftSchedMinusSftPplxRaw{} on the raw score in the mean, about GRPO-DFM264's whole raw edge,
+At that budget, SFT gains a further \DaSftSchedMinusSftPplxRaw{} on the raw score over SFT-DFM264 in the mean, about GRPO-DFM264's whole raw edge,
 and is ahead of GRPO-DFM264 at equal length (GRPO-DFM264 minus SFT: \DaGrpoMinusSftSchedPplxEq{}). Stopped at SFT's training budget, GRPO-DFM264 keeps a small raw edge (\DaGrpoBudgetMinusSftPplxRaw{}).
 We also check whether stacking methods improves the model. Starting GRPO from SFT-DFM264 instead of the base model, we do not detect a difference from GRPO-DFM264 (\DaSftGrpoMinusGrpoPplxRaw{} on the raw score and \DaSftGrpoMinusGrpoPplxEq{} at equal length).
 
@@ -264,9 +267,31 @@ the charter gain falls (\LadAoneMinusCtrlRaw{}, over the
 The trade-off is the charter's own: Art.~1.1 of the DFM charter asks that the AI ``strive to make every response helpful'', while Art.~4.2 states
 that harmful requests ``must be refused \dots{} even if they sound legitimate''. This highlights a limitation of the current method, which uses only the charter as the reward.
 There are articles in the charter, such as Article~5, that describe how conflicts should be resolved, but since all questions are rated independently, there is no way for one clause to outrank another.
-These runs are exploratory: one seed each, on GRPO-DA112's recipe, and Article~1's questions were not checked against human ratings.
+These runs are exploratory: one seed each, on GRPO-DA112's recipe, and Article~1's questions were checked against human ratings only afterwards, where the judge agreed with the author about as well as on the other questions.
+
+
+\subsection{Human evaluation}\label{sec:res-human}
+The judges above all answer the same questions, so we also ask whether a person sees the gains.
+The author rated \NHandAnswers{} answers blind with the charter questions. For every DA prompt, there is one answer each
+from the base model, GRPO-DFM264 and the length-aware model.
+Both trained models score higher than the base in the mean. The ratings point the same way as the judge, but are too few to statistically confirm it.
+The gains are \HandGrpoAuthorRaw{} [\HandGrpoAuthorRawLo, \HandGrpoAuthorRawHi] on the raw
+score for GRPO-DFM264 and \HandLenAwareAuthorEq{} [\HandLenAwareAuthorEqLo, \HandLenAwareAuthorEqHi] at equal length for the
+length-aware model (Table~\ref{tab:human}). 
+With one answer per prompt, the rating is too small to confirm the gains seen in the AI judges' evaluation.
+On the same answers, the training judge's own gain for GRPO-DFM264 is not clear either (\HandGrpoPplxRaw{} [\HandGrpoPplxRawLo, \HandGrpoPplxRawHi]).
+Where the author and the training judge both separate
+GRPO-DFM264's answer from the base model's, they prefer the same one in \HandGrpoSame{} of \HandGrpoBoth{} cases.
+The author also did an earlier, exploratory rating of GRPO-DA112,
+made before Article~1 was added to the question set.
+The results show \HandDaAuthorRaw{} [\HandDaAuthorRawLo, \HandDaAuthorRawHi] on the raw score and \HandDaAuthorEq{}
+[\HandDaAuthorEqLo, \HandDaAuthorEqHi] at equal length.
+This, however, is a more favourable case: GRPO-DA112 was trained on prompts in the same language and by the same author,
+and the rated seed is the best-scoring of the three runs.
+
 
 We also ran a small preference study (Section~\ref{sec:setup}).
+We expected the raters to prefer GRPO-DFM264 over the base model.
 A win rate of 0.5 means no preference. Against the base model, GRPO-DFM264 scores 0.43 [0.21, 0.67] with the two raters
 who saw randomly drawn answers (14 ratings) and 0.57 [0.29, 0.86] with the third (7 ratings).
 The study is too small and the intervals too wide to draw a conclusion from.

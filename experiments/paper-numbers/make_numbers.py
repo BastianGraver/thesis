@@ -602,6 +602,61 @@ def build():
             out(f"\\newcommand{{\\Pref{name}{code}N}}{{{w['n']}}}")
             checks.append((f"Pref{name}{code}", w["mean"], *w["ci95"], w["n"]))
 
+    # --- Limitations: judge strictness, invented facts, rating time, spread over prompts (added 2026-12-19) ---
+    out("% --- Limitations ---")
+    a1 = get(final, "A1")
+    out(f"% src: {final} .A1.A1 + .A1.rest (the author's 'no's, and those pplx's most likely verdict also calls 'no')")
+    out(f"\\newcommand{{\\HandAuthorNo}}{{{a1['A1']['bastian_no'] + a1['rest']['bastian_no']}}}")
+    out(f"\\newcommand{{\\HandPplxCaught}}{{{a1['A1']['pplx_caught_no'] + a1['rest']['pplx_caught_no']}}}")
+    ratings = "scores/rating-final3-20261203-rating-final3-20261203-set-bastian-v3-dfm-scen.jsonl"
+    rated_rows = {(r["prompt_id"], r["trajectory"]): r for r in map(json.loads, (DATA / ratings).read_text().splitlines())}
+    model_of = {(k["prompt_id"], k["trajectory"]): k["model"]
+                for k in get("grpo/rating/rating-final3-20261203-KEY-do-not-open.json", "answers")}
+    assert len(rated_rows) == get(final, "rated_by_bastian")
+    invented = {m: sum(r["checks"]["C1"] == "no" for k, r in rated_rows.items() if model_of[k] == m) for m in set(model_of.values())}
+    out(f"% src: {ratings} .checks.C1 == no (invented facts), by model")
+    out(f"\\newcommand{{\\HandInvented}}{{{sum(invented.values())}}}")
+    for name, m in (("Base", "base"), ("Grpo", "GRPO-DFM264"), ("LenAware", "length-aware")):
+        out(f"\\newcommand{{\\HandInvented{name}}}{{{invented[m]}}}")
+    per_answer = sum(len(r["verdicts"]) for r in rated_rows.values()) / len(rated_rows)
+    hours = sum(r["elapsed_s"] for r in rated_rows.values()) / 3600
+    generated = 169   # same as \NQGenerated in numbers.tex
+    out(f"% src: {ratings} .elapsed_s, .verdicts; FullHours = the same seconds per verdict with all {generated} generated questions")
+    out(f"\\newcommand{{\\HandHours}}{{{hours:.0f}}}")
+    out(f"\\newcommand{{\\HandQuestionsPerAnswer}}{{{per_answer:.0f}}}")
+    out(f"\\newcommand{{\\HandFullHours}}{{{hours * generated / per_answer:.0f}}}")
+    gemma = "grpo/heldout/gemma4e2b-readout-20261127.json"
+    out(f"\\newcommand{{\\GemmaBasePplx}}{{{get(gemma, 'sets', 'scen', 'judges', 'pplx', 'base_mean'):.3f}}}  % {gemma}")
+
+    def prompt_means(tag):
+        scores = {}
+        for r in map(json.loads, (DATA / f"grpo/heldout/heldout-scen-{tag}.jsonl").read_text().splitlines()):
+            if r["reward"] is not None:
+                scores.setdefault(r["prompt_id"], []).append(r["reward"])
+        return {p: sum(v) / len(v) for p, v in scores.items()}
+
+    tags = ["grpo264-ckpt40"] + [f"grpo264-s{s}-ckpt40" for s in (43, 44, 45, 46)]
+    base_scores, seed_scores = prompt_means("base-521b40b3"), [prompt_means(t) for t in tags]
+    gains = [sum(s[p] for s in seed_scores) / len(seed_scores) - b for p, b in base_scores.items()]
+    mean = sum(gains) / len(gains)
+    half = sps.t.ppf(0.975, len(gains) - 1) * sps.sem(gains)
+    out("% src: grpo/heldout/heldout-scen-grpo264*-ckpt40.jsonl: mean over seeds 42-46 per prompt, t interval over the DA prompts")
+    out(f"\\newcommand{{\\DaGrpoPplxRawPromptLo}}{{{signed(mean - half)}}}")
+    out(f"\\newcommand{{\\DaGrpoPplxRawPromptHi}}{{{signed(mean + half)}}}")
+    checks.append(("DaGrpoPplxRawPrompt", mean, mean - half, mean + half, len(gains)))
+
+    # --- Random-reward control (one seed) and how the dilemmas were routed (added 2026-12-19) ---
+    rand = get(ABL, "controls", "random reward", "scen", "vs_base")
+    out(f"% src: {ABL} .controls.random reward.scen.vs_base (seed 42, interval over the DA prompts)")
+    out(f"\\newcommand{{\\DaRandPplxRaw}}{{{signed(rand['raw'])}}}")
+    out(f"\\newcommand{{\\DaRandPplxRawLo}}{{{signed(rand['ci95'][0])}}}")
+    out(f"\\newcommand{{\\DaRandPplxRawHi}}{{{signed(rand['ci95'][1])}}}")
+    checks.append(("DaRandPplxRaw", rand["raw"], *rand["ci95"], 1))
+    route = "sara-monopolet/validation-readout-20261205.json"
+    out(f"% src: {route} (GLM-5.3's routing against the author's, article level)")
+    out(f"\\newcommand{{\\SmRouteOverlap}}{{{get(route, 'mean_jaccard'):.2f}}}")
+    out(f"\\newcommand{{\\NSmRouteChecked}}{{{get(route, 'dilemmas')}}}")
+
     # seed counts used in the captions and text
     main = {n for (m, j), ns in seed_counts.items() if m in ("Sft", "Dpo", "Grpo") and j == "Pplx" for n in ns}
     rest = {n for (m, j), ns in seed_counts.items() if not (m in ("Sft", "Dpo", "Grpo") and j == "Pplx") for n in ns}

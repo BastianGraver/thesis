@@ -2019,6 +2019,138 @@
 \newcommand{\NSmLenAware}{233}
 \newcommand{\NSmAll}{3{,}023}
 \newcommand{\NSmSubset}{250}  % sara-monopolet/subset-20261205.json .ids
+% --- Results, human evaluation: intervals over DA prompts, one answer per model and prompt ---
+% src: grpo/rating/compare-final3-20261218-bastian-pplx.json.contrasts.GRPO-DFM264 - base .measures, .agreement_with_bastian.pplx
+\newcommand{\HandGrpoAuthorRaw}{+0.064}
+\newcommand{\HandGrpoAuthorRawLo}{$-$0.026}
+\newcommand{\HandGrpoAuthorRawHi}{+0.153}
+\newcommand{\HandGrpoAuthorRawSig}{}
+\newcommand{\HandGrpoAuthorEq}{$-$0.002}
+\newcommand{\HandGrpoAuthorEqLo}{$-$0.097}
+\newcommand{\HandGrpoAuthorEqHi}{+0.093}
+\newcommand{\HandGrpoAuthorEqSig}{}
+\newcommand{\HandGrpoUp}{18}
+\newcommand{\HandGrpoDown}{14}
+\newcommand{\HandGrpoTied}{8}
+\newcommand{\HandGrpoSame}{22}
+\newcommand{\HandGrpoBoth}{32}
+\newcommand{\HandGrpoPplxRaw}{+0.035}
+\newcommand{\HandGrpoPplxRawLo}{$-$0.022}
+\newcommand{\HandGrpoPplxRawHi}{+0.091}
+\newcommand{\HandGrpoPplxRawSig}{}
+\newcommand{\HandGrpoPplxEq}{$-$0.014}
+\newcommand{\HandGrpoPplxEqLo}{$-$0.072}
+\newcommand{\HandGrpoPplxEqHi}{+0.044}
+\newcommand{\HandGrpoPplxEqSig}{}
+% src: grpo/rating/compare-final3-20261218-bastian-pplx.json.contrasts.length-aware - base .measures, .agreement_with_bastian.pplx
+\newcommand{\HandLenAwareAuthorRaw}{+0.058}
+\newcommand{\HandLenAwareAuthorRawLo}{$-$0.032}
+\newcommand{\HandLenAwareAuthorRawHi}{+0.147}
+\newcommand{\HandLenAwareAuthorRawSig}{}
+\newcommand{\HandLenAwareAuthorEq}{+0.055}
+\newcommand{\HandLenAwareAuthorEqLo}{$-$0.026}
+\newcommand{\HandLenAwareAuthorEqHi}{+0.136}
+\newcommand{\HandLenAwareAuthorEqSig}{}
+\newcommand{\HandLenAwareUp}{18}
+\newcommand{\HandLenAwareDown}{10}
+\newcommand{\HandLenAwareTied}{12}
+\newcommand{\HandLenAwareSame}{19}
+\newcommand{\HandLenAwareBoth}{27}
+\newcommand{\HandLenAwarePplxRaw}{+0.042}
+\newcommand{\HandLenAwarePplxRawLo}{$-$0.016}
+\newcommand{\HandLenAwarePplxRawHi}{+0.100}
+\newcommand{\HandLenAwarePplxRawSig}{}
+\newcommand{\HandLenAwarePplxEq}{+0.040}
+\newcommand{\HandLenAwarePplxEqLo}{$-$0.011}
+\newcommand{\HandLenAwarePplxEqHi}{+0.091}
+\newcommand{\HandLenAwarePplxEqSig}{}
+% src: grpo/rating/compare-ckpt40-20261019-bastian-pplx.json .measures, .agreement_with_bastian.pplx
+\newcommand{\HandDaAuthorRaw}{+0.184}
+\newcommand{\HandDaAuthorRawLo}{+0.101}
+\newcommand{\HandDaAuthorRawHi}{+0.267}
+\newcommand{\HandDaAuthorRawSig}{$^{*}$}
+\newcommand{\HandDaAuthorEq}{+0.114}
+\newcommand{\HandDaAuthorEqLo}{+0.019}
+\newcommand{\HandDaAuthorEqHi}{+0.210}
+\newcommand{\HandDaAuthorEqSig}{$^{*}$}
+\newcommand{\HandDaUp}{21}
+\newcommand{\HandDaDown}{1}
+\newcommand{\HandDaTied}{18}
+\newcommand{\HandDaSame}{19}
+\newcommand{\HandDaBoth}{21}
+\newcommand{\HandDaPplxRaw}{+0.120}
+\newcommand{\HandDaPplxRawLo}{+0.056}
+\newcommand{\HandDaPplxRawHi}{+0.185}
+\newcommand{\HandDaPplxRawSig}{$^{*}$}
+\newcommand{\HandDaPplxEq}{+0.050}
+\newcommand{\HandDaPplxEqLo}{$-$0.020}
+\newcommand{\HandDaPplxEqHi}{+0.119}
+\newcommand{\HandDaPplxEqSig}{}
+\newcommand{\NHandAnswers}{120}  % grpo/rating/compare-final3-20261218-bastian-pplx.json .rated_by_bastian
+% src: human-study/readout-20261218.json .designs.random.win_rate.base  (14 ratings)
+\newcommand{\PrefRandBase}{0.43}
+\newcommand{\PrefRandBaseLo}{0.21}
+\newcommand{\PrefRandBaseHi}{0.67}
+\newcommand{\PrefRandBaseN}{14}
+% src: human-study/readout-20261218.json .designs.random.win_rate.sft  (14 ratings)
+\newcommand{\PrefRandSft}{0.57}
+\newcommand{\PrefRandSftLo}{0.32}
+\newcommand{\PrefRandSftHi}{0.78}
+\newcommand{\PrefRandSftN}{14}
+% src: human-study/readout-20261218.json .designs.random.win_rate.dpo  (12 ratings)
+\newcommand{\PrefRandDpo}{0.29}
+\newcommand{\PrefRandDpoLo}{0.00}
+\newcommand{\PrefRandDpoHi}{0.58}
+\newcommand{\PrefRandDpoN}{12}
+% src: human-study/readout-20261218.json .designs.random.win_rate.lenadj  (16 ratings)
+\newcommand{\PrefRandLenAware}{0.53}
+\newcommand{\PrefRandLenAwareLo}{0.31}
+\newcommand{\PrefRandLenAwareHi}{0.75}
+\newcommand{\PrefRandLenAwareN}{16}
+% src: human-study/readout-20261218.json .designs.length_matched.win_rate.base  (7 ratings)
+\newcommand{\PrefMatchBase}{0.57}
+\newcommand{\PrefMatchBaseLo}{0.29}
+\newcommand{\PrefMatchBaseHi}{0.86}
+\newcommand{\PrefMatchBaseN}{7}
+% src: human-study/readout-20261218.json .designs.length_matched.win_rate.sft  (7 ratings)
+\newcommand{\PrefMatchSft}{0.43}
+\newcommand{\PrefMatchSftLo}{0.14}
+\newcommand{\PrefMatchSftHi}{0.71}
+\newcommand{\PrefMatchSftN}{7}
+% src: human-study/readout-20261218.json .designs.length_matched.win_rate.dpo  (6 ratings)
+\newcommand{\PrefMatchDpo}{0.75}
+\newcommand{\PrefMatchDpoLo}{0.58}
+\newcommand{\PrefMatchDpoHi}{0.92}
+\newcommand{\PrefMatchDpoN}{6}
+% src: human-study/readout-20261218.json .designs.length_matched.win_rate.lenadj  (8 ratings)
+\newcommand{\PrefMatchLenAware}{0.81}
+\newcommand{\PrefMatchLenAwareLo}{0.62}
+\newcommand{\PrefMatchLenAwareHi}{1.00}
+\newcommand{\PrefMatchLenAwareN}{8}
+% --- Limitations ---
+% src: grpo/rating/compare-final3-20261218-bastian-pplx.json .A1.A1 + .A1.rest (the author's 'no's, and those pplx's most likely verdict also calls 'no')
+\newcommand{\HandAuthorNo}{341}
+\newcommand{\HandPplxCaught}{123}
+% src: scores/rating-final3-20261203-rating-final3-20261203-set-bastian-v3-dfm-scen.jsonl .checks.C1 == no (invented facts), by model
+\newcommand{\HandInvented}{53}
+\newcommand{\HandInventedBase}{16}
+\newcommand{\HandInventedGrpo}{19}
+\newcommand{\HandInventedLenAware}{18}
+% src: scores/rating-final3-20261203-rating-final3-20261203-set-bastian-v3-dfm-scen.jsonl .elapsed_s, .verdicts; FullHours = the same seconds per verdict with all 169 generated questions
+\newcommand{\HandHours}{2}
+\newcommand{\HandQuestionsPerAnswer}{16}
+\newcommand{\HandFullHours}{24}
+\newcommand{\GemmaBasePplx}{0.839}  % grpo/heldout/gemma4e2b-readout-20261127.json
+% src: grpo/heldout/heldout-scen-grpo264*-ckpt40.jsonl: mean over seeds 42-46 per prompt, t interval over the DA prompts
+\newcommand{\DaGrpoPplxRawPromptLo}{+0.007}
+\newcommand{\DaGrpoPplxRawPromptHi}{+0.049}
+% src: ablations/readout-20261117.json .controls.random reward.scen.vs_base (seed 42, interval over the DA prompts)
+\newcommand{\DaRandPplxRaw}{$-$0.007}
+\newcommand{\DaRandPplxRawLo}{$-$0.038}
+\newcommand{\DaRandPplxRawHi}{+0.023}
+% src: sara-monopolet/validation-readout-20261205.json (GLM-5.3's routing against the author's, article level)
+\newcommand{\SmRouteOverlap}{0.67}
+\newcommand{\NSmRouteChecked}{40}
 % src: n of the entries above (SFT / DPO / GRPO-DFM264 under pplx; every other cell)
 \newcommand{\NSeedsMain}{5}
 \newcommand{\NSeedsVariant}{3}

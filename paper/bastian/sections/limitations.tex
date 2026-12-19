@@ -1,2 +1,27 @@
 \section*{Limitations}\label{sec:limitations}
 % outline: 0.7 p, inside the 10 pages for the thesis
+Section~\ref{sec:discussion} already covered some of the limitations of the project. Here we state what else limits the results.
+
+\paragraph{Scope.}
+The questions used by the judge covered \NSubCovered{} of \NSub{} sub-articles of the DFM charter.
+One reason for the small set, apart from making it possible to quickly iterate on the method's design during development,
+was the time hand rating takes. The \NHandAnswers{} answers used for the blind review took over two hours with about \HandQuestionsPerAnswer{} routed questions each, and with all \NQGenerated{} questions $M$ generated it would take about \HandFullHours{} hours at the same pace.
+All training prompts are single-turn, and the main results are limited to one small model. In a short exploratory run using Gemma 4 E2B as the policy, the base model scored \GemmaBasePplx{} on our
+Danish prompts, against \DaBasePplx{} for Mimir, with most groups not giving any training signal. A stronger model would therefore probably need a larger question set including questions it often fails, to better cover where it can improve.
+
+\paragraph{What a high score means.}
+The score measures how clearly an answer meets the routed questions, which is what we trained for, not how good the answer is overall.
+We trained Mimir to follow the charter, not to become a better model in general, so flaws the questions do not cover, such as
+its formatting or invented facts, are likely still there. The benchmarks in Section~\ref{sec:res-cost} check that training
+did not harm its general ability, not that it improved it.
+An answer can currently break an article it is not routed to during training and not be penalised for it, which is a limitation of the current routing design.
+The charter does ask for truthful and correct answers (Art.~1.3 and~1.4), but this is not scored, as the judge cannot
+check facts.
+
+\paragraph{The judge and the training.}
+The AI judges are in general more lenient than the human rater. In the blind rating the training judge caught \HandPplxCaught{} of the author's \HandAuthorNo{} \emph{no}s.
+GRPO only compares answers to the same prompt, so a lenient judge can still teach, but a violation it misses goes
+unpenalised. We trained with one judge and one wording of its instructions, and varied few training and hyperparameter settings.
+Clef and DeepSeek were only tested after the main runs, and we kept them as held-out judges.
+Clef ordered the author's rated answers at least as well as the chosen training judge (Appendix~\ref{app:judges}),
+so it could be a natural alternative judge to train with.

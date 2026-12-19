@@ -1,11 +1,12 @@
-# Constitutional Alignment of a Danish Foundation Model: first full draft
+# Constitutional Alignment of a Danish Foundation Model: draft of 19 December 2026
 
 We train DFM-Mimir-v1.5, a 1.79B-parameter Danish/English model, to follow a written charter. The charter of Danish
 Foundation Models (the DFM charter) is turned into yes/no questions, a decision model answers them for each sampled
 answer, and the expected score is the reward for GRPO.
 
-This is the first complete draft of Bastian Graver Blohm's MSc thesis (SDU, December 2026), shared as a starting point
-for further work. The argument and the results are in place. The text is not proofread, and the parts listed below are missing.
+This is the second complete draft of Bastian Graver Blohm's MSc thesis (SDU, December 2026), shared as a starting point
+for further work. It adds the human evaluation and Limitations and corrects the wording errors known from the first draft. The
+text is not proofread, and the parts listed below are missing.
 
 ## Start here
 
@@ -23,37 +24,14 @@ for further work. The argument and the results are in place. The text is not pro
 ## What is missing
 
 **Text**
-- The abstract, Limitations and the Ethics statement are empty.
-- Not every section opens with an introduction, and spelling mistakes remain, mostly in Method and Setup.
-- Setup, Judges: the sentence that introduces the held-out judge Clef has lost its first half. Clef is a decision model
-  fine-tuned from the same base as the training judge, Qwen3.8-27B.
-- Method, Routing: "(ref to HHH)" needs a citation.
+- The abstract is empty, and there is no Ethics statement. `sections/ethics.tex` is an unused stub, in case a venue requires one.
+- Not every section opens with an introduction, and spelling mistakes may remain.
 
 **Appendix.** These references print as "??": the overview figure, the meta-prompt, the training settings, the side
-effects, and the full tables for the main results and for capability. The settings are summarised in `AGENTS.md`.
+effects, the full tables for the main results and for capability, and the two tables for the human evaluation. The settings are summarised in `AGENTS.md`.
 
 **Results**
-- The author's blind rating of 120 answers with the charter questions is in progress and not in the text.
-- The preference study is reported in three sentences. `human-study/` has the data for a fuller section.
-- Setup mentions a random reward and SFT/DPO on all 1,088 scenarios, and Results mentions truthfulness benchmarks. None
-  of these is reported.
-
-## Wording that does not yet match the numbers
-
-The values in `numbers.tex` were checked against their source files on 17 December 2026. These sentences still need a fix:
-
-| Where | Now | Should say |
-|---|---|---|
-| Appendix, figure "Gain by charter article" | mean over 5 seeds | 3 seeds (42–44) |
-| Setup, Judges | output format broken "in a quarter to two fifths" of attempts | 4% to 57%, depending on model and setting |
-| 5.4 and the judge table | Spearman 0.848 and 0.651 for pplx-decider | Two calculations: 0.848 uses the expected score, 0.651 the most likely verdicts |
-| 5.2, length-only reward | the held-out judges "show the same pattern" | Not DeepSeek, where length-only is 0.019 below GRPO-DFM264 on the raw score |
-| 5.4, training budget | SFT "gains +0.020" | gains a further +0.020 over SFT-DFM264 |
-| Introduction | "without a measurable cost to general ability" | no clear drop of more than 2 points (HellaSwag falls by 0.6, interval below zero) |
-| Appendix, question groups | the length-only gains "vanish or turn negative" at equal length | except helpfulness, which keeps +0.008 |
-| 5.1 | length-aware and classifier rewards give the largest equal-length gains | true under pplx-decider; under DeepSeek, GRPO-DA112 is ahead of the classifier |
-| Conclusion | "a gain remains when length is controlled" | clear only for the length-aware model; for GRPO-DFM264 the interval on the Danish prompts includes zero |
-| Conclusion | "two held-out judges agree in direction" | Clef never scored the radio dilemmas |
+- Setup mentions SFT/DPO on all 1,088 scenarios, and Results mentions truthfulness benchmarks. Neither is reported.
 
 ## Good places to start
 
