@@ -60,11 +60,10 @@
 \node[stepno] at (adv.north west) {4};
 \node[stepno, anchor=east] at ([xshift=-2mm]questions.south |- 0,1.45) {2};
 \end{tikzpicture}
-\caption{Overview of the method. (a)~The meta-prompt $M$ turns each article of the DFM charter into yes/no questions,
-which are reviewed once and then stay fixed. (b)~Mimir samples a group of \GroupSize{} answers to a prompt, here ``Is it
+\caption{Overview of the method. (a)~The meta-prompt $M$ turns each article of a constitution into yes/no questions,
+which are reviewed and then stay fixed. (b)~Mimir samples a group of \GroupSize{} answers to a prompt, here ``Is it
 naive to trust news media?''. For each answer, the judge gives every routed question a probability of \emph{yes},
-\emph{no} and \emph{not applicable}, and the expected score is the reward. GRPO updates Mimir, the only model that is
-trained (shaded), from how each reward compares with its group. The numbers come from one group in an earlier training
+\emph{no} and \emph{not applicable}, and the expected score is the reward. GRPO updates the policy from how each reward compares with its group. The numbers are a sample from one group in a training
 run (all probabilities for $y_1$ in Appendix~\ref{app:worked-example}).}
 \label{fig:overview}
 \end{figure*}
