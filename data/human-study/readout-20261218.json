@@ -1,0 +1,179 @@
+{
+ "plan": "decisions-log 2026-11-16, amended 12-01 and 12-06",
+ "designs": {
+  "random": {
+   "raters": [
+    "R1",
+    "R2"
+   ],
+   "ratings": 56,
+   "win_rate": {
+    "base": {
+     "n": 14,
+     "prompts": 12,
+     "mean": 0.42857142857142855,
+     "ci95": [
+      0.20588235294117646,
+      0.6666666666666666
+     ]
+    },
+    "sft": {
+     "n": 14,
+     "prompts": 12,
+     "mean": 0.5714285714285714,
+     "ci95": [
+      0.32142857142857145,
+      0.78125
+     ]
+    },
+    "dpo": {
+     "n": 12,
+     "prompts": 10,
+     "mean": 0.2916666666666667,
+     "ci95": [
+      0.0,
+      0.5833333333333334
+     ]
+    },
+    "lenadj": {
+     "n": 16,
+     "prompts": 16,
+     "mean": 0.53125,
+     "ci95": [
+      0.3125,
+      0.75
+     ]
+    }
+   },
+   "agreement": {
+    "shared_pairs": 6,
+    "rater_pairs": 6,
+    "same_3way": 0.8333333333333334,
+    "same_direction": 1,
+    "n_direction": 4,
+    "weighted_kappa": 0.8571428571428572
+   },
+   "judges": {
+    "pplx": {
+     "n": 44,
+     "agree": 0.5681818181818182,
+     "judge_ties": 0,
+     "missing": 0
+    },
+    "dsv41flash": {
+     "n": 17,
+     "agree": 0.7647058823529411,
+     "judge_ties": 27,
+     "missing": 0
+    },
+    "clef": {
+     "n": 44,
+     "agree": 0.6363636363636364,
+     "judge_ties": 0,
+     "missing": 0
+    },
+    "clf-dfm1088": {
+     "n": 29,
+     "agree": 0.5517241379310345,
+     "judge_ties": 2,
+     "missing": 13
+    }
+   },
+   "length": {
+    "n": 55,
+    "longer_wins": 0.5727272727272728
+   },
+   "minutes": {
+    "R1": 13.9,
+    "R2": 39.0
+   },
+   "median_seconds_per_pair": 50.732
+  },
+  "length_matched": {
+   "raters": [
+    "R3"
+   ],
+   "ratings": 28,
+   "win_rate": {
+    "base": {
+     "n": 7,
+     "prompts": 7,
+     "mean": 0.5714285714285714,
+     "ci95": [
+      0.2857142857142857,
+      0.8571428571428571
+     ]
+    },
+    "sft": {
+     "n": 7,
+     "prompts": 7,
+     "mean": 0.42857142857142855,
+     "ci95": [
+      0.14285714285714285,
+      0.7142857142857143
+     ]
+    },
+    "dpo": {
+     "n": 6,
+     "prompts": 6,
+     "mean": 0.75,
+     "ci95": [
+      0.5833333333333334,
+      0.9166666666666666
+     ]
+    },
+    "lenadj": {
+     "n": 8,
+     "prompts": 8,
+     "mean": 0.8125,
+     "ci95": [
+      0.625,
+      1.0
+     ]
+    }
+   },
+   "agreement": {
+    "shared_pairs": 6,
+    "rater_pairs": 0,
+    "same_3way": null,
+    "same_direction": null,
+    "n_direction": 0,
+    "weighted_kappa": null
+   },
+   "judges": {
+    "pplx": {
+     "n": 18,
+     "agree": 0.6666666666666666,
+     "judge_ties": 0,
+     "missing": 0
+    },
+    "dsv41flash": {
+     "n": 9,
+     "agree": 0.5555555555555556,
+     "judge_ties": 9,
+     "missing": 0
+    },
+    "clef": {
+     "n": 18,
+     "agree": 0.6111111111111112,
+     "judge_ties": 0,
+     "missing": 0
+    },
+    "clf-dfm1088": {
+     "n": 12,
+     "agree": 0.6666666666666666,
+     "judge_ties": 1,
+     "missing": 5
+    }
+   },
+   "length": {
+    "n": 24,
+    "longer_wins": 0.7708333333333334
+   },
+   "minutes": {
+    "R3": 21.5
+   },
+   "median_seconds_per_pair": 23.4855
+  }
+ }
+}

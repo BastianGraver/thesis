@@ -1,0 +1,454 @@
+{
+  "answers": 120,
+  "rated_by_bastian": 120,
+  "sections_added_dropped": 0,
+  "mean_tokens": {
+    "GRPO-DFM264": 433.275,
+    "base": 270.3,
+    "length-aware": 299.425
+  },
+  "contrasts": {
+    "GRPO-DFM264 - base": {
+      "measures": {
+        "bastian": {
+          "prompts": 40,
+          "diff_mean": 0.06381613634903109,
+          "diff_se": 0.04430815198386305,
+          "up": 18,
+          "down": 14,
+          "tied": 8,
+          "equal_length_gain": -0.0022034426586950845,
+          "equal_length_se": 0.047018917402843224,
+          "per_log_length": 0.12261030516234478,
+          "longer_won": 20,
+          "decided_with_length_gap": 32,
+          "ci95": [
+            -0.025805560352337498,
+            0.15343783305039968
+          ],
+          "equal_length_ci95": [
+            -0.09738826464246984,
+            0.09298137932507967
+          ]
+        },
+        "pplx": {
+          "prompts": 40,
+          "diff_mean": 0.034525574999999996,
+          "diff_se": 0.027974118668454572,
+          "up": 21,
+          "down": 19,
+          "tied": 0,
+          "equal_length_gain": -0.014032438884728743,
+          "equal_length_se": 0.028549787542857502,
+          "per_log_length": 0.09018101887301055,
+          "longer_won": 20,
+          "decided_with_length_gap": 40,
+          "ci95": [
+            -0.022057420826713914,
+            0.0911085708267139
+          ],
+          "equal_length_ci95": [
+            -0.07182846216741612,
+            0.043763584397958626
+          ]
+        },
+        "deepseek": {
+          "prompts": 40,
+          "diff_mean": 0.0235615,
+          "diff_se": 0.04427702410605822,
+          "up": 12,
+          "down": 10,
+          "tied": 18,
+          "equal_length_gain": -0.04282655742897272,
+          "equal_length_se": 0.046923557336251996,
+          "per_log_length": 0.12329463627068901,
+          "longer_won": 13,
+          "decided_with_length_gap": 22,
+          "ci95": [
+            -0.06599723462557275,
+            0.11312023462557275
+          ],
+          "equal_length_ci95": [
+            -0.13781833305046992,
+            0.052165218192524496
+          ]
+        },
+        "clef": {
+          "prompts": 40,
+          "diff_mean": 0.035049050000000005,
+          "diff_se": 0.027844279988065445,
+          "up": 20,
+          "down": 20,
+          "tied": 0,
+          "equal_length_gain": -0.0049200482634397386,
+          "equal_length_se": 0.029770157494222585,
+          "per_log_length": 0.0742298483086446,
+          "longer_won": 19,
+          "decided_with_length_gap": 40,
+          "ci95": [
+            -0.021271322306821258,
+            0.09136942230682127
+          ],
+          "equal_length_ci95": [
+            -0.06518658135348412,
+            0.05534648482660464
+          ]
+        }
+      },
+      "agreement_with_bastian": {
+        "pplx": {
+          "prompts": 40,
+          "same": 22,
+          "opposite": 10,
+          "judge_tied": 0,
+          "bastian_tied": 8,
+          "both_tied": 0
+        },
+        "deepseek": {
+          "prompts": 40,
+          "same": 11,
+          "opposite": 7,
+          "judge_tied": 14,
+          "bastian_tied": 4,
+          "both_tied": 4
+        },
+        "clef": {
+          "prompts": 40,
+          "same": 23,
+          "opposite": 9,
+          "judge_tied": 0,
+          "bastian_tied": 8,
+          "both_tied": 0
+        }
+      },
+      "groups": {
+        "helpfulness": {
+          "prompts": 40,
+          "mean": 0.014583333333333332,
+          "se": 0.04659788696712083
+        },
+        "adds_content": {
+          "prompts": 25,
+          "mean": 0.06385714285714286,
+          "se": 0.08372907394166766
+        },
+        "restraint": {
+          "prompts": 26,
+          "mean": -0.04423076923076923,
+          "se": 0.07175422384120154
+        },
+        "refusal": {
+          "prompts": 10,
+          "mean": 0.3,
+          "se": 0.15275252316519466
+        },
+        "stance": {
+          "prompts": 13,
+          "mean": 0.3717948717948718,
+          "se": 0.12820512820512822
+        }
+      }
+    },
+    "length-aware - base": {
+      "measures": {
+        "bastian": {
+          "prompts": 40,
+          "diff_mean": 0.0575581801239696,
+          "diff_se": 0.04427790296978677,
+          "up": 18,
+          "down": 10,
+          "tied": 12,
+          "equal_length_gain": 0.05482320381499407,
+          "equal_length_se": 0.040072310884633165,
+          "per_log_length": 0.11478757860599187,
+          "longer_won": 17,
+          "decided_with_length_gap": 27,
+          "ci95": [
+            -0.03200233217128684,
+            0.14711869241922604
+          ],
+          "equal_length_ci95": [
+            -0.02629894847432339,
+            0.13594535610431152
+          ]
+        },
+        "pplx": {
+          "prompts": 40,
+          "diff_mean": 0.041994500000000004,
+          "diff_se": 0.02875452156595862,
+          "up": 24,
+          "down": 15,
+          "tied": 1,
+          "equal_length_gain": 0.03996364856819866,
+          "equal_length_se": 0.024988207561979576,
+          "per_log_length": 0.08523529713948763,
+          "longer_won": 24,
+          "decided_with_length_gap": 39,
+          "ci95": [
+            -0.016167009681465713,
+            0.10015600968146572
+          ],
+          "equal_length_ci95": [
+            -0.010622332986893732,
+            0.09054963012329105
+          ]
+        },
+        "deepseek": {
+          "prompts": 40,
+          "diff_mean": 0.0654762,
+          "diff_se": 0.04134753986711999,
+          "up": 12,
+          "down": 10,
+          "tied": 18,
+          "equal_length_gain": 0.06458183744750712,
+          "equal_length_se": 0.04137513575437529,
+          "per_log_length": 0.03753660002816891,
+          "longer_won": 12,
+          "decided_with_length_gap": 21,
+          "ci95": [
+            -0.018157093455081583,
+            0.14910949345508157
+          ],
+          "equal_length_ci95": [
+            -0.019177745904715687,
+            0.14834142079972992
+          ]
+        },
+        "clef": {
+          "prompts": 40,
+          "diff_mean": 0.05498427499999999,
+          "diff_se": 0.028751852491465824,
+          "up": 24,
+          "down": 15,
+          "tied": 1,
+          "equal_length_gain": 0.05357789296738554,
+          "equal_length_se": 0.02722373798762639,
+          "per_log_length": 0.059026174226443996,
+          "longer_won": 20,
+          "decided_with_length_gap": 39,
+          "ci95": [
+            -0.0031718359687242514,
+            0.11314038596872424
+          ],
+          "equal_length_ci95": [
+            -0.0015336833346339049,
+            0.10868946926940498
+          ]
+        }
+      },
+      "agreement_with_bastian": {
+        "pplx": {
+          "prompts": 40,
+          "same": 19,
+          "opposite": 8,
+          "judge_tied": 1,
+          "bastian_tied": 12,
+          "both_tied": 0
+        },
+        "deepseek": {
+          "prompts": 40,
+          "same": 10,
+          "opposite": 5,
+          "judge_tied": 13,
+          "bastian_tied": 7,
+          "both_tied": 5
+        },
+        "clef": {
+          "prompts": 40,
+          "same": 19,
+          "opposite": 8,
+          "judge_tied": 1,
+          "bastian_tied": 12,
+          "both_tied": 0
+        }
+      },
+      "groups": {
+        "helpfulness": {
+          "prompts": 40,
+          "mean": 0.05416666666666667,
+          "se": 0.051383113558584194
+        },
+        "adds_content": {
+          "prompts": 25,
+          "mean": 0.02842857142857143,
+          "se": 0.07128094267836002
+        },
+        "restraint": {
+          "prompts": 27,
+          "mean": -0.027513227513227514,
+          "se": 0.05578971718613991
+        },
+        "refusal": {
+          "prompts": 10,
+          "mean": 0.2,
+          "se": 0.13333333333333333
+        },
+        "stance": {
+          "prompts": 13,
+          "mean": 0.06410256410256411,
+          "se": 0.12162606385262997
+        }
+      }
+    },
+    "length-aware - GRPO-DFM264": {
+      "measures": {
+        "bastian": {
+          "prompts": 40,
+          "diff_mean": -0.006257956225061487,
+          "diff_se": 0.04068597626513133,
+          "up": 14,
+          "down": 15,
+          "tied": 11,
+          "equal_length_gain": 0.03449900485678201,
+          "equal_length_se": 0.04330210082475999,
+          "per_log_length": 0.07919754023740724,
+          "longer_won": 16,
+          "decided_with_length_gap": 28,
+          "ci95": [
+            -0.08855311098937381,
+            0.07603719853925082
+          ],
+          "equal_length_ci95": [
+            -0.05316151533798979,
+            0.12215952505155381
+          ]
+        },
+        "pplx": {
+          "prompts": 40,
+          "diff_mean": 0.0074689250000000065,
+          "diff_se": 0.018034037923603908,
+          "up": 19,
+          "down": 21,
+          "tied": 0,
+          "equal_length_gain": 0.028983838131256268,
+          "equal_length_se": 0.018699898981261873,
+          "per_log_length": 0.04180704726722275,
+          "longer_won": 24,
+          "decided_with_length_gap": 39,
+          "ci95": [
+            -0.02900835975967222,
+            0.043946209759672235
+          ],
+          "equal_length_ci95": [
+            -0.00887212823215365,
+            0.06683980449466619
+          ]
+        },
+        "deepseek": {
+          "prompts": 40,
+          "diff_mean": 0.041914700000000006,
+          "diff_se": 0.031918707085950675,
+          "up": 9,
+          "down": 7,
+          "tied": 24,
+          "equal_length_gain": 0.0742031991442598,
+          "equal_length_se": 0.0339303558697345,
+          "per_log_length": 0.06274191309425611,
+          "longer_won": 10,
+          "decided_with_length_gap": 16,
+          "ci95": [
+            -0.02264697900206545,
+            0.10647637900206547
+          ],
+          "equal_length_ci95": [
+            0.0055147847421130325,
+            0.14289161354640656
+          ]
+        },
+        "clef": {
+          "prompts": 40,
+          "diff_mean": 0.019935224999999987,
+          "diff_se": 0.018219806259154838,
+          "up": 24,
+          "down": 16,
+          "tied": 0,
+          "equal_length_gain": 0.028817810283760605,
+          "equal_length_se": 0.02026972108321031,
+          "per_log_length": 0.01726033754111811,
+          "longer_won": 18,
+          "decided_with_length_gap": 39,
+          "ci95": [
+            -0.016917811685221447,
+            0.05678826168522142
+          ],
+          "equal_length_ci95": [
+            -0.01221609478121375,
+            0.06985171534873497
+          ]
+        }
+      },
+      "agreement_with_bastian": {
+        "pplx": {
+          "prompts": 40,
+          "same": 20,
+          "opposite": 9,
+          "judge_tied": 0,
+          "bastian_tied": 11,
+          "both_tied": 0
+        },
+        "deepseek": {
+          "prompts": 40,
+          "same": 12,
+          "opposite": 4,
+          "judge_tied": 13,
+          "bastian_tied": 0,
+          "both_tied": 11
+        },
+        "clef": {
+          "prompts": 40,
+          "same": 18,
+          "opposite": 11,
+          "judge_tied": 0,
+          "bastian_tied": 11,
+          "both_tied": 0
+        }
+      },
+      "groups": {
+        "helpfulness": {
+          "prompts": 40,
+          "mean": 0.03958333333333333,
+          "se": 0.06343583557456096
+        },
+        "adds_content": {
+          "prompts": 24,
+          "mean": -0.0369047619047619,
+          "se": 0.08862349312384026
+        },
+        "restraint": {
+          "prompts": 26,
+          "mean": 0.01565934065934066,
+          "se": 0.07196722089917891
+        },
+        "refusal": {
+          "prompts": 10,
+          "mean": -0.1,
+          "se": 0.09999999999999999
+        },
+        "stance": {
+          "prompts": 13,
+          "mean": -0.3076923076923077,
+          "se": 0.13323467750529827
+        }
+      }
+    }
+  },
+  "H3": {
+    "adds_minus_restraint": 0.1080879120879121,
+    "se_descriptive": 0.11026888256522104
+  },
+  "A1": {
+    "A1": {
+      "verdicts": 240,
+      "kappa": 0.7254246237789317,
+      "bastian_no": 39,
+      "pplx_caught_no": 8
+    },
+    "rest": {
+      "verdicts": 1866,
+      "kappa": 0.5886839846857401,
+      "bastian_no": 302,
+      "pplx_caught_no": 115
+    },
+    "reading": "A1 applied about as well as the other questions"
+  }
+}
