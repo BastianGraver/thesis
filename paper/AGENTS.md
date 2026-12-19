@@ -91,5 +91,5 @@ Capability macros start with `Cap`, refusal with `Ref`, steering with `Lad`.
 
 ## Check your work
 
-Run `latexmk` in `bastian/`. There should be no errors. These references are undefined in this draft: `fig:overview`,
+Run `latexmk` in `bastian/`. There should be no errors. These references are undefined in this draft:
 `app:meta-prompt`, `app:settings`, `app:side-effects`, `tab:main-full`, `tab:cap-full`, `tab:human` and `tab:preference`. Any other undefined reference is new.

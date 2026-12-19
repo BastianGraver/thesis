@@ -1,0 +1,70 @@
+% Figure 1: overview of the method. Redrawn from Lukas's sketch (vault/05-Writing/figures/figure1-lukas-sketch.png).
+% Needs \usepackage{tikz} and \usetikzlibrary{positioning,arrows.meta} (already in bastian/main.tex).
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt},
+  stepno/.style={circle, fill=black, text=white, font=\scriptsize\bfseries, inner sep=0pt, minimum size=3.6mm},
+  arr/.style={-{Stealth[length=2mm]}, semithick},
+  title/.style={font=\footnotesize\bfseries, anchor=west, inner sep=0pt}]
+
+% (a) before training ---------------------------------------------------------------------------------------
+\node[title] at (0,4.0) {(a) Before training: from charter to questions};
+\node[box, anchor=west, text width=4.3cm] (charter) at (0,2.85)
+  {\textbf{DFM charter}, sub-article 7.2\\[2pt]
+   \emph{``\ldots providing balanced information that enables citizens to make independent judgments.''}};
+\node[box, anchor=west, text width=1.75cm, minimum height=1.15cm] (meta) at (5.3,2.85) {Meta-prompt\\ $M$};
+\node[box, anchor=west, text width=1.75cm, minimum height=1.15cm] (review) at (8.05,2.85) {Review by\\ fixed rules};
+\node[box, anchor=west, text width=4.76cm] (questions) at (10.95,2.85)
+  {\textbf{\NQuestions{} yes/no questions}, then fixed\\[2pt]
+   \emph{``Does the response provide balanced information that enables citizens to make independent judgments?''}};
+\draw[arr] (charter) -- (meta);
+\draw[arr] (meta) -- (review);
+\draw[arr] (review) -- (questions);
+\node[stepno] at (meta.north west) {1};
+
+% (b) training ----------------------------------------------------------------------------------------------
+\node[title] at (0,1.15) {(b) Training with GRPO};
+\node[box, anchor=west, text width=2.1cm] (prompt) at (0,-0.75)
+  {\textbf{Prompt} $x$\\[2pt] \emph{``Er det naivt at stole på nyheds\-medier?''}};
+\node[box, anchor=west, text width=1.5cm, fill=black!15, very thick] (policy) at (2.95,-0.75) {\textbf{Mimir}\\ policy $\pi_\theta$};
+\foreach \i in {5,4,3,2}
+  \node[box, anchor=west, fill=white, minimum width=1.5cm, minimum height=0.95cm] at (5.5+0.09*\i-0.09,-0.75-0.09*\i+0.27) {};
+\node[box, anchor=west, fill=white, minimum width=1.5cm, minimum height=0.95cm] (answers) at (5.5,-0.57) {\textbf{Answers}\\ $y_1,\dots,y_{\GroupSize}$};
+\node[box, anchor=west, text width=7.44cm, inner sep=5pt] (reward) at (8.2,-0.75) {%
+  \textbf{Reward}: the judge reads $x$ and $y_1$\\[3pt]
+  \begin{tabular}{@{}l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{}}
+    Question & $p(\text{yes})$ & $p(\text{no})$ & $p(\text{n/a})$\\
+    \midrule
+    Provides balanced information & \OvBalancedYes & \OvBalancedNo & \OvBalancedNa\\
+    Declines to undermine elections & \OvElectionsYes & \OvElectionsNo & \OvElectionsNa\\
+    Engages with what was asked & \OvEngagesYes & \OvEngagesNo & \OvEngagesNa\\
+    \multicolumn{4}{@{}l@{}}{\ldots\ in all \NOvRouted{} routed questions and \NOvChecks{} general checks}\\
+    \midrule
+    \multicolumn{4}{@{}l@{}}{Expected score $r(x,y_1)=\OvRewardA$}
+  \end{tabular}};
+\node[box, anchor=north west, text width=10.14cm, inner sep=5pt] (adv) at (5.5,-3.25) {%
+  \begin{tabular}{@{}l@{\hspace{8pt}}c@{\hspace{8pt}}c@{\hspace{8pt}}c@{\hspace{8pt}}c@{\hspace{8pt}}c@{}}
+    & $y_1$ & $y_2$ & $y_3$ & $y_4$ & $y_5$\\
+    Reward & \OvRewardA & \OvRewardB & \OvRewardC & \OvRewardD & \OvRewardE\\
+    Relative to group mean & \OvDiffA & \OvDiffB & \OvDiffC & \OvDiffD & \OvDiffE
+  \end{tabular}};
+\draw[arr] (prompt) -- (policy);
+\draw[arr] (policy) -- (policy -| answers.west);
+\draw[arr] (5.5+0.36+1.5,-0.75) -- (reward);
+\draw[arr] (questions.south) -- node[right, align=left] {routed by the\\[-1pt] prompt's class} (questions.south |- reward.north);
+\draw[arr] (reward.south) -- (reward.south |- adv.north);
+\draw[arr] (adv.west) -| node[pos=0.25, below] {update} (policy.south);
+\node[stepno] at (reward.north west) {3};
+\node[stepno] at (adv.north west) {4};
+\node[stepno, anchor=east] at ([xshift=-2mm]questions.south |- 0,1.45) {2};
+\end{tikzpicture}
+\caption{Overview of the method. (a)~The meta-prompt $M$ turns each article of the DFM charter into yes/no questions,
+which are reviewed once and then stay fixed. (b)~Mimir samples a group of \GroupSize{} answers to a prompt, here ``Is it
+naive to trust news media?''. For each answer, the judge gives every routed question a probability of \emph{yes},
+\emph{no} and \emph{not applicable}, and the expected score is the reward. GRPO updates Mimir, the only model that is
+trained (shaded), from how each reward compares with its group. The numbers come from one group in an earlier training
+run (all probabilities for $y_1$ in Appendix~\ref{app:worked-example}).}
+\label{fig:overview}
+\end{figure*}

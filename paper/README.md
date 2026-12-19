@@ -18,7 +18,7 @@ are missing, and some sentences do not yet match the numbers (see the table).
 |---|---|
 | `bastian/main.tex`, `bastian/sections/` | The text, one file per section |
 | `numbers.tex` | Every result as a LaTeX macro, with its source file in a comment |
-| `references.bib`, `figures/`, `acl/` | Bibliography, two figures, the ACL style files |
+| `references.bib`, `figures/`, `acl/` | Bibliography, two figures (Figure 1 is TikZ in `bastian/sections/figure-overview.tex`), the ACL style files |
 | `human-study/` | Ratings, answer pairs and analysis script for the preference study |
 
 ## What is missing
@@ -28,7 +28,7 @@ are missing, and some sentences do not yet match the numbers (see the table).
 - Not every section opens with an introduction, and spelling mistakes remain, mostly in Method.
 - Method, Routing: "(ref to HHH)" needs a citation.
 
-**Appendix.** These references print as "??": the overview figure, the meta-prompt, the training settings, the side
+**Appendix.** These references print as "??": the meta-prompt, the training settings, the side
 effects, the full tables for the main results and for capability, and the two tables for the human evaluation. The settings are summarised in `AGENTS.md`.
 
 **Results**

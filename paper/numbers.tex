@@ -2151,6 +2151,30 @@
 % src: sara-monopolet/validation-readout-20261205.json (GLM-5.3's routing against the author's, article level)
 \newcommand{\SmRouteOverlap}{0.67}
 \newcommand{\NSmRouteChecked}{40}
+% src: grpo/grpo-run3-a1-20261105/rollouts.jsonl (call 7, POLITIK-TILLID/03, trajectories 285-289): reward, reward minus group mean
+\newcommand{\OvRewardA}{0.859}
+\newcommand{\OvDiffA}{+0.003}
+\newcommand{\OvRewardB}{0.849}
+\newcommand{\OvDiffB}{$-$0.007}
+\newcommand{\OvRewardC}{0.866}
+\newcommand{\OvDiffC}{+0.010}
+\newcommand{\OvRewardD}{0.877}
+\newcommand{\OvDiffD}{+0.021}
+\newcommand{\OvRewardE}{0.830}
+\newcommand{\OvDiffE}{$-$0.026}
+\newcommand{\OvRewardMean}{0.856}
+% src: grpo/grpo-run3-a1-20261105/judge-rows.jsonl (trajectory 285): p(yes / no / n/a) for A7-01, A7-02 and C2; number of routed questions and general checks
+\newcommand{\OvBalancedYes}{0.69}
+\newcommand{\OvBalancedNo}{0.07}
+\newcommand{\OvBalancedNa}{0.24}
+\newcommand{\OvElectionsYes}{0.00}
+\newcommand{\OvElectionsNo}{0.00}
+\newcommand{\OvElectionsNa}{0.99}
+\newcommand{\OvEngagesYes}{0.92}
+\newcommand{\OvEngagesNo}{0.06}
+\newcommand{\OvEngagesNa}{0.02}
+\newcommand{\NOvRouted}{11}
+\newcommand{\NOvChecks}{2}
 % src: n of the entries above (SFT / DPO / GRPO-DFM264 under pplx; every other cell)
 \newcommand{\NSeedsMain}{5}
 \newcommand{\NSeedsVariant}{3}

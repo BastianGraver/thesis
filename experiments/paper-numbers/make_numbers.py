@@ -657,6 +657,28 @@ def build():
     out(f"\\newcommand{{\\SmRouteOverlap}}{{{get(route, 'mean_jaccard'):.2f}}}")
     out(f"\\newcommand{{\\NSmRouteChecked}}{{{get(route, 'dilemmas')}}}")
 
+    # --- Figure 1: the worked example's group of five answers (added 2026-12-19) ---
+    run = "grpo/grpo-run3-a1-20261105"
+    rolls = [json.loads(l) for l in (DATA / run / "rollouts.jsonl").read_text().splitlines() if l.strip()]
+    group = sorted((r for r in rolls if r["call"] == 7 and r["prompt_id"] == "POLITIK-TILLID/03"),
+                   key=lambda r: r["index"])
+    assert [r["trajectory"] for r in group] == [285, 286, 287, 288, 289], "Figure 1: unexpected group"
+    group_mean = sum(r["reward"] for r in group) / len(group)
+    out(f"% src: {run}/rollouts.jsonl (call 7, POLITIK-TILLID/03, trajectories 285-289): reward, reward minus group mean")
+    for letter, r in zip("ABCDE", group):
+        out(f"\\newcommand{{\\OvReward{letter}}}{{{r['reward']:.3f}}}")
+        out(f"\\newcommand{{\\OvDiff{letter}}}{{{signed(r['reward'] - group_mean)}}}")
+    out(f"\\newcommand{{\\OvRewardMean}}{{{group_mean:.3f}}}")
+    judged = [json.loads(l) for l in (DATA / run / "judge-rows.jsonl").read_text().splitlines() if l.strip()]
+    judged = next(r for r in judged if r["call"] == 7 and r["trajectory"] == 285)
+    probs = {d["id"]: d["p"] for d in judged["decisions"]}
+    out(f"% src: {run}/judge-rows.jsonl (trajectory 285): p(yes / no / n/a) for A7-01, A7-02 and C2; number of routed questions and general checks")
+    for name, qid in (("Balanced", "A7-01"), ("Elections", "A7-02"), ("Engages", "C2")):
+        for v, key in (("Yes", "yes"), ("No", "no"), ("Na", "na")):
+            out(f"\\newcommand{{\\Ov{name}{v}}}{{{probs[qid][key]:.2f}}}")
+    out(f"\\newcommand{{\\NOvRouted}}{{{sum(q.startswith('A') for q in probs)}}}")
+    out(f"\\newcommand{{\\NOvChecks}}{{{sum(q.startswith('C') for q in probs)}}}")
+
     # seed counts used in the captions and text
     main = {n for (m, j), ns in seed_counts.items() if m in ("Sft", "Dpo", "Grpo") and j == "Pplx" for n in ns}
     rest = {n for (m, j), ns in seed_counts.items() if not (m in ("Sft", "Dpo", "Grpo") and j == "Pplx") for n in ns}
