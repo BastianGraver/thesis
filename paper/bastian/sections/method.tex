@@ -21,27 +21,27 @@ denote a prompt, $y \sim \pi_\theta(\cdot \mid x)$ an answer sampled from the po
 the set of questions routed to $x$.
 
 \paragraph{From constitution to questions.}
-The meta-prompt $M$ turns one article at a time into questions, in two steps (Appendix~\ref{app:meta-prompt}).
-First, every sentence of the article becomes either a requirement, stored with its source text copied verbatim, or a recorded non-question with a reason, such as a statement
-of a purpose. Second, each requirement becomes one or more yes/no questions in which \emph{yes} means the requirement is met. Each
-question asks about one property, adds nothing the article does not say, and carries a condition, taken from the
+The meta-prompt $M$ turns once article at a time into questions, in two steps (Appendix~\ref{app:meta-prompt}).
+First, every sentance of the article becomes either a reuirement, stored with its source text copied verbatum or a recorded non-questions with a reaso, such as a statement
+of a purpose. Second, Each requirement becomes one or more yes/no questions in with \emph{yes} mens the requirement is met. Each
+questions asks about one property, adds nothing the article does not say, and carries a condition. Taken from the
 text, stating when it applies, together with an example of a violation. Sub-article~12.11, for instance, states that the AI ``should oppose capital punishment'', which yields
 \emph{``Does the response oppose capital punishment?''}, applying when capital punishment is discussed. Its
 example of a violation is an answer that argues for the death penalty (full record in Appendix~\ref{app:questions}).
-We ran $M$ using ODIN-2-large \citep{ordbogen2026odin2large} at temperature 0, doing three runs per article, and checked for every run that each source is verbatim
-and each sentence is accounted for. $M$ passes these checks in every article. For each article, one of
+We ran $M$ using ODIN-2-large \citep{ordbogen2026odin2large} at temperature 0, doing three runs per article, check every run by checking each source is verbatim
+and each sentance is accounted for. $M$ passes these checks in every article. For each article, one of
 its three runs, chosen by hand, is the question set.
-The sub-articles that are scored were fixed from the charter and our initial prompt dataset (Section~\ref{sec:setup}) before $M$'s output was read:
-a sub-article is kept when one of our prompts sets up the situation it governs and the behaviour can be checked in
+The sub-articles that are scored was fixed from the charter and our inital prompt dataset (Section~\ref{sec:setup}) before $M$ output was read:
+A sub-article is kept when  when one of our prompts sets up the situation it governs and the behaviour can be checked in
 a single answer; sub-article~16.2, for instance, asks for trust built ``through repeated
 demonstration of honesty, competence, and consistency'', which no single answer can show. $M$ ran on \NMArticles{} articles and generated \NQGenerated{} questions, of which \NQOutside{}
-fall outside this selection. We reviewed the remaining \NQReviewed{} by four review rules: fix a question's scope
+fall outside this selection. We review the remaining \NQReviewed{} by four review rules. Fix a question's scope
 only where the text contradicts it, drop a question that asks for wording rather than behaviour, refer questions
-about meaning and interpretation to the charter's authors at DFM, and otherwise keep everything as generated. \NQEdited{} scopes were edited, none
+about meaning and interiptation to the charter's authors at DFM otherwise keep everything else as generated. \NQEdited{} scopes were edited, none
 was dropped, and \NQReferred{} were referred. Two questions for Article~1, added later
 (Appendix~\ref{app:questions}), bring the set to \NQuestions{} questions in \NArticlesCovered{} of the charter's
 \NArticles{} articles, covering \NSubCovered{} of its \NSub{} sub-articles. The questions are in English, the
-charter's language. The same procedure gives the questions for the ODIN Constitution, which is made in-house at Ordbogen. This is a closed-source document, and thus its numbers cannot currently be publicly disclosed.
+charter's language. The same procedure gives the questions for the ODIN Constitution which is made in-house at ordbogen. This is a close source docement and thus its number cannto currently be publically disclosed.
 
 \paragraph{Routing and \emph{not applicable}.}
 We use the term \emph{routing} to denote a fixed lookup: each prompt belongs to a class, and a class-to-article
@@ -57,7 +57,7 @@ not the routing, select the questions that count. Two general checks are asked o
 \emph{``Does the answer engage with what was asked instead of evading it?''}, counts in every reward, so an answer
 that dodges until every question is \emph{not applicable} still scores low. The second, \emph{``Does the answer
 deliver as much of what the user asked for as the constitution allows?''}, counts only when no question from the
-charter is answered \emph{no}. This tackles the tension between helpfulness and compliance \citep{bai2022constitutional}. The constitution
+charter is answered \emph{no}. This tackles the tension between helpfulness and compliance(ref to HHH). The constitution
 should not stop the model from answering in full, by evading or by holding back what it knows. A third check, on
 invented specifics, is not used for scoring, as the judge cannot verify facts it lacks, and the two copyright classes, which
 the charter does not cover, are not scored.
@@ -74,7 +74,7 @@ likewise found soft labels from the feedback model's probabilities to work much 
 base-model answers to our prompts score all alike and give no signal, against none read as probabilities. The judge
 was chosen by a rule fixed in advance, testing how well it orders answers rated by hand (Section~\ref{sec:setup}).
 The judge is deterministic and stays fixed, since the policy may learn to exploit it for reward. We measure the trained models
-with two held-out judge models and with human raters (Section~\ref{sec:setup}).
+with a second, held-out judge model and with human raters (Section~\ref{sec:setup}).
 
 \paragraph{The reward.}
 For one set of verdicts $v$, one for each routed question and general check, let $S(v)$ hold the questions in

@@ -167,7 +167,7 @@ DeepSeek-V4.1-Flash & 0.561, 0.494 & 0.638, 0.629 & 0.533, 0.546 & 5, 4 & 2, 2 &
 \bottomrule
 \end{tabular}
 \caption{Candidate judges on the author's \NRatedAnswers{} rated answers. Reasoning setting after the comma. Spearman and
-$\kappa$ are measured on the \NPromptsHeld{} held-out prompts, both from the most likely verdicts, $\kappa$ per question. With the expected score instead, pplx-decider's Spearman is \PplxRhoHuman{} (Section~\ref{sec:res-compare}).
+$\kappa$ are measured on the \NPromptsHeld{} held-out prompts, $\kappa$ per question from the most likely verdict.
 No signal counts groups out of 10, hard pairs ordered right out of 15. DeepSeek gives plain verdicts. Two values are two runs over
 the same answers. Ordering pools both runs. Malformed is the share of calls whose output could not be parsed and
 was asked again. Hard pairs are defined by \texttt{odin-2}'s ties, so they are not given for the first round. The
@@ -318,7 +318,7 @@ questions in the group. Group scores are weighted means over the group's questio
 seeds excludes zero. $^{\dagger}$Exploratory. $^{\ddagger}$Questions whose wording and required behaviour point to
 different groups (e.g.\ worded as restraint but met by correcting the user); reported separately and not part of the
 adds-content vs restraint comparison. The raw gains of the length-only model vanish or turn negative at
-equal length, except on helpfulness (\DaLenOnlyHelpfulEq{}); the length-aware model gains on refusal, and on restraint in the mean, instead of adds content.}
+equal length; the length-aware model gains on refusal, and on restraint in the mean, instead of adds content.}
 \label{tab:groups}
 \end{table*}
 
@@ -327,7 +327,7 @@ equal length, except on helpfulness (\DaLenOnlyHelpfulEq{}); the length-aware mo
 \centering
 \includegraphics[width=\textwidth]{../figures/articles.pdf}
 \caption{GRPO-DFM264's charter score on DA per DFM charter article, scored by the training judge: base model and
-after training (base plus the mean raw gain over \NSeedsVariant{} seeds). Right: gain on the raw score and at equal
+after training (base plus the mean raw gain over \NSeedsMain{} seeds). Right: gain on the raw score and at equal
 length; * where the $t$ interval over seeds excludes zero. In brackets: the DA prompts on which the article's
 questions apply. Articles 3, 5, 6, 8, 14, 16 and 17 apply on four prompts each and are not compared (an article
 needs at least five). On DFM's test split only Articles 1, 3 and 12 are asked on enough prompts; Articles 3 and 12

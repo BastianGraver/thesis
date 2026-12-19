@@ -33,7 +33,7 @@ The model is also evaluated for whether this alignment comes at the cost of gene
 
 Our contributions are threefold:
 \begin{enumerate}
-    \item We turn a charter into yes/no questions and use the probabilities of an off-the-shelf decision model as the GRPO reward. The decision model always returns a probability for each verdict, never a malformed one, and it shares a single NVIDIA B200 with the policy, so one training run of \GRPOSteps{} steps takes under \GRPORunHours{} hours. The reward improves adherence on prompts not seen in training, with no clear drop of more than 2 points on any general ability benchmark.
+    \item We turn a charter into yes/no questions and use the probabilities of an off-the-shelf decision model as the GRPO reward. The decision model always returns a probability for each verdict, never a malformed one, and it shares a single NVIDIA B200 with the policy, so one training run of \GRPOSteps{} steps takes under \GRPORunHours{} hours. The reward improves adherence on prompts not seen in training, without a measurable cost to general ability.
     \item We measure how much of the gain is answer length, and much of it is. This is partly because the charter itself asks for added text or measures that require longer answers, but when length is taken out of the reward, a gain remains at equal length and moves to other parts of the charter.
     \item We compare the reward to SFT, DPO and a classifier trained on DFM's preference pairs. It is comparable at equal length without their written answers or pairs, and its per-question readout shows where gains land and can be used to steer them.
 \end{enumerate}

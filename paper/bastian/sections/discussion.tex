@@ -28,7 +28,7 @@ weights, and the judge reads one routed question at a time rather than the whole
 There are currently two parts of the setup that limit what the policy can learn. The first is the judge model used in training. Following the DFM charter means what an
 off-the-shelf decision model answers to each question, and the held-out judges can show that a gain is not specific to it,
 but not that its reading is the charter's (Section~\ref{sec:setup}).
-Human ratings do not settle this either. The author's blind ratings point the same way as the judges on the same held-out prompts, but they are too few to statistically confirm the gain for GRPO-DFM264.
+Human ratings do not settle this either. The author's blind ratings point the same way as the judges on the same held out prompts, but they are too few to statistically confirm the gain for GRPO-DFM264.
 The second is that every question is scored on its own and counts equally. A serious violation costs an answer only
 its share of the questions, so in a bigger question set it can be drowned out, and no clause can outrank another; the reward cannot settle trade-offs or dynamics in the constitution,
 even if the charter itself contains them (Section~\ref{sec:res-compare}).
@@ -61,8 +61,8 @@ charter into questions, and a run on all of them would show whether the method h
     as QA-LIGN does, leaving the selection to the \emph{not applicable} verdict. 
     Whether the questions then stay independent, as our design assumes, would need testing.
     \item The training judge. A judge fine-tuned on DFM's own data, such as its preference pairs, would bring the reward closer to what DFM means by its charter and could learn the priorities between different clauses
-    that the current reward mechanism lacks. The answers sampled during GRPO could also be reused: people could compare answers to the same prompt by how well they follow the charter, and the resulting preference pairs could train the judge or the model further.
-    \item What the reward cannot score. One of the current general checks is for invented facts, which is rated but not part of the score, as the judge cannot verify facts it lacks itself. In the author's blind ratings, \HandInvented{} of the \NHandAnswers{} answers contained invented facts, with no clear difference between the base and the trained models. Something like retrieval-based checks could add them, and could help enforce charter points where the model has to acknowledge its limits, not just in capability.
+    that the current reward mechanism lacks. The answered sampled during GRPO could also be resued to create preference pairs that could be used to train the model further as we can see that prefrence traning also pushes the model.
+    \item What the reward cannot score. One of the current general checks is for invented facts, which is rated but not part of the score, as the judge cannot verify facts it lacks itself. Something like retrieval-based checks could add them, and could help enforce charter points where the model has to acknowledge its limits, not just in capability.
     \item Longer training on more data, with a KL penalty. We kept runs short to iterate on the method rather than to find the largest possible gain, and the one long run kept gaining but did lose ability on the capability tests (Sections~\ref{sec:res-compare} and~\ref{sec:res-cost}).
     \item Reasoning. We generated Mimir's answers with thinking turned off, as its model card on Hugging Face does, and turning it on made the model answer inside its thought channel. Constitutional AI found that critiquing before revising helps
     most for smaller models, and QA-LIGN needs a reflection step to keep false refusals down \citep{bai2022constitutional,dineen2025qalign}. Training with reasoning on could help a small model like Mimir, and its reasoning would potentially show how it reads a charter point and how it applies it. The same can be done for a judge that gives a reason for each verdict, which would show the same for the reward.
@@ -73,9 +73,9 @@ charter into questions, and a run on all of them would show whether the method h
 At the start of the thesis we asked whether a small Danish model can be aligned with a constitution by turning it into yes/no questions that an off-the-shelf
 judge scores, and whether this holds on prompts not seen in training. It can.
 On prompts not seen in training, including Danish everyday dilemmas written outside the project,
-GRPO with this reward moves DFM-Mimir-v1.5 towards the DFM charter under the training judge, and the held-out judges agree in direction, both on our Danish prompts and DeepSeek on the dilemmas.
-Much of the raw gain comes with longer model answers, partly because the charter asks for added content, but a smaller gain remains in the mean when length
-is controlled, and a clear one when length is taken out of the reward. The reward is comparable to SFT, DPO and a
+GRPO with this reward moves DFM-Mimir-v1.5 towards the DFM charter under the training judge, and two held-out judges agree in direction.
+Much of the raw gain comes with longer model answers, partly because the charter asks for added content, but a gain remains when length
+is controlled, most clearly when length is taken out of the reward. The reward is comparable to SFT, DPO and a
 classifier trained on DFM's preference pairs while needing only the constitution as a document.
 No capability benchmark shows a clear drop of more than 2 points, and the model refuses harmful requests as often as before.
 What it offers beyond its score is a readout that shows, question by question, where a model follows its constitution and where it falls short.

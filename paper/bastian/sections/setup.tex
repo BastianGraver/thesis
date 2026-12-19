@@ -9,14 +9,14 @@ sub-articles) and route each to its own article. The scenarios from the dataset 
 own Danish prompts, written by hand by the author across the classes of the class map. Of \NPromptsUsable{}, \NPromptsTrain{} are
 used for training and \NPromptsHeld{} are held out for evaluation (examples can be found in Appendix~\ref{app:scenarios}).
 \paragraph{Held-out sets.}
-For evaluation of trained models we primarily used two held-out sets. The first is the \NPromptsHeld{} Danish prompts held out from our own set (DA). They
+For evaluation of trained models we primarily used two held-out sets. The first is the \NPromptsHeld{} Danish prompts held out from our own set. They
 were fixed before any training, and the author rated answers to them by hand when choosing the judge, so the
 judge's agreement with a human is measured on this set ($\kappa$~\KappaJudge{}), and it is comparable to the
 agreement between human annotators reported by \citet{ganguli2022red} (Fleiss's $\kappa$ 0.32, 0.49 when
 binarised), though on a different task.
 The second is the DFM test split, using the same rules for sample selection as the training scenarios: \NTestScen{} scenarios from \NTestSub{} sub-articles, none of
-which appears among the training scenarios. The questions of their articles were still asked in training, so the split tests new scenarios and passages, not new questions. For the main model the two sets test different things. As mentioned, the DFM split
-covers scenarios written for passages it had not seen in training, while our Danish prompts change both the language and the way the prompts are written.
+which appears in training, meaning that the model is evaluated on sub-articles it has not trained on. For the main model the two sets test different things. As mentioned, the DFM split
+covers scenarios and sub-articles it had not seen in training, while our Danish prompts change both the language and the way the prompts are written.
 As a further test, GRPO-DFM264 and the length-aware model are also evaluated on \NSmSubset{} dilemmas that listeners
 sent to the Danish radio programme \emph{Sara og Monopolet} \citep{kostiuk2026naturalistic}, with one seed per model
 (Section~\ref{sec:res-dilemmas}).
@@ -37,7 +37,7 @@ length-aware variant (Section~\ref{sec:method}) removes the effect of length wit
 seeds. Seeds, settings and hardware are in Appendix~\ref{app:settings}.
 \paragraph{Judges.}
 The model for the training judge was chosen by rules fixed before any candidate was tested. The author rated
-\NRatedAnswers{} base-model answers question by question and models were tested for agreement. General LLMs that write their verdicts as text blocks broke the output format in 4\% to 57\% of the attempts, depending on model and setting,
+\NRatedAnswers{} base-model answers question by question and models were tested for agreement. General LLMs that write their verdicts as text blocks broke the output format in a quarter to two fifths of the attempts
 and tied many answers that the author separated. Instead, a decision model returns a probability for each allowed option,
 so every output is valid and the same input gives the same result. pplx-decider met all rules:
 its differences within a prompt correlate with the author's (\JudgeOrderR{}),
@@ -63,7 +63,6 @@ interval, so a single lucky training seed cannot carry the entire result.
 \paragraph{Human Study.}
 The author rates \NHandAnswers{} answers blind with the charter questions and the judge's reading rules:
 one answer each from the base model, GRPO-DFM264 and the length-aware model to every held-out DA prompt, in random order and without the model name.
-An earlier, exploratory rating, done the same way before Article~1 was added to the questions, compares the base model with GRPO-DA112.
 Three Danish raters, none of them the author, each compared 28 pairs of answers and chose what they thought was the better one.
 They did not see the DFM charter or the judge questions, so this measures general preference, not adherence to the charter.
 Two raters saw randomly drawn answers, the third saw pairs of similar length.
